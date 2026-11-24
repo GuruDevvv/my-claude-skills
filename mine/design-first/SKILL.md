@@ -66,16 +66,21 @@ Then ask only what the files and the topic can't answer, in one short block, and
 5. Anything forbidden? Explicit bans ("no faces", "not dark") and an existing brand **outrank every
    hypothesis** below.
 6. Language of the UI (drives the Cyrillic gate).
-7. **«Сколько экранов рисовать на каждое направление: один или три?»** — always in this block unless
-   the request already answered it. Give the trade in one line each:
-   - **один** — six first screens, about three times cheaper and faster; screens 2 and 3 are drawn
-     after the pick, only for the chosen direction (Step 5);
-   - **три** — 18 pictures before the pick; the user sees how each style carries a list and a form,
-     a direction that wins on the first screen can fall apart on those.
 
-   Write the answer into BRIEF.md as `Экранов на направление: 1 | 3`. No answer, or «на твоё
-   усмотрение» → three (the measured default, mockups.md §1a). The image generator near its limit →
-   recommend one and say why.
+**The screens question is MANDATORY — ask it every run, even when the files answered everything above
+and you are asking nothing else.** Skipping questions 1–6 never skips this one. Ask it with
+`AskUserQuestion` (Codex: plain text) and wait for the answer:
+«Сколько экранов рисовать на каждое направление: только первый или три?»
+- **Только первый экран** — six first screens, about three times cheaper and faster; screens 2 and 3
+  are drawn after the pick, only for the chosen direction (Step 5);
+- **Три экрана** — 18 pictures before the pick; the user sees how each style carries a list and a
+  form, a direction that wins on the first screen can fall apart on those.
+
+The only exception: the user's request in this run literally named the number («только первые
+экраны», «по три экрана»). A previous run, a past BRIEF.md or your own guess is not an answer.
+Write the answer into BRIEF.md as `Экранов на направление: 1 | 3`. «На твоё усмотрение» → three
+(the measured default, mockups.md §1a). The image generator near its limit → mark «только первый»
+as recommended in the question and say why.
 
 Feeling and boldness are optional — if the user shrugs, read them from the topic and show your reading
 in the vibe card. **Autonomous / headless:** don't block; take every answer the files give, write the
@@ -107,7 +112,8 @@ Real content, never lorem ipsum.
 
 ## Step 4 — Six directions, three screens each → `references/mockups.md`
 
-Check the image generator with one call. Then six desktop first-screen mockups, one per row of the
+**Gate:** BRIEF.md has `Экранов на направление` from the user's answer (Step 1). Missing → ask the
+screens question now, before any image call. Then check the image generator with one call. Then six desktop first-screen mockups, one per row of the
 diversity table in mockups.md (three mood hypotheses, a type-led poster, a texture/collage screen, a
 concept from the topic's objects — `concepts.md`); for a tool, six organising ideas. Run the calls in
 parallel. Look at each: mood matches its row, nothing broken; regenerate a broken one once (same
