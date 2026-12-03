@@ -22,7 +22,7 @@ Three ideas; the first two measured in blind rounds with the owner (`references/
    in code and obvious to the user. `scripts/check.mjs` runs before anything is shown.
 
 ```
-Context → Vibe → Words → 6 directions × 3 screens (or × 1) → Gallery → Pick/mix → Phone mockup → Plates → Build → Check → Show
+Context → Vibe → Words → 6 directions × 3 screens (or × 1), each with an effect if «с движением» → Gallery → Pick/mix → Phone mockup → Plates → (live first screen with motion) → Build → Check → Show
 ```
 
 ## Step 0 — Site or presentation
@@ -46,7 +46,8 @@ Gallery template: `assets/gallery-template.html` in the skill folder.
 `deck.md` (presentation mode, the whole path) · `vibe.md` (reading the topic) · `concepts.md` (mockup 6) · `mockups.md` (generation, gallery, phone,
 plates) · `typography.md` (matching fonts, Cyrillic gate) · `ui-verify.md` (the check, manual probes) ·
 `motion.md`, `interaction-patterns.md` (next sections, optional) · `feel-polish.md` (production code) ·
-`frontend-aesthetics.md` (fallback only).
+`frontend-aesthetics.md` (fallback only) · `hero-effects.md` (first-screen motion: the question, choosing,
+the live first screen, the effects index).
 
 ---
 
@@ -81,6 +82,11 @@ The only exception: the user's request in this run literally named the number (�
 Write the answer into BRIEF.md as `Экранов на направление: 1 | 3`. «На твоё усмотрение» → three
 (the measured default, mockups.md §1a). The image generator near its limit → mark «только первый»
 as recommended in the question and say why.
+
+**The motion question** — only when the surface has a first screen (landing, promo, portfolio, product
+page), in the same `AskUserQuestion` call as the screens question: «Первый экран будет с движением или
+статичный?» (options and meaning: `hero-effects.md` §1). BRIEF.md: `Движение: да | нет`; no answer,
+autonomous or «на твоё усмотрение» → нет.
 
 Feeling and boldness are optional — if the user shrugs, read them from the topic and show your reading
 in the vibe card. **Autonomous / headless:** don't block; take every answer the files give, write the
@@ -120,6 +126,11 @@ parallel. Look at each: mood matches its row, nothing broken; regenerate a broke
 file name with `--replace`, the old version stays as `.v1`). Don't drop a mockup for taste — your
 taste doesn't predict the user's.
 
+**`Движение: да`:** before the image calls, assign each direction an effect from the index
+(`hero-effects.md` §4 — a direction with no good fit stays static) and describe the effect's settled,
+resting frame in that direction's prompt (§3.2). Write the assignments and the «what is noticed» line
+for each into BRIEF.md.
+
 **Three screens per direction:** then screens 2 and 3 of every direction, each drawn **from that
 direction's first screen as the style reference** (mockups.md §1a) — twelve more calls, in parallel.
 First screens first: a broken first screen is fixed before two more are drawn in its style.
@@ -152,6 +163,12 @@ screen names (the template then shows its own row of three; leave `SCREENS` as i
 in one line with the link. They are part of the chosen direction, not a new vote; a screen that drifted from the first one
 is redrawn once.
 
+**Effects in the gallery:** fill `EFFECTS` from the effects index (demos copied next to the gallery,
+`assets/effects/` → `prototypes/mockups/effects/`) — the header button opens the library in either
+branch. `Движение: да` → each variant with an effect gets `fx:"NN"` and `move`, its effect `pick:true`
+(hero-effects.md §3.3); ask the user to name the closest one or two — their motion is decided on the
+live first screen in Step 7, not on the demo.
+
 ## Step 6 — Phone mockup and plates → `references/mockups.md`
 
 1. Draw the **vertical phone mockup** from the chosen direction's first screen (always — shrinking the desktop
@@ -162,6 +179,11 @@ is redrawn once.
 3. Show the phone mockup in one line with a link — it is part of the chosen direction, not a new vote.
 
 ## Step 7 — Build the page over the mockups
+
+**`Движение: да` (or an effect asked for later):** first build only the first screen of the named
+direction(s) with the effect adapted to the project (`hero-effects.md` §3.5, §4.6, §6), desktop and
+phone, check it, show it: «вот ваш первый экран с движением». Keep / another effect (§5) / static —
+then the rest of the page.
 
 Goal: at 1440×900 the page looks **like the desktop mockup**, at 390×844 **like the phone mockup**.
 Faithfulness first, own ideas never.
@@ -242,4 +264,5 @@ before you start, and check each one exists after.
 | Wants to skip the gallery | Say once that six pictures cost minutes and save rework; then draw one mockup of the best reading and build it |
 | Page fine on desktop, weak on phone | The phone needs its own mockup (Step 6), not a squeezed layout |
 | "Looks broken / pale / shifted" | Measure first (ui-verify.md) — the screenshot may lie |
+| «хочу как эффект 17», «добавь движение» on a static run | `hero-effects.md` §5 — say what changes, redraw the first screen only if the composition can't carry it, build the live first screen |
 | Time pressure, or the image generator is near its limit | Recommend «один» in Step 1 and say why; the gallery then shows the six first screens in one grid by itself. Never skip the phone mockup or Step 8 |

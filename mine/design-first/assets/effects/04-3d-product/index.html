@@ -1,0 +1,523 @@
+<!-- 04 · Interactive 3D product — a real-3D lathe-mesh product (raw WebGL, label drawn in a 2D canvas) turns toward the cursor with damped easing and floats on its own. Use for: product launches, DTC goods, drinks, cosmetics, gadgets, anything with one hero object. Tunables: YAW_RANGE, PITCH_RANGE, EASE (damping per second), FLOAT_AMP, PROFILE (the lathe outline), COLORWAYS, label drawing in drawLabel(). -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norrval Field Flask</title>
+<meta name="description" content="Norrval Field Flask 750 — double-wall steel flask. Demo of an interactive 3D product hero built with raw WebGL.">
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+  :root{
+    --bg:#ece7de; --bg2:#e2dbcf; --ink:#1d221e; --ink2:#4a514b; --line:rgba(29,34,30,.14);
+    --accent:#2f4a3a; --accent-ink:#f4f1ea; --disc:#d8d0c2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink)}
+  body{font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  .hero{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;
+    background:radial-gradient(120% 90% at 72% 48%, #f3efe8 0%, var(--bg) 46%, var(--bg2) 100%);overflow:hidden}
+
+  /* nav */
+  nav{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:26px 56px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.32em;font-size:14px}
+  .logo svg{width:22px;height:22px}
+  .links{display:flex;gap:34px;font-size:14px;color:var(--ink2)}
+  .links a{padding:12px 0}
+  .links a:hover{color:var(--ink)}
+  .cart{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px}
+  .cart b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600}
+
+  /* layout */
+  .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;padding:0 56px 48px;gap:24px}
+  .copy{position:relative;z-index:2;max-width:540px}
+  .eyebrow{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:12px}
+  .eyebrow i{display:block;width:28px;height:1px;background:currentColor}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(44px,5.6vw,84px);line-height:.98;letter-spacing:-.025em;margin:22px 0 22px}
+  h1 em{font-style:italic;font-weight:400;color:var(--accent);transition:color .5s}
+  .lede{font-size:18px;color:var(--ink2);max-width:430px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 30px}
+  .chip{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.35)}
+  .chip svg{width:14px;height:14px;flex:none}
+
+  .buy{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .price{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1}
+  .price small{display:block;font:400 12px/1.4 Inter,sans-serif;color:var(--ink2);margin-top:6px;letter-spacing:.02em}
+  .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:15px;transition:background .5s,color .5s,transform .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn svg{width:16px;height:16px}
+  .ghost{font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;border-bottom:1px solid var(--ink);padding-top:2px}
+
+  .swatches{display:flex;align-items:center;gap:14px;margin-top:30px;font-size:13px;color:var(--ink2)}
+  .sw{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+  .sw span{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+  .sw[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .swname{min-width:92px;color:var(--ink)}
+
+  /* stage */
+  .stage{position:relative;height:min(78vh,760px);min-height:460px}
+  .disc{position:absolute;left:50%;top:50%;width:min(70%,560px);aspect-ratio:1;transform:translate(-50%,-52%);border-radius:50%;
+    background:radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--disc) 70%, #fff) 0%, var(--disc) 70%);transition:background .6s}
+  .ring{position:absolute;left:50%;top:50%;width:min(88%,700px);aspect-ratio:1;transform:translate(-50%,-52%);border-radius:50%;border:1px solid var(--line)}
+  canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+  .tag{position:absolute;font:400 11px/1.5 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+  .tag b{display:block;color:var(--ink);font-weight:600}
+  .tag.t1{left:6%;top:16%}
+  .tag.t2{right:4%;bottom:18%;text-align:right}
+  .tag.t1::after,.tag.t2::before{content:"";display:block;width:56px;height:1px;background:var(--ink2);opacity:.5;margin:8px 0}
+  .tag.t2::before{margin-left:auto}
+  .hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:400 11px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .hint svg{width:14px;height:14px}
+
+  /* 2D fallback (no WebGL) */
+  .flat{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,560px);border-radius:18px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+  /* without scripts: one finished frame of the 3D flask (flask-still.webp, 13 KB) */
+  .still{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+  .js-off .still{display:block}
+  .js-off #hint{display:none}
+  .nogl canvas#gl{display:none}
+  .nogl .flat{display:block}
+
+  @media (max-width: 1020px){
+    nav{padding:18px 20px}
+    .links{display:none}
+    .wrap{grid-template-columns:1fr;padding:0 20px 40px;gap:0}
+    /* the product follows the screen height, so the buy button stays on the first screen */
+    .stage{order:-1;height:35svh;min-height:240px;max-height:520px;margin:0 -20px}
+    .copy{max-width:none}
+    h1{font-size:clamp(40px,11vw,60px);margin:16px 0 14px}
+    .lede{font-size:16px}
+    .chips{margin:20px 0 24px}
+    .tag{font-size:12px}
+    .tag.t1{left:20px;top:auto;bottom:14%}
+    .tag.t2{right:20px;bottom:14%}
+    .hint{font-size:12px}
+    .disc{width:min(78%,420px,max(240px,35svh) * .86)}
+    .ring{width:min(96%,520px,max(240px,35svh) * 1.04)}
+    .swatches{margin-top:24px}
+  }
+  @media (max-width: 600px){
+    .tag{display:none}
+    .buy{gap:16px}
+  }
+  @media (max-width: 600px) and (max-height: 760px){ .chips{display:none} .buy{margin-top:22px} }
+  @media (hover: none){ .hint{display:none} }
+  @media (prefers-reduced-motion: reduce){
+    .btn,.disc,h1 em{transition:none}
+  }
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header class="hero" id="hero">
+  <nav>
+    <a class="logo" href="#" aria-label="Norrval home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 19 9 7l4 6 3-4 6 10z"/><circle cx="18" cy="5" r="1.6"/></svg>
+      NORRVAL
+    </a>
+    <div class="links"><a href="#">Flasks</a><a href="#">Cups &amp; lids</a><a href="#">Field notes</a><a href="#">Stockists</a></div>
+    <a class="cart" href="#">Pack <b>0</b></a>
+  </nav>
+
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow"><i></i>Field Flask 750 · Edition 03</p>
+      <h1>Coffee at dawn, still&nbsp;hot at&nbsp;<em>the&nbsp;ridge.</em></h1>
+      <p class="lede">Double-wall steel, a lid that seals with a quarter turn, and a powder coat that shrugs off granite. Built for long days far from a kettle.</p>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 2v8"/><circle cx="8" cy="11.5" r="2.5"/></svg>14 h hot · 30 h cold</span>
+        <span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h10l-1 8H4z"/><path d="M6 6V3h4v3"/></svg>750 ml · 420 g</span>
+        <span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1.5 13.5 4v4c0 3-2.4 5.4-5.5 6.5C4.9 13.4 2.5 11 2.5 8V4z"/></svg>Repairs for life</span>
+      </div>
+      <div class="buy">
+        <p class="price">$64<small>Free shipping over $90</small></p>
+        <a class="btn" href="#">Add to pack
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="ghost" href="#">Compare sizes</a>
+      </div>
+      <div class="swatches" role="group" aria-label="Colour">
+        <button class="sw" data-c="0" aria-pressed="true" aria-label="Moss"><span style="background:#2f4a3a"></span></button>
+        <button class="sw" data-c="1" aria-pressed="false" aria-label="Ember"><span style="background:#a9482a"></span></button>
+        <button class="sw" data-c="2" aria-pressed="false" aria-label="Chalk"><span style="background:#e6e0d4"></span></button>
+        <span class="swname" id="swname">Moss</span>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="ring" aria-hidden="true"></div>
+      <div class="disc" aria-hidden="true"></div>
+      <canvas id="gl" role="img" aria-label="Norrval Field Flask, rotating 3D view"></canvas>
+      <img class="still" src="flask-still.webp" width="677" height="702" alt="Norrval Field Flask in moss green">
+      <p class="tag t1"><b>Tested at −30 °C</b>Lyngen Alps, Feb</p>
+      <p class="tag t2"><b>18/8 steel</b>Vacuum double wall</p>
+      <p class="hint" id="hint"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8h12M5 5 2 8l3 3M11 5l3 3-3 3"/></svg>Move to turn it</p>
+    </div>
+  </div>
+</header>
+
+<script>
+(() => {
+  'use strict';
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- tunables ----------
+  const YAW_RANGE = 1.05;     // radians of turn at the screen edge
+  const PITCH_RANGE = 0.22;   // radians of tilt top↔bottom
+  const EASE = 3.2;           // damping per second (higher = snappier)
+  const FLOAT_AMP = 0.06;     // world units of idle bob
+  const COLORWAYS = [
+    { name:'Moss',  body:'#2f4a3a', ink:'#efe9dc', accent:'#2f4a3a', accentInk:'#f4f1ea', disc:'#d3d6c6' },
+    { name:'Ember', body:'#a9482a', ink:'#f6eadc', accent:'#8f3a20', accentInk:'#fbf3ea', disc:'#e2cdbd' },
+    { name:'Chalk', body:'#e6e0d4', ink:'#283029', accent:'#1d221e', accentInk:'#f4f1ea', disc:'#cfc6b6' },
+  ];
+  let colorway = 0;
+
+  // ---------- label texture (2D canvas) ----------
+  // Texture covers the whole lathe: u = around (0..1, front centre at u=.5), v = height (top → bottom).
+  const TW = 2048, TH = 1024;
+  const Y_TOP = 1.46, Y_BOT = -1.25, H = Y_TOP - Y_BOT;
+  const vpx = (y) => (Y_TOP - y) / H * TH;               // world y → texture row
+  const SX = (H / TH) / (2 * Math.PI * 0.56 / TW);        // horizontal stretch to keep body art square (~1.54)
+  const label = document.createElement('canvas'); label.width = TW; label.height = TH;
+
+  function drawLabel() {
+    const c = label.getContext('2d'), cw = COLORWAYS[colorway];
+    // body powder coat
+    c.fillStyle = cw.body; c.fillRect(0, 0, TW, TH);
+    // fine grain (deterministic)
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 26000; i++) {
+      c.fillStyle = rnd() > .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)';
+      c.fillRect(rnd() * TW, rnd() * TH, 2, 2);
+    }
+    // brushed steel on cap + collar (rows above the neck)
+    const capBottom = vpx(1.03);
+    const g = c.createLinearGradient(0, 0, 0, capBottom);
+    g.addColorStop(0, '#c9ccce'); g.addColorStop(1, '#a7abae');
+    c.fillStyle = g; c.fillRect(0, 0, TW, capBottom);
+    for (let y = 0; y < capBottom; y += 2) {
+      c.fillStyle = `rgba(${rnd() > .5 ? '255,255,255' : '40,44,48'},${(rnd() * .08).toFixed(3)})`;
+      c.fillRect(0, y, TW, 1);
+    }
+    // knurled grip on the cap: vertical ribs, seamless (count divides TW)
+    const k0 = vpx(1.36), k1 = vpx(1.16);
+    for (let x = 0; x < TW; x += 16) { c.fillStyle = 'rgba(30,34,38,.16)'; c.fillRect(x, k0, 6, k1 - k0); }
+
+    const ink = cw.ink;
+    c.fillStyle = ink; c.strokeStyle = ink;
+
+    // front: mark + wordmark + descriptor (centred at u = .5)
+    const fx = TW / 2;
+    const at = (x, y, fn) => { c.save(); c.translate(x, y); c.scale(SX, 1); fn(); c.restore(); };
+    at(fx, vpx(0.42), () => {
+      c.lineWidth = 3.2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-34, 22); c.lineTo(-8, -22); c.lineTo(6, 0); c.lineTo(16, -12); c.lineTo(38, 22); c.closePath(); c.stroke();
+      c.beginPath(); c.arc(22, -26, 5, 0, Math.PI * 2); c.stroke();
+    });
+    at(fx, vpx(0.06), () => {
+      c.font = '700 58px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if ('letterSpacing' in c) c.letterSpacing = '18px';
+      c.fillText('NORRVAL', 9, 0);
+      if ('letterSpacing' in c) c.letterSpacing = '0px';
+    });
+    at(fx, vpx(-0.16), () => {
+      c.font = 'italic 400 46px Fraunces, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('Field Flask', 0, 0);
+    });
+    at(fx, vpx(-0.33), () => {
+      c.font = '600 20px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if ('letterSpacing' in c) c.letterSpacing = '5px';
+      c.globalAlpha = .8; c.fillText('750 ML · ED. 03', 0, 0);
+      if ('letterSpacing' in c) c.letterSpacing = '0px';
+    });
+
+    // contour band wrapping the lower body (integer frequencies → seamless at u = 0/1)
+    c.save(); c.globalAlpha = .55; c.lineWidth = 2.2;
+    const b0 = vpx(-0.55);
+    for (let i = 0; i < 9; i++) {
+      c.beginPath();
+      for (let x = 0; x <= TW; x += 8) {
+        const u = x / TW * Math.PI * 2;
+        const y = b0 + i * 22 + Math.sin(u * 3 + i * .5) * (10 + i * 1.6) + Math.sin(u * 7 - i) * 5 + Math.sin(u * 2 + 1.3) * 14;
+        x ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.stroke();
+    }
+    c.restore();
+
+    // thin rule under the shoulder
+    c.globalAlpha = .5; c.fillRect(0, vpx(0.62), TW, 2); c.globalAlpha = 1;
+
+    // back: spec column (centred at u = 0 / 1, drawn twice across the seam)
+    const spec = ['DOUBLE-WALL 18/8 STEEL', 'HOT 14 H  ·  COLD 30 H', 'LEAK-PROOF QUARTER TURN', 'DESIGNED IN TROMSØ'];
+    for (const bx of [0, TW]) {
+      at(bx, vpx(0.36), () => {
+        c.font = '600 19px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.globalAlpha = .85;
+        spec.forEach((t, i) => c.fillText(t, 0, i * 34));
+        c.globalAlpha = 1;
+      });
+    }
+    // sides: vertical edition line at u = .25 and .75
+    for (const sx of [TW * .25, TW * .75]) {
+      c.save(); c.translate(sx, vpx(-0.05)); c.rotate(-Math.PI / 2); c.scale(1, SX);
+      c.font = '600 17px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if ('letterSpacing' in c) c.letterSpacing = '6px';
+      c.globalAlpha = .6; c.fillText('HIGH COUNTRY — 69°N', 0, 0);
+      c.restore();
+    }
+    // bottom foot ring (slightly darker)
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, vpx(-1.14), TW, TH);
+  }
+
+  // ---------- page colourway ----------
+  const root = document.documentElement.style;
+  function applyColorway(i) {
+    colorway = i; const cw = COLORWAYS[i];
+    root.setProperty('--accent', cw.accent); root.setProperty('--accent-ink', cw.accentInk); root.setProperty('--disc', cw.disc);
+    document.getElementById('swname').textContent = cw.name;
+    document.querySelectorAll('.sw').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.c === i)));
+    drawLabel(); if (onLabel) onLabel();
+  }
+  let onLabel = null;
+  document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => applyColorway(+b.dataset.c)));
+
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('gl');
+
+  // ---------- fallback: flat label ----------
+  function fallback() {
+    document.documentElement.classList.add('nogl');
+    label.className = 'flat'; label.setAttribute('role', 'img'); label.setAttribute('aria-label', 'Norrval Field Flask label');
+    stage.appendChild(label);
+    document.getElementById('hint').style.display = 'none';
+  }
+
+  const gl = new URLSearchParams(location.search).has('flat') ? null   // ?flat forces the 2D fallback for testing
+    : cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+  const fontsReady = Promise.race([
+    Promise.all(['700 58px Inter', 'italic 400 46px Fraunces', '600 20px "JetBrains Mono"'].map((f) => document.fonts.load(f))),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]).catch(() => {});
+  drawLabel();
+  if (!gl) { fallback(); fontsReady.then(drawLabel); return; }
+
+  // ---------- geometry: lathe from a profile ----------
+  // Each part is its own polyline [r, y] so hard edges keep crisp normals. metal: 0 = powder coat, 1 = steel.
+  const arc = (cx, cy, rad, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]; });
+  const PROFILE = [
+    { metal: 0, pts: [[0, Y_BOT], [0.48, Y_BOT], ...arc(0.48, -1.17, 0.08, -Math.PI / 2, 0, 8).slice(1),
+      [0.56, -0.6], [0.56, 0.0], [0.56, 0.7],
+      ...Array.from({ length: 14 }, (_, i) => { const t = (i + 1) / 14; return [0.41 + 0.15 * Math.cos(t * Math.PI / 2), 0.70 + 0.30 * Math.sin(t * Math.PI / 2)]; }),
+      [0.41, 1.03]] },
+    { metal: 1, pts: [[0.41, 1.03], [0.435, 1.03], [0.435, 1.105], [0.41, 1.105]] },
+    { metal: 1, pts: [[0.41, 1.11], [0.452, 1.11], [0.452, 1.20], [0.452, 1.30], [0.452, 1.40], ...arc(0.392, 1.40, 0.06, 0, Math.PI / 2, 8).slice(1), [0.2, 1.46], [0, 1.46]] },
+  ];
+  const SEG = 96;
+  const pos = [], nor = [], uv = [], met = [], idx = [];
+  for (const part of PROFILE) {
+    const p = part.pts, n = p.length;
+    // per-point normals from neighbouring segments (outward for an upward profile)
+    const pn = p.map((_, i) => {
+      const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)];
+      let dr = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dr, dy) || 1;
+      return [dy / l, -dr / l];
+    });
+    const base = pos.length / 3;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j <= SEG; j++) {
+        const u = j / SEG, th = (u - 0.25) * Math.PI * 2, ct = Math.cos(th), st = Math.sin(th);
+        pos.push(-p[i][0] * ct, p[i][1], p[i][0] * st);   // −x so texture reads left→right from the front
+        nor.push(-pn[i][0] * ct, pn[i][1], pn[i][0] * st);
+        uv.push(u, (Y_TOP - p[i][1]) / H);
+        met.push(part.metal);
+      }
+    }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < SEG; j++) {
+      const a = base + i * (SEG + 1) + j, b = a + SEG + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  if (pos.length / 3 > 65535) throw new Error('mesh too big for 16-bit indices');
+
+  // ---------- shaders ----------
+  const VS = `
+    attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; attribute float aMetal;
+    uniform mat4 uModel, uVP; varying vec3 vW, vN; varying vec2 vUV; varying float vMetal;
+    void main(){ vec4 w = uModel * vec4(aPos,1.); vW = w.xyz; vN = mat3(uModel) * aNor; vUV = aUV; vMetal = aMetal; gl_Position = uVP * w; }`;
+  const FS = `
+    precision highp float;
+    uniform sampler2D uTex; uniform vec3 uCam; varying vec3 vW, vN; varying vec2 vUV; varying float vMetal;
+    vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
+    // fake studio: warm floor, soft sky, two tall softboxes → vertical highlights on a cylinder
+    vec3 env(vec3 r){
+      float az = atan(r.x, r.z);
+      vec3 c = mix(vec3(.10,.09,.08), vec3(.55,.55,.56), smoothstep(-.35,.5,r.y));
+      c += vec3(2.4) * smoothstep(.20,.05, abs(az + .85)) * smoothstep(-.6,-.2,r.y) * smoothstep(.95,.6,r.y);
+      c += vec3(1.1,1.0,.9) * smoothstep(.12,.03, abs(az - 1.25)) * smoothstep(-.4,0.,r.y);
+      return c;
+    }
+    void main(){
+      vec3 N = normalize(vN); vec3 V = normalize(uCam - vW);
+      if (dot(N,V) < 0.) N = -N;
+      vec3 base = toLin(texture2D(uTex, vUV).rgb);
+      vec3 L1 = normalize(vec3(-.65,.7,.75)), C1 = vec3(1.,.95,.88)*1.25;   // key, upper left
+      vec3 L2 = normalize(vec3(.8,.1,.4)),   C2 = vec3(.55,.62,.75)*.45;    // cool fill, right
+      vec3 L3 = normalize(vec3(.4,.35,-.9)), C3 = vec3(1.,.85,.7)*1.1;      // warm rim, behind right
+      float fres = pow(1. - max(dot(N,V),0.), 4.);
+      vec3 R = reflect(-V, N);
+      vec3 col;
+      if (vMetal > .5) {
+        vec3 e = env(R);
+        float sp = pow(max(dot(N, normalize(L1+V)),0.), 90.);
+        col = base * (e * .85 + .08) + C1 * sp * 1.4;
+      } else {
+        float d1 = max(dot(N,L1),0.), d2 = max(dot(N,L2),0.);
+        vec3 amb = mix(vec3(.09,.085,.08), vec3(.24,.24,.26), N.y*.5+.5);
+        col = base * (amb + C1*d1 + C2*d2);
+        float sp = pow(max(dot(N, normalize(L1+V)),0.), 36.);              // satin powder coat
+        col += C1 * sp * .22;
+        col += env(R) * (.035 + .25*fres);                                // soft studio sheen
+      }
+      col += C3 * pow(max(dot(N,L3),0.) , 1.5) * fres * 1.8;               // rim
+      col = col / (1. + col);                                              // Reinhard
+      col = pow(col * 1.25, vec3(1./2.2));
+      gl_FragColor = vec4(col, 1.);
+    }`;
+  const SVS = `attribute vec2 aQ; uniform mat4 uVP; uniform float uS; varying vec2 vQ;
+    void main(){ vQ = aQ; gl_Position = uVP * vec4(aQ.x*1.05*uS, -1.47, aQ.y*.62*uS, 1.); }`;
+  const SFS = `precision mediump float; varying vec2 vQ; uniform float uA;
+    void main(){ float d = length(vQ); float a = (1.-smoothstep(.0,1.,d)); a = a*a*uA; gl_FragColor = vec4(vec3(.11,.09,.07)*a, a); }`;
+
+  function prog(vs, fs) {
+    const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p;
+  }
+  let P, SP;
+  try { P = prog(VS, FS); SP = prog(SVS, SFS); } catch (e) { fallback(); return; }
+
+  const buf = (data, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
+  const bPos = buf(new Float32Array(pos)), bNor = buf(new Float32Array(nor)), bUV = buf(new Float32Array(uv)), bMet = buf(new Float32Array(met));
+  const bIdx = buf(new Uint16Array(idx), gl.ELEMENT_ARRAY_BUFFER); const nIdx = idx.length;
+  const bQ = buf(new Float32Array([-1,-1, 1,-1, -1,1, 1,1]));
+  const A = (p, n) => gl.getAttribLocation(p, n), U = (p, n) => gl.getUniformLocation(p, n);
+  const loc = { aPos: A(P,'aPos'), aNor: A(P,'aNor'), aUV: A(P,'aUV'), aMetal: A(P,'aMetal'), uModel: U(P,'uModel'), uVP: U(P,'uVP'), uCam: U(P,'uCam'), uTex: U(P,'uTex') };
+  const sloc = { aQ: A(SP,'aQ'), uVP: U(SP,'uVP'), uS: U(SP,'uS'), uA: U(SP,'uA') };
+
+  const tex = gl.createTexture();
+  function upload() {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, label);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const ext = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  }
+  onLabel = () => { upload(); kick(); };
+  upload();
+  fontsReady.then(() => { drawLabel(); upload(); kick(); });
+
+  // ---------- tiny mat4 (column-major) ----------
+  const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+  const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2); return new Float32Array([t / asp,0,0,0, 0,t,0,0, 0,0,(f + n) / (n - f),-1, 0,0,2 * f * n / (n - f),0]); };
+  const trans = (x, y, z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]);
+  const rotY = (a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); };
+  const rotX = (a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); };
+  const rotZ = (a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); };
+
+  // ---------- sizing ----------
+  let W = 0, Hh = 0;
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(r.width * dpr)); Hh = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; }
+    kick();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---------- input ----------
+  let tx = 0.28, ty = -0.1;           // target in −1..1 (start slightly turned so it reads as 3D)
+  let yaw = 0.28 * YAW_RANGE, pitch = 0, lastMove = -1e9;
+  if (!PREVIEW && !REDUCED) {
+    addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      tx = Math.max(-1, Math.min(1, (e.clientX - cx) / (innerWidth / 2)));
+      ty = Math.max(-1, Math.min(1, (e.clientY - cy) / (innerHeight / 2)));
+      lastMove = performance.now(); kick();
+    }, { passive: true });
+  }
+  if (PREVIEW) document.getElementById('hint').style.visibility = 'hidden';
+
+  // ---------- loop ----------
+  let visible = true, running = false, prev = 0, t0 = performance.now();
+  function kick() { if (!running && visible && !document.hidden) { running = true; prev = performance.now(); requestAnimationFrame(frame); } }
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; kick(); }).observe(stage);
+  document.addEventListener('visibilitychange', kick);
+
+  function draw(t) {
+    gl.viewport(0, 0, W, Hh);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const asp = W / Hh;
+    // keep the flask the same size on narrow stages: widen the vertical fov when the stage is tall
+    const fov = asp < 0.75 ? 2 * Math.atan(Math.tan(15 * Math.PI / 180) * 0.75 / asp) : 30 * Math.PI / 180;
+    const camZ = 6.4, cam = [0, 0.05, camZ];
+    const VP = mul(persp(fov, asp, 0.1, 50), trans(-cam[0], -cam[1], -cam[2]));
+    const still = REDUCED;
+    const fl = still ? 0 : Math.sin(t * 1.15) * FLOAT_AMP;
+    const roll = still ? 0.03 : 0.03 + Math.sin(t * 0.7) * 0.03;
+    const M = mul(trans(0, fl + 0.02, 0), mul(rotZ(roll), mul(rotX(pitch), rotY(yaw + (still ? 0 : Math.sin(t * 0.45) * 0.06)))));
+
+    // shadow on the floor: smaller & lighter as the flask rises
+    gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(SP);
+    gl.uniformMatrix4fv(sloc.uVP, false, VP);
+    gl.uniform1f(sloc.uS, 1 - fl * 1.2); gl.uniform1f(sloc.uA, 0.5 - fl * 1.6);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.enableVertexAttribArray(sloc.aQ); gl.vertexAttribPointer(sloc.aQ, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disableVertexAttribArray(sloc.aQ);
+
+    // flask
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    gl.useProgram(P);
+    gl.uniformMatrix4fv(loc.uVP, false, VP); gl.uniformMatrix4fv(loc.uModel, false, M); gl.uniform3fv(loc.uCam, cam);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc.uTex, 0);
+    const bind = (b, l, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); };
+    bind(bPos, loc.aPos, 3); bind(bNor, loc.aNor, 3); bind(bUV, loc.aUV, 2); bind(bMet, loc.aMetal, 1);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+    gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+  }
+
+  function frame(now) {
+    if (!visible || document.hidden) { running = false; return; }
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    const t = (now - t0) / 1000;
+    // autopilot: preview always; real page after 5 s without a pointer (keeps phones alive too)
+    if (PREVIEW || (!REDUCED && now - lastMove > 5000)) {
+      const s = t * (PREVIEW ? 0.55 : 0.35);
+      tx = Math.sin(s) * 0.85;                 // figure-eight (Lissajous 1:2)
+      ty = Math.sin(s * 2) * 0.55;
+    }
+    const k = 1 - Math.exp(-EASE * dt);
+    yaw += (tx * YAW_RANGE - yaw) * k;
+    pitch += (ty * PITCH_RANGE - pitch) * k;
+    draw(t);
+    if (REDUCED) { running = false; return; }  // one static frame, re-drawn only on resize/colour change
+    requestAnimationFrame(frame);
+  }
+  kick();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!-- 06 · Scattered photo collage — bordered prints fly in one by one, land around the headline with a soft bounce, drift with the cursor by depth, and a hovered print lifts and straightens. Use for: film labs, photographers, travel zines, festivals, events, studios with a lot of pictures. Tunables: PRINTS / PRINTS_PHONE (x, y in % of the hero, width, rotation, depth, landing order), LAND (duration, stagger, start scale), PARALLAX px, --lift hover transform, REPLAY_MS in preview. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltgrain Film Lab</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --table:#1c1612; --table-2:#2a2019; --ink:#f4ecdc; --ink-soft:#cbbfa9; --safelight:#ef6a45;
+  --paper:#fbf7ee; --caption:#3b332a; --tape:rgba(236,224,190,.72);
+  --serif:'Instrument Serif', Georgia, serif; --sans:'Inter', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--table);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(60% 55% at 12% 0%, rgba(239,106,69,.20), transparent 70%),
+    radial-gradient(70% 60% at 50% 55%, var(--table-2), transparent 75%),
+    var(--table);}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* nav */
+.nav{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:22px 40px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:26px;letter-spacing:.01em}
+.logo-mark{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;position:relative}
+.logo-mark::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--safelight)}
+.nav-links{display:flex;gap:34px;font-size:14px;color:var(--ink-soft)}
+.nav-links a{padding:12px 0}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{font-size:14px;font-weight:500;border:1px solid rgba(244,236,220,.35);border-radius:999px;padding:12px 20px;min-height:44px;display:inline-flex;align-items:center}
+.nav-cta:hover{border-color:var(--ink)}
+.menu-btn{display:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(244,236,220,.35);background:none;color:var(--ink);align-items:center;justify-content:center}
+
+/* collage */
+.stage{position:absolute;inset:0;z-index:2;pointer-events:none}
+.print{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%);pointer-events:auto}
+.print.is-lifted{z-index:30}
+.float{will-change:transform}
+.card{position:relative;background:var(--paper);padding:var(--pad) var(--pad) calc(var(--pad)*3.1);
+  transform:rotate(var(--r));transform-origin:50% 55%;
+  box-shadow:0 1px 1px rgba(0,0,0,.25),0 10px 24px -6px rgba(0,0,0,.55),0 28px 50px -20px rgba(0,0,0,.6);
+  transition:transform .55s cubic-bezier(.2,.9,.25,1.25),box-shadow .55s ease;cursor:pointer}
+.card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#ccc;filter:saturate(.92) contrast(1.03)}
+.print.tall .card img{aspect-ratio:4/5}
+.card figcaption{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad)*.7);display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--caption)}
+.cap{font-family:var(--serif);font-style:italic;font-size:var(--capsize);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#6b5f50;white-space:nowrap}
+.tape{position:absolute;top:-12px;left:50%;width:42%;height:24px;transform:translateX(-50%) rotate(var(--tr,-3deg));background:var(--tape);
+  box-shadow:0 1px 2px rgba(0,0,0,.15);mask:linear-gradient(90deg,transparent 0,#000 4px,#000 calc(100% - 4px),transparent 100%)}
+.print:hover .card,.print.is-lifted .card{transform:translateY(-12px) rotate(0deg) scale(1.07);
+  box-shadow:0 2px 2px rgba(0,0,0,.2),0 26px 40px -10px rgba(0,0,0,.6),0 60px 80px -30px rgba(0,0,0,.65)}
+.print:hover,.print.is-lifted{z-index:30}
+
+/* film strip */
+.strip .card{background:#14100d;padding:16px 8px;display:flex;gap:6px;border-radius:2px}
+.strip .card::before,.strip .card::after{content:"";position:absolute;left:6px;right:6px;height:6px;
+  background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(251,247,238,.85) 5px 11px,transparent 11px 16px)}
+.strip .card::before{top:5px}.strip .card::after{bottom:5px}
+.strip .card img{width:33.3%;aspect-ratio:3/2;filter:saturate(.8) contrast(1.05)}
+.strip .edge{position:absolute;bottom:-17px;left:10px;font-family:var(--mono);font-size:11px;color:#c99a4b;letter-spacing:.12em}
+
+/* copy */
+.copy{position:relative;z-index:10;min-height:calc(100svh - 92px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px 60px;pointer-events:none}
+.copy > *{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--safelight);box-shadow:0 0 12px var(--safelight)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,8.2vw,132px);line-height:.92;letter-spacing:-.015em;margin:22px 0 22px;max-width:9.5em}
+h1 em{color:var(--safelight);font-style:italic}
+.lede{font-size:17px;line-height:1.55;color:var(--ink-soft);max-width:31em;text-wrap:balance}
+.actions{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:52px;padding:0 26px;border-radius:999px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:10px}
+.btn-main{background:var(--ink);color:#1c1612}
+.btn-main:hover{background:#fff}
+.btn-ghost{border:1px solid rgba(244,236,220,.35);color:var(--ink);font-weight:500}
+.btn-ghost:hover{border-color:var(--ink)}
+.nj-p{display:none}
+@media (max-width:767px){.nj-d{display:none}.nj-p{display:block}}
+.js .copy .reveal{opacity:0;transform:translateY(14px)}
+/* failsafe: if the script dies before the copy is revealed, it still shows after 3 s */
+.js .copy:not(.in) .reveal{animation:fsafe 0s 3s forwards}@keyframes fsafe{to{opacity:1;transform:none}}
+.js-off .replay{display:none}
+.copy.in .reveal{opacity:1;transform:none;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.copy.in .reveal:nth-child(2){transition-delay:.08s}
+.copy.in .reveal:nth-child(3){transition-delay:.18s}
+.copy.in .reveal:nth-child(4){transition-delay:.26s}
+
+.foot{position:absolute;left:40px;right:40px;bottom:22px;z-index:12;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#a89a84;pointer-events:none}
+.replay{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,236,220,.25);background:rgba(28,22,18,.6);color:var(--ink-soft);font:inherit;letter-spacing:.1em;cursor:pointer}
+.replay:hover{color:var(--ink);border-color:var(--ink)}
+
+/* simulated cursor for ?preview */
+.ghost{position:absolute;z-index:40;left:0;top:0;width:26px;height:26px;pointer-events:none;opacity:0;transition:opacity .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.ghost.on{opacity:1}
+
+@media (max-width:1100px){ .nav-links{gap:22px} }
+@media (max-width:767px){
+  .nav{padding:14px 18px}
+  .logo{font-size:22px}
+  .nav-links,.nav-cta{display:none}
+  .menu-btn{display:inline-flex}
+  .copy{min-height:calc(100svh - 72px);padding:0 20px 40px}
+  h1{font-size:clamp(46px,13.4vw,60px);margin:16px 0}
+  .lede{font-size:15px;max-width:22em}
+  .actions{margin-top:24px;gap:10px}
+  .btn{min-height:48px;padding:0 20px;font-size:14px}
+  .eyebrow{font-size:12px}
+  .eyebrow .wide{display:none}
+  .foot{display:none}
+  .num{display:none}
+  .tape{height:16px;top:-8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card{transition:none}
+  .copy .reveal{opacity:1;transform:none}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<section class="hero" id="hero">
+  <nav class="nav">
+    <a class="logo" href="#" aria-label="Saltgrain Film Lab home"><span class="logo-mark"></span>Saltgrain</a>
+    <div class="nav-links"><a href="#">Develop</a><a href="#">Scan</a><a href="#">Darkroom prints</a><a href="#">Mail-in kit</a><a href="#">Journal</a></div>
+    <a class="nav-cta" href="#">Track my roll</a>
+    <button class="menu-btn" aria-label="Open menu"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 1h18M0 6h18M0 11h18"/></svg></button>
+  </nav>
+
+  <div class="stage" id="stage" aria-hidden="true">
+    <!-- the finished collage, already in the HTML: shown without scripts; the script rebuilds it -->
+    <div class="print nj-d" style="--x:14%;--y:36%;--w:270px;--r:-6deg;--pad:12px;--capsize:16px;--tr:-3deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-1.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Praia Grande, July</span><span class="num">04A</span></figcaption></figure></div></div>
+    <div class="print nj-d" style="--x:85%;--y:31%;--w:290px;--r:5deg;--pad:12px;--capsize:16px;--tr:4deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-2.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Motel Lumen, km 212</span><span class="num">17</span></figcaption></figure></div></div>
+    <div class="print nj-d" style="--x:11.5%;--y:79%;--w:230px;--r:3.5deg;--pad:12px;--capsize:16px;--tr:-3deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-3.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Kitchen light, 4pm</span><span class="num">09</span></figcaption></figure></div></div>
+    <div class="print nj-d" style="--x:87.5%;--y:74%;--w:236px;--r:-4.5deg;--pad:12px;--capsize:16px;--tr:4deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-4.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Rua Branca, 8:02</span><span class="num">22A</span></figcaption></figure></div></div>
+    <div class="print nj-d" style="--x:30%;--y:17.5%;--w:196px;--r:3deg;--pad:12px;--capsize:16px;--tr:-3deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-5.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Rooftop, after one</span><span class="num">31</span></figcaption></figure></div></div>
+    <div class="print nj-d tall" style="--x:70.5%;--y:83%;--w:172px;--r:-3deg;--pad:12px;--capsize:16px;--tr:4deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-6.webp" alt="" decoding="async" style="object-position:58% 30%"><figcaption><span class="cap">Tomás, the harbour</span><span class="num">02</span></figcaption></figure></div></div>
+    <div class="print nj-d strip" style="--x:67%;--y:15.5%;--w:300px;--r:-2.5deg;--pad:12px;--capsize:16px;--tr:-3deg"><div class="float"><div class="card"><img src="../_shared/img/film-3.webp" alt="" decoding="async"><img src="../_shared/img/film-5.webp" alt="" decoding="async"><img src="../_shared/img/film-1.webp" alt="" decoding="async"><span class="edge">SALTGRAIN 400 ▸ 14 ▸ 15 ▸ 16</span></div></div></div>
+    <div class="print nj-p" style="--x:24%;--y:19.5%;--w:146px;--r:-6deg;--pad:7px;--capsize:12px;--tr:-3deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-1.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Praia Grande</span></figcaption></figure></div></div>
+    <div class="print nj-p" style="--x:76%;--y:16%;--w:150px;--r:5deg;--pad:7px;--capsize:12px;--tr:4deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-2.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Motel Lumen</span></figcaption></figure></div></div>
+    <div class="print nj-p" style="--x:25%;--y:87%;--w:142px;--r:4deg;--pad:7px;--capsize:12px;--tr:-3deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-4.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">Rua Branca</span></figcaption></figure></div></div>
+    <div class="print nj-p" style="--x:76%;--y:89%;--w:146px;--r:-4.5deg;--pad:7px;--capsize:12px;--tr:4deg"><div class="float"><figure class="card"><span class="tape"></span><img src="../_shared/img/film-5.webp" alt="" decoding="async" style="object-position:50% 50%"><figcaption><span class="cap">After one</span></figcaption></figure></div></div>
+  </div>
+
+  <div class="copy" id="copy">
+    <p class="eyebrow reveal"><span class="wide">C-41 · E-6 · B&amp;W — </span>hand-developed in Lisbon</p>
+    <h1 class="reveal">Every roll<br> comes <em>home.</em></h1>
+    <p class="lede reveal">Mail us your 35mm and 120. We develop by hand, scan every frame at full grain and send the negatives back in five working days.</p>
+    <div class="actions reveal">
+      <a class="btn btn-main" href="#">Send a roll <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
+      <a class="btn btn-ghost" href="#">See prices</a>
+    </div>
+  </div>
+
+  <div class="foot"><span>Rolls back this week · 1 284</span><button class="replay" id="replay" type="button">↻ Replay</button><span>Est. 2014 · Rua do Poço 18</span></div>
+  <svg class="ghost" id="ghost" viewBox="0 0 26 26"><path d="M4 2l17 10-7.5 1.6L10 21z" fill="#fbf7ee" stroke="#1c1612" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</section>
+
+<script>
+(() => {
+  const IMG = '../_shared/img/';
+  // x, y: centre in % of the hero; w: px; r: deg; d: parallax depth 0..1; o: landing order; pos: object-position
+  const PRINTS = [
+    {src:'film-1.webp', cap:'Praia Grande, July', num:'04A', x:14, y:36, w:270, r:-6, d:.85, o:1, pos:'50% 50%'},
+    {src:'film-2.webp', cap:'Motel Lumen, km 212', num:'17', x:85, y:31, w:290, r:5, d:.7, o:0, pos:'50% 50%'},
+    {src:'film-3.webp', cap:'Kitchen light, 4pm', num:'09', x:11.5, y:79, w:230, r:3.5, d:.5, o:4, pos:'50% 50%'},
+    {src:'film-4.webp', cap:'Rua Branca, 8:02', num:'22A', x:87.5, y:74, w:236, r:-4.5, d:.6, o:3, pos:'50% 50%'},
+    {src:'film-5.webp', cap:'Rooftop, after one', num:'31', x:30, y:17.5, w:196, r:3, d:.35, o:2, pos:'50% 50%'},
+    {src:'film-6.webp', cap:'Tomás, the harbour', num:'02', x:70.5, y:83, w:172, r:-3, d:.95, o:6, pos:'58% 30%', tall:true},
+    {strip:['film-3.webp','film-5.webp','film-1.webp'], x:67, y:15.5, w:300, r:-2.5, d:.25, o:5}
+  ];
+  const PRINTS_PHONE = [
+    {src:'film-1.webp', cap:'Praia Grande', x:24, y:19.5, w:146, r:-6, d:.8, o:1},
+    {src:'film-2.webp', cap:'Motel Lumen', x:76, y:16, w:150, r:5, d:.6, o:0},
+    {src:'film-4.webp', cap:'Rua Branca', x:25, y:87, w:142, r:4, d:.5, o:2},
+    {src:'film-5.webp', cap:'After one', x:76, y:89, w:146, r:-4.5, d:.9, o:3}
+  ];
+  const LAND = {dur:1050, stagger:130, start:220, scale:1.6};
+  const REPLAY_MS = 8000;
+
+  const hero = document.getElementById('hero'), stage = document.getElementById('stage'), copy = document.getElementById('copy');
+  const ghost = document.getElementById('ghost');
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phoneMQ = matchMedia('(max-width: 767px)');
+  let items = [], layoutKey = '';
+
+  function build(){
+    const phone = phoneMQ.matches, key = phone ? 'p' : 'd';
+    if (key === layoutKey) return; layoutKey = key;
+    stage.innerHTML = '';
+    const set = phone ? PRINTS_PHONE : PRINTS;
+    items = set.map((p, i) => {
+      const el = document.createElement('div');
+      el.className = 'print' + (p.tall ? ' tall' : '') + (p.strip ? ' strip' : '');
+      const pad = phone ? 7 : 12;
+      el.style.cssText = `--x:${p.x}%;--y:${p.y}%;--w:${p.w}px;--r:${p.r}deg;--pad:${pad}px;--capsize:${phone ? 12 : 16}px;--tr:${i % 2 ? 4 : -3}deg`;
+      if (p.strip){
+        el.innerHTML = `<div class="float"><div class="card">${p.strip.map(s => `<img src="${IMG + s}" alt="" decoding="async">`).join('')}<span class="edge">SALTGRAIN 400 ▸ 14 ▸ 15 ▸ 16</span></div></div>`;
+      } else {
+        el.innerHTML = `<div class="float"><figure class="card"><span class="tape"></span><img src="${IMG + p.src}" alt="" decoding="async" style="object-position:${p.pos || '50% 50%'}"><figcaption><span class="cap">${p.cap}</span>${p.num ? `<span class="num">${p.num}</span>` : ''}</figcaption></figure></div>`;
+      }
+      stage.appendChild(el);
+      el.addEventListener('click', () => { const on = !el.classList.contains('is-lifted'); items.forEach(it => it.el.classList.remove('is-lifted')); el.classList.toggle('is-lifted', on); });
+      return {el, float: el.firstElementChild, card: el.querySelector('.card'), p, cx:0, cy:0};
+    });
+    measure();
+  }
+  function measure(){
+    const hb = hero.getBoundingClientRect();
+    items.forEach(it => { it.cx = it.p.x / 100 * hb.width; it.cy = it.p.y / 100 * hb.height; });
+  }
+
+  // ---------- landing ----------
+  let anims = [], copyTimer = 0;
+  function land(){
+    anims.forEach(a => a.cancel()); anims = []; clearTimeout(copyTimer);
+    copy.classList.remove('in');
+    if (reduced){ copy.classList.add('in'); return; }
+    const hb = hero.getBoundingClientRect(), cx = hb.width / 2, cy = hb.height / 2, far = Math.hypot(hb.width, hb.height) * .75;
+    const order = [...items].sort((a, b) => a.p.o - b.p.o);
+    order.forEach((it, k) => {
+      let vx = it.cx - cx, vy = it.cy - cy; const len = Math.hypot(vx, vy) || 1; vx /= len; vy /= len;
+      // bend the incoming direction a little so prints do not all fly radially
+      const bend = (k % 2 ? 1 : -1) * .45, dx = (vx - vy * bend) * far, dy = (vy + vx * bend) * far;
+      const r = it.p.r, spin = (k % 2 ? 1 : -1) * (28 + (k * 13) % 30), s = LAND.scale;
+      const a = it.card.animate([
+        {transform:`translate(${dx}px,${dy}px) rotate(${r + spin}deg) scale(${s})`, opacity:0, offset:0},
+        {opacity:1, offset:.18},
+        {transform:`translate(0,0) rotate(${r - Math.sign(spin) * 1.6}deg) scale(.955)`, offset:.68, easing:'cubic-bezier(.3,0,.3,1)'},
+        {transform:`translate(0,-3px) rotate(${r + Math.sign(spin) * .5}deg) scale(1.018)`, offset:.84, easing:'ease-in-out'},
+        {transform:`translate(0,0) rotate(${r}deg) scale(1)`, opacity:1, offset:1}
+      ], {duration:LAND.dur, delay:LAND.start + k * LAND.stagger, easing:'cubic-bezier(.16,.84,.3,1)', fill:'backwards'});
+      a.onfinish = () => a.cancel(); // hand transform back to CSS so hover works
+      anims.push(a);
+    });
+    copyTimer = setTimeout(() => copy.classList.add('in'), LAND.start + order.length * LAND.stagger * .7);
+  }
+
+  // ---------- parallax ----------
+  let tx = 0, ty = 0, mx = 0, my = 0, running = false, visible = true, raf = 0;
+  const PX = () => phoneMQ.matches ? 8 : 26;
+  function tick(t){
+    raf = 0;
+    if (PREVIEW) previewStep(t);
+    mx += (tx - mx) * .07; my += (ty - my) * .07;
+    const amp = PX();
+    items.forEach(it => { it.float.style.transform = `translate3d(${(-mx * it.p.d * amp).toFixed(2)}px,${(-my * it.p.d * amp * .7).toFixed(2)}px,0)`; });
+    if (running && visible && !document.hidden) raf = requestAnimationFrame(tick);
+  }
+  function start(){ running = true; if (!raf && visible && !document.hidden) raf = requestAnimationFrame(tick); }
+
+  if (!reduced){
+    hero.addEventListener('pointermove', e => {
+      if (PREVIEW || e.pointerType === 'touch') return;
+      const hb = hero.getBoundingClientRect();
+      tx = (e.clientX - hb.left) / hb.width * 2 - 1; ty = (e.clientY - hb.top) / hb.height * 2 - 1;
+    });
+    hero.addEventListener('pointerleave', () => { if (!PREVIEW){ tx = 0; ty = 0; } });
+  }
+
+  // ---------- preview: fake cursor path, hover by proximity, replay every 8 s ----------
+  let cycleStart = 0;
+  function previewStep(t){
+    if (!cycleStart) cycleStart = t;
+    const el = t - cycleStart;
+    if (el > REPLAY_MS){ cycleStart = t; items.forEach(it => it.el.classList.remove('is-lifted')); ghost.classList.remove('on'); land(); return; }
+    const hb = hero.getBoundingClientRect(), s = el / 1000;
+    const px = .5 + .4 * Math.sin(s * .62 - 1.2), py = .52 + .34 * Math.sin(s * 1.05 + .4);
+    tx = px * 2 - 1; ty = py * 2 - 1;
+    const active = el > 2300;
+    ghost.classList.toggle('on', active);
+    ghost.style.transform = `translate(${px * hb.width}px,${py * hb.height}px)`;
+    let best = null, bd = 1e9;
+    if (active) items.forEach(it => { const d = Math.hypot(it.cx - px * hb.width, it.cy - py * hb.height); if (d < bd){ bd = d; best = it; } });
+    items.forEach(it => it.el.classList.toggle('is-lifted', it === best && bd < it.p.w * .55));
+  }
+
+  // ---------- lifecycle ----------
+  build();
+  addEventListener('resize', () => { build(); measure(); });
+  document.getElementById('replay').addEventListener('click', land);
+  if (PREVIEW) document.getElementById('replay').hidden = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && running) start(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && running) start(); });
+
+  const go = () => { land(); if (!reduced) start(); };
+  if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(go); else go();
+})();
+</script>
+</body>
+</html>

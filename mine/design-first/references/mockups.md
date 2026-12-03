@@ -149,6 +149,9 @@ in a dark panel in the header. What it carries and why:
   the first four) and a «Все N →» tile that opens the whole library, picked ones first. The strip pushes
   the canvas down instead of covering it, «Свернуть» closes it, the choice is remembered. On a phone it
   is a bottom sheet. Leave `EFFECTS` empty until there are demos; the button then does not appear.
+  With «с движением» a variant carries `fx:"NN"` (a «▶ effect» chip under its picture, a «Пример
+  движения» button in «По одному») and `move` in its passport — `hero-effects.md` §3. Copy the demos from
+  `<skill-dir>/assets/effects/` next to the gallery (`prototypes/mockups/effects/`) and point `demo` there.
 - **Labels** (`T`) in the viewer's language; an English set sits in a comment next to it.
 
 `PAGE.ratio`: `3/2` for drawn mockups, `16/10` for 1440×900 screenshots, `16/9` for slides. The

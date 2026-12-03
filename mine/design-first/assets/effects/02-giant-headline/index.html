@@ -1,0 +1,321 @@
+<!-- 02 · Oversized typography — every headline line is measured and scaled so it spans the viewport edge to edge; on load the letters rise one by one out of a mask, then each line settles from 86 % to full width. Use for: architecture and design studios, type foundries, portfolios, agencies, editorial launches. Tunables: LINES (wide/narrow line sets), FIT.pad (edge gap), T.stagger / T.rise / T.settle (timing), --ink / --paper / --accent, .line line-height. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ostrom Vael — Architects</title>
+<meta name="description" content="Ostrom Vael is an architecture studio in Copenhagen and Porto building houses, libraries and small civic rooms.">
+<link rel="preload" href="../_shared/fonts/Anton-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --paper:#ECE7DF;
+  --paper-2:#E3DDD3;
+  --ink:#151412;
+  --muted:#5E5A53;
+  --rule:rgba(21,20,18,.16);
+  --accent:#A8401C;
+  --gutter:clamp(16px,2.2vw,32px);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Anton','Impact','Arial Narrow Bold',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.lbl{font:400 12px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px;padding:0 var(--gutter);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:10px;font:600 15px/1 var(--sans);letter-spacing:-.01em}
+.brand i{font-style:normal;font:400 12px/1 var(--mono);color:var(--muted);letter-spacing:.06em}
+.links{display:flex;gap:30px;font-size:14px}
+.links a{position:relative;padding:12px 0}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.links a:hover::after,.links a:focus-visible::after{transform:scaleX(1)}
+.cta{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:999px;font-size:14px;font-weight:500;transition:background .25s,color .25s}
+.cta:hover,.cta:focus-visible{background:var(--ink);color:var(--paper)}
+.menu{display:none;width:44px;height:44px;border:1px solid var(--rule);border-radius:50%;background:none;color:var(--ink);align-items:center;justify-content:center}
+.menu span{display:block;width:16px;height:1px;background:currentColor;box-shadow:0 5px 0 currentColor}
+
+/* facts row */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:18px var(--gutter);border-bottom:1px solid var(--rule)}
+.facts div{display:flex;flex-direction:column;gap:5px}
+.facts b{font-weight:500;font-size:14px;line-height:1.35}
+.facts b em{font-style:normal;color:var(--accent)}
+
+/* middle: copy + project strip */
+.mid{display:grid;grid-template-columns:1fr 3fr;gap:24px;padding:22px var(--gutter) 0;align-items:start}
+.copy p{font-size:15px;line-height:1.55;max-width:32ch;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid var(--ink);transition:background .25s,color .25s,transform .25s}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover,.btn.primary:focus-visible{background:var(--accent);border-color:var(--accent)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--ink);color:var(--paper)}
+.arrow{display:inline-block;transition:transform .25s}
+.btn:hover .arrow{transform:translateX(3px)}
+
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.proj{display:flex;flex-direction:column;gap:9px}
+.proj .ph{position:relative;overflow:hidden;aspect-ratio:16/10;background:var(--paper-2)}
+.proj img{width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.proj:hover img{transform:scale(1.06)}
+.proj .cap{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.proj .cap b{font-weight:500;font-size:14px}
+.num{font:400 12px/1 var(--mono);color:var(--muted)}
+
+/* the giant headline */
+.giant{margin-top:auto;padding:0 var(--fitpad,10px) 0;position:relative}
+.giant .row{display:flex;justify-content:space-between;align-items:center;padding:18px calc(var(--gutter) - var(--fitpad,10px)) 6px}
+.replay{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;background:none;border:0;color:var(--muted);font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.replay:hover,.replay:focus-visible{color:var(--ink)}
+.replay svg{width:13px;height:13px}
+.replay[hidden]{display:none}
+.js-off .replay{display:none}
+h1{font-weight:400;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.line{display:block;overflow:hidden;line-height:.8;padding-top:.075em;margin-top:-.02em}
+.fit{display:inline-block;white-space:nowrap;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:-.005em;font-size:180px;transform-origin:50% 100%;will-change:transform}
+.ch{display:inline-block;will-change:transform}
+/* before JS (or without it) the headline is already there, sized by width */
+.fit.nojs{font-size:min(15.2vw,26vh)}
+.fit.nojs .dot{color:var(--accent)}
+@media (max-width:767px){.fit.nojs{font-size:16vw}}
+.ch.sp{width:.22em}
+.ch.dot{color:var(--accent)}
+.giant .base{height:clamp(10px,1.4vw,20px)}
+
+/* intro states (JS adds .pre then .play / .settle) */
+.giant.pre .ch{transform:translateY(1.12em)}
+.giant.pre .fit{transform:scaleX(var(--s0,.86)) scaleY(var(--s0,.86))}
+.giant.play .ch{transform:none;transition:transform var(--rise,900ms) cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i) * var(--stagger,45ms))}
+.giant.settle .fit{transform:none;transition:transform var(--settle,1100ms) cubic-bezier(.76,0,.24,1)}
+
+/* first paint of the small UI */
+.js .fade{opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.ready .fade{opacity:1;transform:none}
+/* failsafe: if a script dies before .ready, everything still shows after 3 s */
+.js .fade{animation:fsafe 0s 3s forwards}@keyframes fsafe{to{opacity:1;transform:none}}
+.ready .fade.d1{transition-delay:.15s}.ready .fade.d2{transition-delay:.3s}.ready .fade.d3{transition-delay:.45s}
+
+.below{padding:28px var(--gutter) 40px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:1100px){
+  .links{gap:20px}
+  .mid{grid-template-columns:1fr 2.2fr}
+}
+@media (max-width:767px){
+  body{font-size:15px}
+  .nav{height:60px}
+  .links,.nav .cta{display:none}
+  .menu{display:inline-flex}
+  .hero{display:flex}
+  .giant{order:1;margin-top:0;padding-top:6px}
+  .giant .row{order:0;padding-top:14px}
+  .facts{order:3;grid-template-columns:1fr 1fr;gap:14px 16px;padding:16px var(--gutter);border-top:1px solid var(--rule)}
+  .mid{order:2;grid-template-columns:1fr;gap:22px;padding:18px var(--gutter) 22px}
+  .copy p{max-width:none}
+  .btns .btn{flex:1 1 0;height:48px;padding:0 14px}
+  .strip{grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter) 4px;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .proj{scroll-snap-align:start}
+  .proj .cap{flex-direction:column;gap:4px}
+  .proj .cap b{font-size:14px}
+  .giant .base{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .fade,.ready .fade{opacity:1;transform:none;transition:none}
+  .ch,.fit{transition:none!important;transform:none!important}
+  .replay{display:none}
+  .proj img{transition:none}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<div class="hero">
+  <header class="nav fade">
+    <a class="brand" href="#" aria-label="Ostrom Vael, home">Ostrom Vael <i>Architects</i></a>
+    <nav class="links" aria-label="Main">
+      <a href="#work">Work</a><a href="#studio">Studio</a><a href="#process">Process</a><a href="#journal">Journal</a>
+    </nav>
+    <a class="cta" href="#contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+    <button class="menu" type="button" aria-label="Open menu"><span></span></button>
+  </header>
+
+  <section class="facts fade d1" aria-label="Studio facts">
+    <div><span class="lbl">Studio</span><b>Copenhagen &amp; Porto</b></div>
+    <div><span class="lbl">On site now</span><b>4 houses, 1 library</b></div>
+    <div><span class="lbl">Practice since</span><b>2011 · 12 people</b></div>
+    <div><span class="lbl">Next opening</span><b>Ferro Library <em>— May 2027</em></b></div>
+  </section>
+
+  <section class="mid">
+    <div class="copy fade d2">
+      <p>We design houses, libraries and small civic rooms that take their shape from how the sun crosses a site.</p>
+      <div class="btns">
+        <a class="btn primary" href="#work">Selected work <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#studio">Studio notes</a>
+      </div>
+    </div>
+    <div class="strip fade d3" id="work">
+      <a class="proj" href="#p1">
+        <div class="ph"><img src="../_shared/img/arch-1.webp" width="1536" height="1024" alt="Pale concrete house with a deep shaded porch"></div>
+        <div class="cap"><b>Saltvik House</b><span class="num">01 · Funen, DK · 2024</span></div>
+      </a>
+      <a class="proj" href="#p2">
+        <div class="ph"><img src="../_shared/img/arch-2.webp" width="1536" height="1024" alt="Minimal white building volume under open sky"></div>
+        <div class="cap"><b>Ferro Library</b><span class="num">02 · Porto, PT · 2027</span></div>
+      </a>
+      <a class="proj" href="#p3">
+        <div class="ph"><img src="../_shared/img/arch-3.webp" width="1536" height="1024" alt="Quiet courtyard with long light and plain walls"></div>
+        <div class="cap"><b>Aldea Courtyard</b><span class="num">03 · Évora, PT · 2025</span></div>
+      </a>
+    </div>
+  </section>
+
+  <div class="giant" id="giant">
+    <div class="row fade">
+      <span class="lbl">Architecture, est. 2011</span>
+      <button class="replay" type="button" id="replay" aria-label="Replay headline animation">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>Replay
+      </button>
+    </div>
+    <h1><span class="sr">Houses shaped by slow light.</span><span id="lines" aria-hidden="true"><span class="line"><span class="fit nojs">Houses shaped</span></span><span class="line"><span class="fit nojs">by slow light<span class="dot">.</span></span></span></span></h1>
+    <div class="base"></div>
+  </div>
+</div>
+<footer class="below">
+  <span class="lbl">© 2026 Ostrom Vael ApS</span>
+  <span class="lbl">studio@ostromvael.dk</span>
+</footer>
+
+<script>
+(() => {
+  // Line sets: wide screens get two long lines, phones three short ones (bigger letters).
+  const LINES = { wide: ['Houses shaped', 'by slow light.'], single: ['Houses shaped by slow light.'], narrow: ['Houses', 'shaped by', 'slow light.'] };
+  const FIT = { pad: () => innerWidth < 768 ? 8 : 12, probe: 1000 };   // px gap to each edge; measuring size
+  const T = { stagger: 45, rise: 900, settle: 1100, s0: 0.86, loop: 7000 };
+
+  const root = document.getElementById('giant');
+  const host = document.getElementById('lines');
+  const hero = host.closest('.hero');
+  const phs = [...document.querySelectorAll('.proj .ph')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = new URLSearchParams(location.search).has('preview');
+  let set = null, timer = 0;
+
+  root.style.setProperty('--stagger', T.stagger + 'ms');
+  root.style.setProperty('--rise', T.rise + 'ms');
+  root.style.setProperty('--settle', T.settle + 'ms');
+  root.style.setProperty('--s0', T.s0);
+
+  function build(want) {
+    if (want === set) return false;
+    set = want;
+    let i = 0;
+    host.innerHTML = LINES[want].map(text => {
+      const chars = [...text].map(c => {
+        const cls = c === ' ' ? 'ch sp' : (c === '.' ? 'ch dot' : 'ch');
+        return `<span class="${cls}" style="--i:${i++}">${c === ' ' ? '' : c}</span>`;
+      }).join('');
+      return `<span class="line"><span class="fit">${chars}</span></span>`;
+    }).join('');
+    return true;
+  }
+
+  // Measure every line at a big probe size, then scale so its width = viewport − 2·pad.
+  // offsetWidth ignores transforms, so the intro scale never skews the measurement.
+  function widthFit() {
+    const pad = FIT.pad();
+    root.style.setProperty('--fitpad', pad + 'px');
+    const avail = root.clientWidth - pad * 2;
+    const els = [...host.querySelectorAll('.fit')];
+    els.forEach(el => el.style.fontSize = FIT.probe + 'px');          // write all
+    const w = els.map(el => el.offsetWidth);                         // read all
+    els.forEach((el, k) => el.style.fontSize = (FIT.probe * avail / w[k]).toFixed(2) + 'px'); // write all
+    return els;
+  }
+  // content height minus the screen: > 0 runs below the fold, < 0 is free space (the auto margin above the headline)
+  const overflow = () => [...hero.children].reduce((a, c) => a + c.offsetHeight, 0) - innerHeight;
+  const linesH = (els) => els.reduce((a, el) => a + el.parentNode.offsetHeight, 0);
+  const shrink = (els, over) => { const lh = linesH(els), k = Math.max(0.3, (lh - over - 2) / lh);
+    els.forEach(el => el.style.fontSize = (parseFloat(el.style.fontSize) * k).toFixed(2) + 'px'); return k; };
+
+  // Width-fit, then make the hero fit the screen height:
+  // 1) photos give up height (down to half), 2) two lines shrink if they keep >= 85 % of the width,
+  // 3) otherwise the headline goes on one line (still edge to edge), shrinking only if even that is too tall.
+  function fit() {
+    phs.forEach(p => { p.style.height = ''; p.style.aspectRatio = ''; });
+    if (innerWidth < 768) { const c = build('narrow'); widthFit(); return c; }
+    let changed = build('wide'), els = widthFit(), over = overflow();
+    if (over <= 0) return changed;
+    const P = phs[0] ? phs[0].offsetHeight : 0, cut = Math.min(over, P - Math.max(110, P * 0.5));
+    if (cut > 0) { phs.forEach(p => { p.style.aspectRatio = 'auto'; p.style.height = (P - cut) + 'px'; }); over = overflow(); }
+    if (over <= 0) return changed;
+    if ((linesH(els) - over) / linesH(els) >= 0.85) { shrink(els, over); return changed; }
+    // one line: give the photos their full height back, then repeat steps 1–2 for the single line
+    phs.forEach(p => { p.style.height = ''; p.style.aspectRatio = ''; });
+    changed = build('single') || changed; els = widthFit(); over = overflow();
+    if (over > 0) { const c2 = Math.min(over, P - Math.max(110, P * 0.5));
+      if (c2 > 0) { phs.forEach(p => { p.style.aspectRatio = 'auto'; p.style.height = (P - c2) + 'px'; }); over = overflow(); } }
+    if (over > 0) shrink(els, over);
+    // the single line is short: hand the free height back to the photos (up to +60 %), no empty band
+    else if (over < -8 && P) { const g = Math.min(-over - 8, P * 0.6);
+      phs.forEach(p => { p.style.aspectRatio = 'auto'; p.style.height = (P + g) + 'px'; }); }
+    return changed;
+  }
+
+  function play() {
+    if (reduced) return;
+    clearTimeout(timer);
+    root.classList.remove('play', 'settle');
+    root.classList.add('pre');
+    void root.offsetWidth;                       // commit the hidden state
+    requestAnimationFrame(() => {
+      root.classList.add('play');
+      const n = host.querySelectorAll('.ch').length;
+      timer = setTimeout(() => {
+        root.classList.add('settle');
+        timer = setTimeout(() => root.classList.remove('pre', 'play', 'settle'), T.settle + 50);
+      }, (n - 1) * T.stagger + T.rise * 0.7);
+    });
+  }
+
+  fit();
+  if (!reduced) root.classList.add('pre');
+
+  let raf = 0;
+  const onResize = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const changed = fit(); if (changed && !reduced) { root.classList.remove('pre','play','settle'); } }); };
+  addEventListener('resize', onResize);
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(document.documentElement);
+
+  // Fonts change glyph widths: refit once Anton is really in, then start the intro.
+  const fontsIn = (document.fonts && document.fonts.load)
+    ? Promise.race([document.fonts.load(`400 100px Anton`).then(() => document.fonts.ready), new Promise(r => setTimeout(r, 1500))])
+    : Promise.resolve();
+  fontsIn.catch(() => {}).then(() => {
+    fit();
+    document.body.classList.add('ready');
+    requestAnimationFrame(play);
+  });
+  if (document.fonts) document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', fit);
+
+  document.getElementById('replay').addEventListener('click', play);
+
+  // ?preview: replay the intro every ~7 s, only while the tab and the headline are visible.
+  if (preview && !reduced) {
+    document.getElementById('replay').hidden = true;
+    let visible = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(root);
+    setInterval(() => { if (!document.hidden && visible) play(); }, T.loop);
+  }
+})();
+</script>
+</body>
+</html>

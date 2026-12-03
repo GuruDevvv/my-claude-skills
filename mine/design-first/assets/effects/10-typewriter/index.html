@@ -1,0 +1,319 @@
+<!-- 10 · Typewriter headline — the end of the headline types itself letter by letter with a caret, backspaces only the part that differs and types the next ending; a mock agent console below re-runs for each ending. Use for: AI tools, dev products, copywriting and agency sites — any product that does several jobs. Tunables: PHRASES + RUNS (endings and their console output), T.type / T.jitter / T.hold / T.erase (timing), --accent, headline sizes in .h1. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tessel — the coding agent for chores</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --paper:#F3EFE6; --paper-2:#EAE4D7; --ink:#1A1712; --ink-2:#4A443A; --line:#D6CDBB;
+  --accent:#B8360F; --accent-ink:#fff;
+  --term:#17140F; --term-2:#231F18; --term-ink:#E9E2D2; --term-dim:#A59C8A;
+  --ok:#7BC48A; --add:#9AD3A3; --del:#F09A86; --warn:#E8C26A;
+  --sans:'Inter',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 85% -10%, #FBF8F1 0%, transparent 60%)}
+a{color:inherit;text-decoration:none}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:1320px;margin:0 auto;padding:0 56px}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;height:84px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.logo svg{width:26px;height:26px}
+.links{display:flex;gap:34px;font-size:15px;color:var(--ink-2)}
+.links a:hover{color:var(--ink)}
+.nav-r{display:flex;align-items:center;gap:8px;font-size:15px}
+.nav-r .in{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid var(--ink);transition:transform .2s,background .2s}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.dark:hover{background:#000}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:var(--paper-2)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+
+/* hero */
+.hero{padding:64px 0 72px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--ink-2);text-transform:uppercase;margin-bottom:28px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(184,54,15,.14)}
+.h1{font-family:var(--sans);font-weight:600;font-size:clamp(44px,6.6vw,96px);line-height:1.0;letter-spacing:-.045em}
+.h1 .static{display:block}
+/* typed line: every ending is stacked invisibly in one grid cell, so the box is always as wide/tall as the longest one */
+.typed{display:grid;font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em;color:var(--accent);line-height:1.04;margin-top:.04em}
+.typed > span{grid-area:1/1;padding-right:.12em}
+.typed .ghost{visibility:hidden}
+.typed .live{white-space:pre-wrap}
+.caret{display:inline-block;width:.055em;height:.82em;margin-left:.04em;background:var(--accent);vertical-align:-.04em;border-radius:1px;animation:blink 1.05s steps(1) infinite}
+.typed.busy .caret{animation:none;opacity:1}
+.erasing .txt .tail{background:rgba(184,54,15,.13);border-radius:3px}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+
+.below{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start;margin-top:44px}
+.lede{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:30em}
+.lede b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.trust{margin-top:30px;font-family:var(--mono);font-size:12px;color:var(--ink-2);letter-spacing:.02em;display:flex;flex-wrap:wrap;gap:6px 18px}
+.trust span::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ink-2);margin-right:8px;vertical-align:2px;opacity:.6}
+
+/* console */
+.console{background:var(--term);color:var(--term-ink);border-radius:16px;font-family:var(--mono);font-size:13.5px;line-height:1.75;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 60px -30px rgba(40,25,10,.45),0 2px 6px rgba(40,25,10,.12);overflow:hidden}
+.c-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 18px;background:var(--term-2);border-bottom:1px solid #2E291F;font-size:12px;color:var(--term-dim)}
+.c-head .path b{color:var(--term-ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#2E291F;color:var(--term-ink);font-size:12px;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.chip[data-s="run"] i{animation:pulse 1s ease-in-out infinite}
+.chip[data-s="done"] i{background:var(--ok)}
+.chip[data-s="idle"] i{background:var(--term-dim)}
+@keyframes pulse{50%{opacity:.3}}
+.c-body{padding:18px 20px 6px;height:192px}
+.c-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:opacity .28s ease,transform .28s ease}
+.c-line.on{opacity:1;transform:none}
+.js-off .pause,.js-off .typed .caret{display:none}
+.c-line.stale{opacity:.22;transform:none}
+.c-line .p{color:var(--accent);filter:brightness(1.6)}
+.c-line .d{color:var(--term-dim)}
+.c-line .a{color:var(--add)} .c-line .r{color:var(--del)} .c-line .k{color:var(--ok)}
+.c-line .n{float:right;color:var(--term-dim)}
+.cur{display:inline-block;width:.6em;height:1.15em;vertical-align:-.25em;background:var(--term-ink);opacity:.75;margin-left:1px}
+.c-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 20px;border-top:1px solid #2E291F;font-size:12px;color:var(--term-dim)}
+.bar{flex:1;height:3px;background:#2E291F;border-radius:3px;overflow:hidden;max-width:220px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s ease}
+.pause{min-width:44px;min-height:44px;margin:-8px -4px -8px 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:var(--term-ink);font:inherit;font-size:12px;cursor:pointer}
+.pause:hover{background:#2E291F}
+.pause:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.under{margin-top:14px;font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center}
+.under kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--paper-2);border-radius:6px;padding:1px 7px}
+
+@media (max-width:1100px){ .links{display:none} .below{grid-template-columns:1fr;gap:40px} }
+@media (max-width:767px){
+  .wrap{padding:0 20px}
+  nav{height:68px}
+  .nav-r .in{display:none}
+  .hero{padding:40px 0 48px}
+  .eyebrow{margin-bottom:20px;font-size:12px}
+  .h1{font-size:46px;letter-spacing:-.04em}
+  .typed{line-height:1.06}
+  .below{margin-top:28px;gap:32px}
+  .lede{font-size:17px}
+  .cta .btn{flex:1 1 auto}
+  .console{font-size:12px;border-radius:14px}
+  .c-head .path span{display:none}
+  .c-body{padding:14px 14px 4px;height:180px}
+  .c-foot{padding:10px 10px 10px 14px}
+  .bar{max-width:120px}
+  .under{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .caret{display:none}
+  .c-line{transition:none}
+  .chip i{animation:none!important}
+  .bar i{transition:none}
+  .pause{display:none}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Tessel home">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="3" fill="#1A1712"/><rect x="14" y="1" width="11" height="11" rx="5.5" fill="#B8360F"/><rect x="1" y="14" width="11" height="11" rx="5.5" fill="#B8360F" opacity=".35"/><rect x="14" y="14" width="11" height="11" rx="3" fill="#1A1712"/></svg>
+      Tessel
+    </a>
+    <div class="links"><a href="#">Product</a><a href="#">Docs</a><a href="#">Pricing</a><a href="#">Changelog</a></div>
+    <div class="nav-r"><a class="in" href="#">Sign in</a><a class="btn dark sm" href="#">Get access</a></div>
+  </nav>
+
+  <main class="hero" id="hero">
+    <div class="eyebrow"><i></i>Tessel 2.0 · now with CI fixes</div>
+    <h1 class="h1">
+      <span class="sr">Let Tessel write the missing tests, write the release notes, fix the flaky build, fix the slow query and review every pull request.</span>
+      <span class="static" aria-hidden="true">Let Tessel</span>
+      <span class="typed busy" id="typed" aria-hidden="true" aria-live="off"><!-- ghosts injected by JS --><span class="live"><span class="txt">write the missing tests.</span><span class="caret"></span></span></span>
+    </h1>
+
+    <div class="below">
+      <div>
+        <p class="lede">A coding agent that works in <b>your repo, your CI and your review queue.</b> Describe the chore in one sentence. Get back a pull request with the receipts.</p>
+        <div class="cta">
+          <a class="btn dark" href="#">Start free <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="#">Watch a 2-min run</a>
+        </div>
+        <div class="trust"><span>Runs in your VPC</span><span>Never trains on your code</span><span>SOC 2 Type II</span></div>
+      </div>
+
+      <div>
+        <div class="console" role="img" aria-label="Example: Tessel runs a task in a repository and opens a pull request.">
+          <div class="c-head" aria-hidden="true">
+            <div class="path"><span>~/ </span><b>northwind/web</b> <span id="branch">· tessel/missing-tests</span></div>
+            <div class="chip" id="chip" data-s="done"><i></i><span id="chipTxt">Done</span></div>
+          </div>
+          <div class="c-body" id="cbody" aria-hidden="true"><!-- a finished run, shown without scripts; the script replaces it --><div class="c-line on"><span class="p">$</span> tessel run "write the missing tests"</div><div class="c-line on"><span class="d">› reading</span> src/billing/ <span class="n">14 files</span></div><div class="c-line on"><span class="d">› found</span> 9 untested branches</div><div class="c-line on"><span class="k">✓ 46 passed</span> <span class="d">· coverage 61% → 88%</span></div></div>
+          <div class="c-foot">
+            <div class="bar" aria-hidden="true"><i id="bar" style="width:100%"></i></div>
+            <span id="foot" aria-hidden="true">PR #2418 · ready for review</span>
+            <button class="pause" id="pause" type="button" aria-pressed="false">Pause</button>
+          </div>
+        </div>
+        <div class="under">Try it in your terminal: <kbd>npx tessel run "…"</kbd></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  // Each ending of the headline + the console run it triggers. Pairs that share a prefix ("write the …")
+  // only backspace the part that differs.
+  const RUNS = [
+    { text: 'write the missing tests.', branch: 'tessel/missing-tests', foot: 'PR #2418 · ready for review', lines: [
+      ['<span class="d">› reading</span> src/billing/ <span class="n">14 files</span>'],
+      ['<span class="d">› found</span> 9 untested branches'],
+      ['<span class="a">+ invoice.test.ts</span> <span class="n">+128</span>'],
+      ['<span class="a">+ proration.test.ts</span> <span class="n">+74</span>'],
+      ['<span class="k">✓ 46 passed</span> <span class="d">· coverage 61% → 88%</span>'] ] },
+    { text: 'write the release notes.', branch: 'tessel/notes-4-12', foot: 'Draft posted to #releases', lines: [
+      ['<span class="d">› diff</span> v4.11.0…main <span class="n">37 PRs</span>'],
+      ['<span class="d">› grouped</span> 6 features · 11 fixes'],
+      ['<span class="a">+ CHANGELOG.md</span> <span class="n">+52</span>'],
+      ['<span class="d">› flagged</span> 1 breaking change'],
+      ['<span class="k">✓ notes ready</span> <span class="d">· 2 reviewers tagged</span>'] ] },
+    { text: 'fix the flaky build.', branch: 'tessel/ci-flake', foot: 'PR #2421 · CI green 20/20', lines: [
+      ['<span class="d">› replayed</span> checkout.spec <span class="n">20×</span>'],
+      ['<span class="d">› cause:</span> race on cart fixture'],
+      ['<span class="r">- await sleep(500)</span> <span class="n">−1</span>'],
+      ['<span class="a">+ await cart.ready()</span> <span class="n">+3</span>'],
+      ['<span class="k">✓ 20/20 green</span> <span class="d">· was 14/20</span>'] ] },
+    { text: 'fix the slow query.', branch: 'tessel/orders-index', foot: 'PR #2422 · p95 −91%', lines: [
+      ['<span class="d">› traced</span> GET /orders <span class="n">p95 1.8 s</span>'],
+      ['<span class="d">› found</span> N+1 on order.items'],
+      ['<span class="a">+ migration: add index</span> <span class="n">+9</span>'],
+      ['<span class="a">+ eager-load items</span> <span class="n">+4</span>'],
+      ['<span class="k">✓ p95 160 ms</span> <span class="d">· was 1.8 s</span>'] ] },
+    { text: 'review every pull request.', branch: 'review queue', foot: '12 PRs reviewed today', lines: [
+      ['<span class="d">› PR #2419</span> auth refactor <span class="n">+412 −380</span>'],
+      ['<span class="r">! token kept in localStorage</span>'],
+      ['<span class="d">› suggested</span> httpOnly cookie <span class="n">+18</span>'],
+      ['<span class="d">› PR #2420</span> copy fix <span class="n">+2 −2</span>'],
+      ['<span class="k">✓ approved 1</span> <span class="d">· changes asked 1</span>'] ] },
+  ];
+  // Timing (ms). Human-ish: base + jitter, slower after spaces/punctuation, occasional hesitation, quick bursts.
+  const T = { type: 62, jitter: 48, space: 40, punct: 260, hesitate: 340, hold: 3600, eraseFirst: 260, erase: 34, gap: 420, line: 230 };
+
+  const typed = document.getElementById('typed');
+  const live = typed.querySelector('.live');
+  const txt = typed.querySelector('.txt');
+  const body = document.getElementById('cbody');
+  const chip = document.getElementById('chip'), chipTxt = document.getElementById('chipTxt');
+  const bar = document.getElementById('bar'), foot = document.getElementById('foot'), branch = document.getElementById('branch');
+  const pauseBtn = document.getElementById('pause');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the HTML carries a finished state for visitors without scripts; start from clean
+  body.innerHTML = ''; txt.textContent = ''; bar.style.width = '0'; foot.textContent = '—'; chip.dataset.s = 'idle'; chipTxt.textContent = 'Waiting';
+
+  // reserve the size of the longest ending (all ghosts share one grid cell with the live text)
+  RUNS.forEach(r => { const g = document.createElement('span'); g.className = 'ghost'; g.textContent = r.text; typed.insertBefore(g, live); });
+
+  // console rows: fixed count, so its height never changes
+  const cmd = document.createElement('div'); cmd.className = 'c-line on'; body.appendChild(cmd);
+  const setCmd = (s, cursor) => { cmd.innerHTML = '<span class="p">$</span> tessel run "' + s.replace(/\.$/, '').replace(/&/g,'&amp;').replace(/</g,'&lt;') + (cursor ? '<span class="cur"></span>' : '"'); };
+  const rows = Array.from({ length: 5 }, () => { const d = document.createElement('div'); d.className = 'c-line'; body.appendChild(d); return d; });
+  const setChip = (s, t) => { chip.dataset.s = s; chipTxt.textContent = t; };
+
+  const render = (s, tailFrom) => {
+    if (tailFrom == null || tailFrom >= s.length) { txt.textContent = s; return; }
+    txt.textContent = '';
+    txt.append(document.createTextNode(s.slice(0, tailFrom)));
+    const t = document.createElement('span'); t.className = 'tail'; t.textContent = s.slice(tailFrom); txt.append(t);
+  };
+  const fillConsole = (run, instant) => {
+    branch.textContent = '· ' + run.branch;
+    setCmd(run.text, false);
+    rows.forEach((r, i) => { r.classList.remove('stale'); r.innerHTML = run.lines[i][0]; if (instant) r.classList.add('on'); });
+    if (instant) { bar.style.width = '100%'; foot.textContent = run.foot; setChip('done', 'Done'); }
+  };
+  const clearConsole = () => { rows.forEach(r => { if (r.classList.contains('on')) r.classList.add('stale'); r.classList.remove('on'); }); bar.style.width = '0'; foot.textContent = 'listening…'; };
+
+  if (reduced) { // finished, static state
+    render(RUNS[0].text); typed.classList.remove('busy'); fillConsole(RUNS[0], true); return;
+  }
+
+  // --- scheduler that can be paused (tab hidden, hero off-screen, or the Pause button) ---
+  let paused = false, userPaused = false, timer = null, pending = null, due = 0, left = 0;
+  const wait = (ms) => new Promise(res => { pending = res; left = ms; if (!paused) arm(); });
+  function arm(){ due = performance.now() + left; timer = setTimeout(() => { const r = pending; pending = null; timer = null; r && r(); }, left); }
+  function setPaused(p){
+    if (p === paused) return; paused = p;
+    if (p) { if (timer) { clearTimeout(timer); timer = null; left = Math.max(0, due - performance.now()); } typed.classList.remove('busy'); }
+    else if (pending) arm();
+  }
+  const sync = () => setPaused(userPaused || document.hidden || !onScreen);
+  let onScreen = true;
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => { onScreen = e[0].isIntersecting; sync(); }).observe(typed);
+  pauseBtn.addEventListener('click', () => { userPaused = !userPaused; pauseBtn.textContent = userPaused ? 'Play' : 'Pause'; pauseBtn.setAttribute('aria-pressed', userPaused); sync(); });
+
+  const rnd = (a) => (Math.random() * 2 - 1) * a;
+  function typeDelay(ch, prev){
+    let d = T.type + rnd(T.jitter / 2) + Math.random() * T.jitter / 2;
+    if (ch === ' ') d += T.space;
+    if (/[.,]/.test(prev)) d += T.punct;
+    if (Math.random() < 0.06) d += T.hesitate * (0.6 + Math.random() * 0.8);   // "thinking" mid-word
+    else if (Math.random() < 0.18) d *= 0.45;                                  // a quick burst
+    return Math.max(18, d);
+  }
+  const common = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; // keep whole words only
+    while (i > 0 && a[i - 1] !== ' ') i--; return i; };
+
+  async function runConsole(run){
+    fillConsole(run, false); setChip('run', 'Running');
+    for (let i = 0; i < rows.length; i++) {
+      await wait(i === 0 ? 120 : T.line + Math.random() * 160);
+      rows[i].classList.add('on'); bar.style.width = ((i + 1) / rows.length * 100) + '%';
+    }
+    foot.textContent = run.foot; setChip('done', 'Done');
+  }
+
+  async function loop(){
+    // first frame is already complete (headline readable at once, console filled), then the cycle starts
+    let shown = RUNS[0].text, idx = 0, first = true;
+    render(shown); typed.classList.remove('busy'); fillConsole(RUNS[0], true);
+    while (true) {
+      const run = RUNS[idx], next = RUNS[(idx + 1) % RUNS.length];
+      // type the part that differs
+      if (!first) { typed.classList.add('busy'); clearConsole(); setChip('idle', 'Waiting'); setCmd(shown, true); }
+      for (let i = shown.length; i < run.text.length; i++) {
+        await wait(typeDelay(run.text[i], run.text[i - 1] || ''));
+        typed.classList.add('busy');
+        shown = run.text.slice(0, i + 1); render(shown); setCmd(shown, true);
+      }
+      typed.classList.remove('busy');
+      // the agent "runs" while the line holds; caret blinks
+      const t0 = performance.now();
+      if (first) first = false; else await runConsole(run);
+      await wait(Math.max(900, T.hold - (performance.now() - t0)));
+      // erase back to the shared prefix with the next ending
+      const keep = common(run.text, next.text);
+      typed.classList.add('erasing'); render(shown, keep); clearConsole(); setChip('idle', 'Waiting'); setCmd(shown, true);
+      await wait(T.eraseFirst);
+      typed.classList.add('busy');
+      while (shown.length > keep) {
+        shown = shown.slice(0, -1); render(shown, keep); setCmd(shown, true);
+        await wait(T.erase + rnd(8));
+      }
+      typed.classList.remove('erasing'); typed.classList.remove('busy');
+      await wait(T.gap);
+      idx = (idx + 1) % RUNS.length;
+    }
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

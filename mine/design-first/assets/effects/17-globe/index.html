@@ -1,0 +1,394 @@
+<!-- 17 · Interactive globe — a slowly turning dotted Earth (land as dots, orthographic projection) with glowing great-circle arcs flying between cities, city pulses, drag-to-spin with inertia. Use for: payments, logistics, networks, travel, anything "global". Tunables: DOT_STEP (deg between dots), AUTO_SPEED (rad/s), TILT, ARC_EVERY (ms between new arcs), ARC_LIFT (arc height), FRICTION. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halyard · Global payouts</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --bg:#06080d; --ink:#eef1f6; --muted:#a3acbb; --line:rgba(255,255,255,.10);
+  --amber:#ffb25e; --coral:#ff7a59; --mint:#7fe0c4;
+  --sans:'Inter',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;
+  background:radial-gradient(1200px 800px at 72% 52%,#0f1a2e 0%,#080b14 55%,var(--bg) 100%)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:96px 96px;opacity:.18;mask-image:radial-gradient(70% 70% at 30% 40%,#000 20%,transparent 80%)}
+
+nav{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:28px 56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:18px}
+.logo svg{width:26px;height:26px}
+.links{display:flex;gap:34px;font-size:14px;color:var(--muted)}
+.links a{padding:12px 0}
+.links a:hover{color:var(--ink)}
+.navcta{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;font:600 14px/1 var(--sans);cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(180deg,#ffc27a,#ff9f4a);color:#1a0f04;box-shadow:0 8px 30px -8px rgba(255,160,80,.6)}
+.btn-ghost{border-color:rgba(255,255,255,.18);color:var(--ink);background:rgba(255,255,255,.03)}
+.btn-sm{min-height:44px;padding:0 18px}
+
+/* without scripts: one finished frame of the globe (globe-still.webp, 640 px, 120 KB) */
+.js-off .stage{background:url(globe-still.webp) center/contain no-repeat}
+.stage{position:absolute;z-index:1;right:-2vw;top:53%;transform:translateY(-50%);width:min(60vw,880px);aspect-ratio:1;touch-action:pan-y}
+#globe{width:100%;height:100%;display:block;cursor:grab}
+#globe.dragging{cursor:grabbing}
+
+.copy{position:relative;z-index:2;max-width:620px;padding:9vh 0 0 56px;pointer-events:none}
+.copy *{pointer-events:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  padding:9px 14px 9px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(10,14,24,.6)}
+.live{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(127,224,196,.6);animation:live 1.8s infinite}
+@keyframes live{70%{box-shadow:0 0 0 8px rgba(127,224,196,0)}100%{box-shadow:0 0 0 0 rgba(127,224,196,0)}}
+h1{font:400 clamp(52px,6.4vw,96px)/.98 var(--serif);letter-spacing:-.02em;margin:26px 0 22px}
+h1 em{font-style:italic;background:linear-gradient(90deg,var(--amber),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:18px;color:var(--muted);max-width:470px}
+.ctas{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+
+.stats{display:flex;gap:44px;margin-top:56px;padding-top:26px;border-top:1px solid var(--line);max-width:560px}
+.stat .k{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font:600 26px/1.2 var(--mono);margin-top:10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.stat .v small{font-size:15px;color:var(--muted);font-weight:400}
+
+.feed{position:absolute;z-index:2;right:56px;bottom:40px;width:300px;padding:16px 18px;border-radius:16px;
+  background:rgba(12,17,29,.72);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.feed h4{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.feed ul{list-style:none;margin-top:12px;display:grid;gap:9px}
+.feed li{display:flex;justify-content:space-between;align-items:center;font:400 13px/1.3 var(--mono);color:var(--ink);animation:in .5s ease both}
+.feed li span:last-child{color:var(--mint)}
+.feed li:nth-child(2){opacity:.75}.feed li:nth-child(3){opacity:.5}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+
+.hint{position:absolute;z-index:2;left:50%;bottom:20px;transform:translateX(-50%);font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8a93a3;display:none}
+.fakecursor{display:none;position:absolute;z-index:4;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);
+  background:rgba(255,255,255,.12);pointer-events:none;opacity:0;transition:opacity .3s,transform .2s}
+.preview .fakecursor{display:block}
+.fakecursor.down{transform:scale(.78);background:rgba(255,190,120,.35)}
+
+@media (max-width:1100px){.links{display:none}.feed{display:none}}
+@media (max-width:767px){
+  nav{padding:18px 20px}
+  .navcta .btn-ghost{display:none}
+  /* the globe follows the screen height too, so the button stays on the first screen of a short phone */
+  .stage{--g:min(118vw,520px,50svh);right:auto;left:50%;top:64px;transform:translateX(-50%);width:var(--g)}
+  .copy{padding:min(92vw,430px,calc(50svh * .78)) 20px 40px;max-width:none}
+  h1{font-size:46px;margin:18px 0 14px}
+  .lede{font-size:16px}
+  .ctas .btn{flex:1}
+  .stats{gap:22px;margin-top:32px;padding-top:20px;justify-content:space-between}
+  .stat .v{font-size:19px}
+  .stat .v small{font-size:13px}
+  .stat .k{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.live{animation:none}.feed li{animation:none}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<section class="hero">
+  <nav>
+    <a class="logo" href="#" aria-label="Halyard home">
+      <svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11.5" stroke="#eef1f6" stroke-width="1.5"/><path d="M3 15c5-6 15-6 20 0" stroke="#ffb25e" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="10.3" r="2" fill="#ffb25e"/></svg>
+      Halyard
+    </a>
+    <div class="links"><a href="#">Payouts</a><a href="#">Treasury</a><a href="#">Coverage</a><a href="#">Developers</a><a href="#">Pricing</a></div>
+    <div class="navcta"><a class="btn btn-ghost btn-sm" href="#">Sign in</a><a class="btn btn-primary btn-sm" href="#">Get started</a></div>
+  </nav>
+
+  <div class="stage"><canvas id="globe" aria-label="Rotating globe showing live payouts between cities. Drag to spin." role="img"></canvas></div>
+
+  <div class="copy">
+    <span class="eyebrow"><i class="live"></i>Network live · 184 corridors</span>
+    <h1>Money that moves<br>like a <em>message.</em></h1>
+    <p class="lede">Halyard pays suppliers, creators and teams in 96 countries from one balance. Local rails, real FX, settled in seconds.</p>
+    <div class="ctas"><a class="btn btn-primary" href="#">Open an account</a><a class="btn btn-ghost" href="#">See coverage</a></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Settled today</div><div class="v" id="vol">$4.112<small> B</small></div></div>
+      <div class="stat"><div class="k">Median time</div><div class="v" id="med">1.6<small> s</small></div></div>
+    </div>
+  </div>
+
+  <aside class="feed" aria-live="off">
+    <h4><span>Last payouts</span><span id="clock">Live</span></h4>
+    <ul id="feed"><li><span>GBP → BRL · São Paulo</span><span>1.4 s</span></li><li><span>USD → INR · Mumbai</span><span>1.9 s</span></li><li><span>AED → KES · Nairobi</span><span>1.2 s</span></li></ul>
+  </aside>
+  <div class="fakecursor" id="fc"></div>
+</section>
+
+<script>
+(() => {
+'use strict';
+// ---------- tunables ----------
+const AUTO_SPEED = 0.12;      // rad/s idle spin
+const TILT = 0.30;            // rad, north pole leans toward viewer
+const ARC_EVERY = 520;        // ms between arc launches
+const ARC_LIFT = 0.32;        // max arc height (globe radii) for antipodal pairs
+const FRICTION = 2.2;         // inertia decay per second
+const PREVIEW = /[?&]preview\b/.test(location.search);
+if (PREVIEW) document.documentElement.classList.add('preview');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- land mask: 240x120 equirectangular, run-length, derived from Natural Earth 1:110m (public domain) ----------
+const MASK_W = 240, MASK_H = 120;
+const RLE = 'wy09Bah2r33Au6382w2o6d2s5y61431214174w3l5wn3xs2j67w2m3wp2xu412333241frwl4jeg4wu3wbowk2jfxm4131112231226hmwj2926w172p2d1m138622cd8cwg33731w62duf64213b111251479kt9i1431wq7547w44242142264afug323218131xb126wm685dw1i3i1x9324wm11472178c6h6364ydwg22125597d2i72ybbwh613332b5w182y218cb1w4b6f2w192xs55i5aub622wf84xi212242q111drbaw61b35xfc3p1iu7aw6272133xgc5l1mw12fw211271411xfe4wc12w02gw02133xu93whw01fw442xu91wjwa22w523y011wtw71243w211y1x2w971w2y2x2wcw8l21273wqx3w621wb929753wq32wuw5wa85237943wm53wuw4wb7822624263wjx9w3wc6a1223f3wd111282x1w1wd6a1322f3wc4371x3uwg33113bx13253x3uwg21892411wp4226x5rwgchwp83x9owhg328wr61xd11lwhi1x6xk11c2151wgw82wgxk219a1wew0292wfxm118a211waw2194wcxn127wow229227w3xs6wnw42d7w121xr5c1waw51e6d2ey255263w7w52ca949y7533a2w4w52bb77812y68whw629c68892y0126wew627e5911781y56wdw814h3c871y82wewak3d791y717111w5w832h2g39111y715216w1wch2h1yl12cw0wbk1b2f2ybdw0wak1d1f1ybht63tw112282yhhw9qw121272yhiw9pw321155yfkw8nw63461321y7nw6mw82457121y4ow5lw9335128112y0sw2kwa351412147xsuw1iwc2l5xrw0w0iwd221e12661xkuw1hwh3f41271xjsw2iwo1f2xqrw3iA7qw3iwt441y0pw3j51wk11532y1ow3j43wi833y2mw3h44wib13y3lw3g54whhy2kw5e72wgka1xlkw5f53wena1xkiw8e53wdpxufwbd62weqxtfwbcwnqxtfwbcwnqxsfwdawppxsewf8wqpxsdwg7wr84dxscwh5wt67119xtaz68f1xdbz77g1xcaz9211i3xa8A22xb6zg2h1xc6zg2f2xc6A12xe5A13xe6Ch5Ci4Cj452Cd4Ck5AXa';
+const mask = new Uint8Array(MASK_W * MASK_H);
+{ const A='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; let r=0,bit=0,p=0;
+  for (const c of RLE){ const d=A.indexOf(c); if(d>=31){r=r*31+(d-31);continue} r=r*31+d; mask.fill(bit,p,p+r); p+=r; bit^=1; r=0; } }
+const isLand = (lat, lon) => { const j=Math.min(MASK_H-1,Math.floor((90-lat)/180*MASK_H)), i=((Math.floor((lon+180)/360*MASK_W))%MASK_W+MASK_W)%MASK_W; return mask[j*MASK_W+i]===1; };
+
+// ---------- geometry ----------
+const D2R = Math.PI/180;
+const vec = (lat, lon) => { const a=lat*D2R, b=lon*D2R; return [Math.cos(a)*Math.sin(b), Math.sin(a), Math.cos(a)*Math.cos(b)]; };
+let dots = new Float32Array(0), dotCount = 0;
+function buildDots(step){
+  const pts=[];
+  for (let lat=-58; lat<=84; lat+=step){
+    const ring = Math.max(1, Math.round(360*Math.cos(lat*D2R)/step));
+    const off = (Math.round(lat/step)%2)*0.5;
+    for (let k=0;k<ring;k++){ const lon=-180+(k+off)*360/ring; if(isLand(lat,lon)) pts.push(...vec(lat,lon)); }
+  }
+  dots = new Float32Array(pts); dotCount = pts.length/3;
+}
+
+const CITIES = [
+  ['London',51.5,-0.1,'GBP'],['New York',40.7,-74,'USD'],['São Paulo',-23.5,-46.6,'BRL'],['Lagos',6.5,3.4,'NGN'],
+  ['Nairobi',-1.3,36.8,'KES'],['Dubai',25.2,55.3,'AED'],['Mumbai',19.1,72.9,'INR'],['Singapore',1.35,103.8,'SGD'],
+  ['Tokyo',35.7,139.7,'JPY'],['Sydney',-33.9,151.2,'AUD'],['Mexico City',19.4,-99.1,'MXN'],['Toronto',43.7,-79.4,'CAD'],
+  ['Frankfurt',50.1,8.7,'EUR'],['Hong Kong',22.3,114.2,'HKD'],['Johannesburg',-26.2,28,'ZAR'],['Seoul',37.6,127,'KRW'],
+  ['Istanbul',41,29,'TRY'],['Manila',14.6,121,'PHP'],['Bogotá',4.7,-74.1,'COP'],['San Francisco',37.8,-122.4,'USD']
+].map(([name,lat,lon,cur])=>({name,cur,v:vec(lat,lon),pulse:-1e9}));
+
+// ---------- canvas ----------
+const cv = document.getElementById('globe'), ctx = cv.getContext('2d');
+const stage = cv.parentElement;
+let W=0,H=0,R=0,CX=0,CY=0,DPR=1;
+function resize(){
+  DPR = Math.min(2, devicePixelRatio||1);
+  const r = stage.getBoundingClientRect(); W=r.width; H=r.height;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  R = Math.min(W,H)*0.40; CX=W/2; CY=H/2;
+  buildDots(W < 560 ? 2.1 : 1.55);
+  if (!running) draw(0);
+}
+
+// rotation state
+let yaw = -0.35, tilt = TILT, vYaw = AUTO_SPEED, vTilt = 0, dragging = false;
+let cY=Math.cos(yaw), sY=Math.sin(yaw), cT=Math.cos(tilt), sT=Math.sin(tilt);
+// rotate unit-ish vector, returns screen x,y and depth z (toward viewer > 0)
+const P=[0,0,0];
+function proj(x,y,z,s){
+  const x1 = x*cY + z*sY, z1 = -x*sY + z*cY;
+  const y2 = y*cT - z1*sT, z2 = y*sT + z1*cT;
+  P[0]=CX + x1*R*s; P[1]=CY - y2*R*s; P[2]=z2; return P;
+}
+
+// ---------- arcs ----------
+const arcs=[];
+const slerp=(a,b,t,om)=>{ const s=Math.sin(om), k1=Math.sin((1-t)*om)/s, k2=Math.sin(t*om)/s; return [a[0]*k1+b[0]*k2,a[1]*k1+b[1]*k2,a[2]*k1+b[2]*k2]; };
+function spawnArc(now, forceFull){
+  // prefer an origin on the visible side
+  let a, b, tries=0;
+  do { a=CITIES[(Math.random()*CITIES.length)|0]; b=CITIES[(Math.random()*CITIES.length)|0]; tries++;
+       proj(a.v[0],a.v[1],a.v[2],1); const za=P[2]; proj(b.v[0],b.v[1],b.v[2],1); var zb=P[2]; P[2]=forceFull?Math.min(za,zb):za; } while ((a===b || a.cur===b.cur || P[2]<0.15) && tries<80);
+  if (a===b) return;
+  const om = Math.acos(Math.max(-1,Math.min(1,a.v[0]*b.v[0]+a.v[1]*b.v[1]+a.v[2]*b.v[2])));
+  const N=64, pts=new Float32Array((N+1)*3), lift=0.06+ARC_LIFT*om/Math.PI;
+  for (let i=0;i<=N;i++){ const t=i/N, p=slerp(a.v,b.v,t,om), h=1+lift*Math.sin(Math.PI*t); pts[i*3]=p[0]*h; pts[i*3+1]=p[1]*h; pts[i*3+2]=p[2]*h; }
+  const dur = 1300 + om*900;
+  arcs.push({a,b,pts,N,t0:now,dur,hold:500,fade:700,arrived:forceFull||false,full:!!forceFull});
+}
+
+// ---------- live numbers ----------
+const volEl=document.getElementById('vol'), medEl=document.getElementById('med'), feedEl=document.getElementById('feed'), clockEl=document.getElementById('clock');
+feedEl.innerHTML=''; // static sample rows are for visitors without scripts
+const startOfDay = (()=>{ const d=new Date(); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()); })();
+let vol = 3.18e9 + ((Date.now()-startOfDay)/864e5)*1.9e9;
+const fmtVol = v => '$' + (v/1e9).toFixed(3) + '<small> B</small>';
+function tickNumbers(dt){ vol += dt*0.022e6*(0.6+Math.random()); volEl.innerHTML = fmtVol(vol); }
+function updClock(){ const d=new Date(); clockEl.textContent = String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC'; }
+function pushFeed(a,b){
+  const secs=(0.8+Math.random()*1.6).toFixed(1);
+  if(Math.random()<0.5) medEl.innerHTML=(1.4+Math.random()*0.4).toFixed(1)+'<small> s</small>';
+  const li=document.createElement('li');
+  li.innerHTML='<span>'+a.cur+' → '+b.cur+' · '+b.name+'</span><span>'+secs+' s</span>';
+  feedEl.prepend(li); while(feedEl.children.length>3) feedEl.lastChild.remove();
+}
+
+// ---------- draw ----------
+function draw(now){
+  cY=Math.cos(yaw); sY=Math.sin(yaw); cT=Math.cos(tilt); sT=Math.sin(tilt);
+  ctx.clearRect(0,0,W,H);
+
+  // atmosphere glow
+  let g=ctx.createRadialGradient(CX,CY,R*0.9,CX,CY,R*1.32);
+  g.addColorStop(0,'rgba(90,150,255,0.22)'); g.addColorStop(0.35,'rgba(70,120,230,0.08)'); g.addColorStop(1,'rgba(40,80,200,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(CX,CY,R*1.32,0,Math.PI*2); ctx.fill();
+
+  const ds = Math.max(0.9, R/260);   // dot radius scale
+
+  // back-side dots (faded, seen through the glass)
+  ctx.fillStyle='rgba(140,170,220,0.10)'; ctx.beginPath();
+  for (let i=0;i<dotCount;i++){ proj(dots[i*3],dots[i*3+1],dots[i*3+2],1); if(P[2]<0){ ctx.rect(P[0]-0.6*ds,P[1]-0.6*ds,1.2*ds,1.2*ds);} }
+  ctx.fill();
+
+  // body
+  g=ctx.createRadialGradient(CX-R*0.35,CY-R*0.45,R*0.1,CX,CY,R);
+  g.addColorStop(0,'rgba(28,44,78,0.92)'); g.addColorStop(0.7,'rgba(10,18,36,0.9)'); g.addColorStop(1,'rgba(6,10,22,0.92)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(140,180,255,0.28)'; ctx.lineWidth=1; ctx.stroke();
+
+  // front dots in 5 brightness buckets
+  const B=5;
+  for (let b=0;b<B;b++){
+    const lo=b/B, hi=(b+1)/B, a=0.22+0.78*(hi*hi);
+    ctx.fillStyle='rgba(206,224,255,'+a.toFixed(3)+')'; ctx.beginPath();
+    const r=ds*(0.75+0.75*hi);
+    for (let i=0;i<dotCount;i++){ proj(dots[i*3],dots[i*3+1],dots[i*3+2],1); const z=P[2]; if(z>=lo&&z<hi&&z>0){ ctx.moveTo(P[0]+r,P[1]); ctx.arc(P[0],P[1],r,0,6.2832);} }
+    ctx.fill();
+  }
+
+  // arcs
+  ctx.lineCap='round';
+  for (let k=arcs.length-1;k>=0;k--){
+    const A=arcs[k], el=now-A.t0;
+    let head, tail, alpha=1;
+    if (A.full){ head=1; tail=0; }
+    else {
+      head=Math.min(1, el/A.dur); head=1-Math.pow(1-head,2.2);
+      tail=el>A.dur+A.hold ? Math.min(1,(el-A.dur-A.hold)/A.fade) : 0; tail=tail*tail*(3-2*tail);
+      if (tail>=1){ arcs.splice(k,1); continue; }
+      if (!A.arrived && el>=A.dur){ A.arrived=true; A.b.pulse=now; pushFeed(A.a,A.b); }
+    }
+    const i0=Math.floor(tail*A.N), i1=Math.ceil(head*A.N);
+    // faint full path
+    let prevOk=false;
+    for (let i=i0;i<i1;i++){
+      const p=A.pts, t=i/A.N;
+      const x0=p[i*3],y0=p[i*3+1],z0=p[i*3+2],x1=p[i*3+3],y1=p[i*3+4],z1=p[i*3+5];
+      proj(x0,y0,z0,1); const ax=P[0],ay=P[1],az=P[2]; const occA = az<0 && Math.hypot(ax-CX,ay-CY)<R;
+      proj(x1,y1,z1,1); const bx=P[0],by=P[1],bz=P[2]; const occB = bz<0 && Math.hypot(bx-CX,by-CY)<R;
+      if (occA && occB) continue;
+      const near = 1-Math.min(1,(head - t)/0.22);   // highlight near the head
+      const fadeTail = 1;
+      const nn = Math.max(0,near), al = (occA||occB?0.25:1)*(0.42 + 0.58*nn)*fadeTail;
+      const col = 'rgba(255,'+(150+Math.round(70*nn))+','+(85+Math.round(100*nn))+',';
+      if (nn>0.05){ ctx.strokeStyle=col+(al*0.22).toFixed(3)+')'; ctx.lineWidth=5+5*nn; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); }
+      ctx.strokeStyle = col+al.toFixed(3)+')';
+      ctx.lineWidth = 1.5 + 1.5*nn;
+      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+    }
+    // travelling comet head
+    if (head<1 && !A.full){
+      const i=Math.min(A.N, Math.round(head*A.N)); proj(A.pts[i*3],A.pts[i*3+1],A.pts[i*3+2],1);
+      if (!(P[2]<0 && Math.hypot(P[0]-CX,P[1]-CY)<R)){
+        const hg=ctx.createRadialGradient(P[0],P[1],0,P[0],P[1],16);
+        hg.addColorStop(0,'rgba(255,240,215,1)'); hg.addColorStop(0.25,'rgba(255,190,120,0.7)'); hg.addColorStop(1,'rgba(255,140,80,0)');
+        ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(P[0],P[1],16,0,6.2832); ctx.fill();
+      }
+    }
+  }
+
+  // cities + pulses
+  for (const c of CITIES){
+    proj(c.v[0],c.v[1],c.v[2],1); if (P[2]<0.05) continue;
+    const x=P[0], y=P[1], f=Math.min(1,P[2]*2);
+    const pe=(now-c.pulse)/1400;
+    if (pe>=0 && pe<1){
+      for (const d of [0,0.25]){ const q=pe-d; if(q<0) continue;
+        ctx.strokeStyle='rgba(255,190,120,'+((1-q)*0.8*f).toFixed(3)+')'; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.arc(x,y,4+q*26,0,6.2832); ctx.stroke(); }
+      if (pe<0.85 && R>150){
+        ctx.font='500 11px "JetBrains Mono", monospace'; ctx.fillStyle='rgba(255,236,214,'+((1-pe/0.85)*f).toFixed(3)+')';
+        const lbl=c.name.toUpperCase(), lw=ctx.measureText(lbl).width; ctx.fillText(lbl, x+10+lw>W-4 ? x-10-lw : x+10, y-10);
+      }
+    }
+    ctx.fillStyle='rgba(255,214,170,'+(0.9*f).toFixed(3)+')'; ctx.beginPath(); ctx.arc(x,y,2.4,0,6.2832); ctx.fill();
+    ctx.fillStyle='rgba(255,170,100,'+(0.18*f).toFixed(3)+')'; ctx.beginPath(); ctx.arc(x,y,6,0,6.2832); ctx.fill();
+  }
+}
+
+// ---------- interaction ----------
+let lastX=0,lastY=0,lastT=0;
+cv.addEventListener('pointerdown',e=>{ if(PREVIEW) return; dragging=true; cv.classList.add('dragging'); cv.setPointerCapture(e.pointerId); lastX=e.clientX; lastY=e.clientY; lastT=performance.now(); vYaw=0; vTilt=0; });
+cv.addEventListener('pointermove',e=>{ if(!dragging) return; const t=performance.now(), dt=Math.max(8,t-lastT)/1000;
+  const dx=e.clientX-lastX, dy=e.clientY-lastY; applyDrag(dx,dy,dt); lastX=e.clientX; lastY=e.clientY; lastT=t; if(!running) draw(t); });
+const end=()=>{ dragging=false; cv.classList.remove('dragging'); if(performance.now()-lastT>90){vYaw*=0.2;vTilt*=0.2;} };
+cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+function applyDrag(dx,dy,dt){
+  const k = 1/(R||300);
+  yaw += dx*k; tilt = Math.max(-0.2, Math.min(0.95, tilt + dy*k*0.8));
+  vYaw = 0.75*vYaw + 0.25*(dx*k/dt); vTilt = 0.75*vTilt + 0.25*(dy*k*0.8/dt);
+}
+
+// preview: simulated drag with a visible cursor every ~6 s
+const fc=document.getElementById('fc');
+let sim=null, nextSim=2200;
+function runSim(now){
+  if (!sim && now>nextSim){ const r=stage.getBoundingClientRect(), h=cv.closest('.hero').getBoundingClientRect();
+    const dir=Math.random()<0.5?1:-1;
+    sim={t0:now, ox:r.left-h.left+r.width*0.5 - dir*R*0.45, oy:r.top-h.top+r.height*0.5 + R*0.15, dir, px:0, py:0}; }
+  if (!sim) return;
+  const t=(now-sim.t0)/1000;
+  // 0–0.4 fade in, 0.4–1.4 drag, 1.4–1.9 release+fade
+  const dragP = Math.max(0,Math.min(1,(t-0.4)/1.0)), e = dragP<0.5?2*dragP*dragP:1-Math.pow(-2*dragP+2,2)/2;
+  const x = sim.dir*R*0.9*e, y = -R*0.12*Math.sin(Math.PI*e);
+  fc.style.left=(sim.ox+x)+'px'; fc.style.top=(sim.oy+y)+'px';
+  fc.style.opacity = t<1.9 ? '1' : '0';
+  fc.classList.toggle('down', t>0.35 && t<1.45);
+  if (t>0.4 && t<1.4){ dragging=true; const dx=x-sim.px, dy=y-sim.py; applyDrag(dx,dy,1/60); }
+  else if (dragging){ dragging=false; }
+  sim.px=x; sim.py=y;
+  if (t>2.2){ sim=null; nextSim=now+4200+Math.random()*1800; }
+}
+
+// ---------- loop ----------
+let running=false, raf=0, last=0, lastSpawn=0, onScreen=true, numAcc=0;
+function frame(now){
+  raf=requestAnimationFrame(frame);
+  const dt=Math.min(0.05,(now-(last||now))/1000); last=now;
+  if (PREVIEW) runSim(now);
+  if (!dragging){
+    const f=Math.exp(-FRICTION*dt);
+    vYaw = AUTO_SPEED + (vYaw-AUTO_SPEED)*f;
+    vTilt *= f;
+    yaw += vYaw*dt;
+    tilt += vTilt*dt + (TILT-tilt)*(1-Math.exp(-0.8*dt));
+    tilt = Math.max(-0.2, Math.min(0.95, tilt));
+  }
+  if (now-lastSpawn>ARC_EVERY && arcs.length<9){ spawnArc(now); lastSpawn=now; }
+  numAcc+=dt; if(numAcc>0.12){ tickNumbers(numAcc); numAcc=0; }
+  draw(now);
+}
+function start(){ if(running||REDUCED) return; running=true; last=0; raf=requestAnimationFrame(frame); }
+function stop(){ running=false; cancelAnimationFrame(raf); }
+const sync=()=>{ (onScreen && !document.hidden) ? start() : stop(); };
+document.addEventListener('visibilitychange',sync);
+new IntersectionObserver(es=>{ onScreen=es[0].isIntersecting; sync(); }).observe(stage);
+addEventListener('resize',resize);
+
+updClock(); setInterval(updClock,30000);
+volEl.innerHTML=fmtVol(vol);
+resize();
+if (REDUCED){
+  // finished, static state: a handful of complete arcs, three recent payouts
+  yaw=-0.2; cY=Math.cos(yaw); sY=Math.sin(yaw);
+  for (let i=0;i<7;i++) spawnArc(0,true);
+  [[0,1],[12,3],[7,6]].forEach(([a,b])=>pushFeed(CITIES[a],CITIES[b]));
+  draw(0);
+} else {
+  [[1,0],[7,8],[12,5]].forEach(([a,b])=>pushFeed(CITIES[a],CITIES[b]));
+  start();
+}
+})();
+</script>
+</body>
+</html>
