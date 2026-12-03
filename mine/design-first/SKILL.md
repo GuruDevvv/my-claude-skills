@@ -133,8 +133,9 @@ Say once that this path is weaker on taste.
 
 ## Step 5 — Gallery, pick, mix
 
-The gallery page is `assets/gallery-template.html` with its data block filled (mockups.md §2): two
-modes — every direction with its three screens, and one screen in all six directions side by side —
+The gallery page is `assets/gallery-template.html` with its data block filled (mockups.md §2): a
+fixed side list of directions and screens, two modes — «All at once» (one screen in all six
+directions on one screen, the default) and «One by one» (a direction large, its screens below) —
 each image opening large, a short passport per direction (name, idea, palette, fonts,
 feeling — described, never ranked); served over `http://127.0.0.1:<free port>`, confirmed with curl,
 link given. Ask: **"which one is closest, and what
@@ -233,4 +234,4 @@ before you start, and check each one exists after.
 | Wants to skip the gallery | Say once that six pictures cost minutes and save rework; then draw one mockup of the best reading and build it |
 | Page fine on desktop, weak on phone | The phone needs its own mockup (Step 6), not a squeezed layout |
 | "Looks broken / pale / shifted" | Measure first (ui-verify.md) — the screenshot may lie |
-| Time pressure, or the image generator is near its limit | Recommend «один» in Step 1 and say why; the gallery template then drops its mode switch by itself. Never skip the phone mockup or Step 8 |
+| Time pressure, or the image generator is near its limit | Recommend «один» in Step 1 and say why; the gallery then shows the six first screens in one grid by itself. Never skip the phone mockup or Step 8 |

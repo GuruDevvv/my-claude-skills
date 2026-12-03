@@ -168,8 +168,8 @@ own (a contact sheet of `_check/s*.png`). Say once that this path is weaker on t
 
 The same `assets/gallery-template.html`, data block only: `PAGE.ratio:"16/9"`, `SCREENS` = the three
 test slides by name (`{n:1,t:"Титул"},{n:2,t:"Цифра"},{n:3,t:"Схема"}`), each direction's `shots`
-in that order, and in `T` say «слайд» instead of «экран» (`byScreen:"По слайдам"`, `screen:"Слайд"`,
-`same:"Один и тот же слайд во всех вариантах, рядом."`). Passports, two modes, numbers not letters, «который ближе и что взять из других?» —
+in that order, and in `T` say «слайд» instead of «экран» (`screens:"Слайды"`, `screen:"Слайд"`,
+and «слайды» in `hint`). Passports, two modes, numbers not letters, «который ближе и что взять из других?» —
 all as for a site. A mix: one edit call mixes the title slide (both files as `--ref`, the prompt says
 which gives what), then the mix's
 test slides 2 and 3 are drawn from that mixed title as above — saved as `m7*.png`, variant 7.

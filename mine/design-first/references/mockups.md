@@ -107,9 +107,11 @@ this direction lays a list out (a ledger, a staircase, stamps on paper, one long
 ## 2. Gallery → pick → mix
 
 Gallery page `prototypes/mockups/gallery.html`: copy `<skill-dir>/assets/gallery-template.html` and
-fill only its data block (`PAGE`, `SCREENS`, `VARIANTS`) — don't write a gallery from scratch. The
-template is the owner's reference gallery (a deck choice made for a client in September 2026) with the
-client's content taken out. What it carries and why:
+fill only its data block (`PAGE`, `SCREENS`, `VARIANTS`, `EFFECTS`, `T`) — don't write a gallery from
+scratch. The template grew from the owner's reference gallery (a deck choice for a client, September
+2026) and was redesigned with the owner in December 2026 through this skill itself (six mockups of
+the gallery, the owner picked a fixed side list): with 6×3 pictures and a second round the old
+one-long-page layout meant scrolling back and forth. What it carries and why:
 
 - **Every image opens large on click.** Directions carry numbers, not letters: the user answers "№3
   with the palette of №5".
@@ -117,19 +119,29 @@ client's content taken out. What it carries and why:
   the person sees, not design terms), palette in words, font pair, the feeling in three words. Taken
   from the mockup's row and the vibe card. It describes; it never ranks or recommends — no "the
   strongest", no order by your taste (the critic test: your ranking doesn't predict the user's).
-- **No header.** The page opens straight on the variants (and the mode switch); the owner found a
-  big title with a "how to look" box ugly and useless (19.10.2026). The question goes into the chat.
+- **No intro.** A thin top bar (`PAGE.title`, the mode switch) and straight to the pictures; the owner
+  found a big title with a "how to look" box ugly and useless (19.10.2026). The question goes into the chat.
+- **Navigation never scrolls away.** A fixed side list: screens, then directions with thumbnails; on a
+  phone a strip of thumbnails on top and three buttons at the bottom. Keys: ← → directions, ↑ ↓
+  screens, 1–9 jump, Esc back. The place (mode, direction, screen) is kept in the address, so a reload
+  stays put.
 - **"Open live" button** only on a variant that already has a live page (the HTML fallback path, or a
   built page after the pick). A drawn mockup has none — leave `live` out.
-- **A rejected round stays on the page** (`round:"old"`), under a heading with the user's own reason —
-  "none is close → new six" must show what was left behind.
+- **A rejected round stays on the page** (`round:"old"`), named by `PAGE.oldTitle` with the user's
+  own reason in `PAGE.oldText` — "none is close → new six" must show what was left behind. It sits
+  greyed below the current six and folded under the side list; the owner did not understand a bare
+  «Раунд 1 / Раунд 2» switch (03.12.2026), so never label it with a number alone.
 - **Status block** (`PAGE.status`) once a direction is picked: what was chosen, what was changed, the
   link to the built page. The gallery then doubles as the record of the choice.
-- **Two modes.** "By variant": each direction whole, its three screens in a row. "By screen": one
-  screen in all six directions side by side — the mode people actually choose in. Fill `SCREENS` with
-  the three screen names from BRIEF.md and each variant's `shots` in the same order
-  (`["m1.png","m1-2.png","m1-3.png"]`). With one screen per direction (the time-pressure path) the
-  switch disappears and the six images sit in one grid.
+- **Two modes.** «All at once» (default): one screen in all six directions on one screen, 3×2 — the
+  mode people actually choose in; the owner asked for it explicitly (03.12.2026). «One by one»: one
+  direction as large as the window allows, its screens as thumbnails below, the passport under them.
+  Fill `SCREENS` with the three screen names from BRIEF.md and each variant's `shots` in the same order
+  (`["m1.png","m1-2.png","m1-3.png"]`). With one screen per direction `SCREENS` has one entry; the
+  chosen direction's later screens 2 and 3 go into its `shots` with `labels`.
+- **Hero effects** (`EFFECTS`): live demos of first-screen motion, shown on their own tab after the
+  pick. Leave it empty until there are demos; the tab then does not appear.
+- **Labels** (`T`) in the viewer's language; an English set sits in a comment next to it.
 
 `PAGE.ratio`: `3/2` for drawn mockups, `16/10` for 1440×900 screenshots, `16/9` for slides. The
 page's own look (dark, quiet, one amber accent) stays as it is — it frames the mockups and must not
