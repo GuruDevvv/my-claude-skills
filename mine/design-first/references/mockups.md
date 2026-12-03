@@ -111,7 +111,10 @@ fill only its data block (`PAGE`, `SCREENS`, `VARIANTS`, `EFFECTS`, `T`) — don
 scratch. The template grew from the owner's reference gallery (a deck choice for a client, September
 2026) and was redesigned with the owner in December 2026 through this skill itself (six mockups of
 the gallery, the owner picked a fixed side list): with 6×3 pictures and a second round the old
-one-long-page layout meant scrolling back and forth. What it carries and why:
+one-long-page layout meant scrolling back and forth. The same day its look was redone: the owner
+rejected four recolours of one layout as «все одинаковые» and picked a light design canvas (frames
+with small labels above them, a selected frame outlined in blue, a white side list) with the controls
+in a dark panel in the header. What it carries and why:
 
 - **Every image opens large on click.** Directions carry numbers, not letters: the user answers "№3
   with the palette of №5".
@@ -119,7 +122,8 @@ one-long-page layout meant scrolling back and forth. What it carries and why:
   the person sees, not design terms), palette in words, font pair, the feeling in three words. Taken
   from the mockup's row and the vibe card. It describes; it never ranks or recommends — no "the
   strongest", no order by your taste (the critic test: your ranking doesn't predict the user's).
-- **No intro.** A thin top bar (`PAGE.title`, the mode switch) and straight to the pictures; the owner
+- **No intro.** A top bar (`PAGE.title`; in its centre a dark panel with the mode switch, arrows and the
+  effects button; a light/dark switch on the right, defaulting to the system setting) and straight to the pictures; the owner
   found a big title with a "how to look" box ugly and useless (19.10.2026). The question goes into the chat.
 - **Navigation never scrolls away.** A fixed side list: screens, then directions with thumbnails; on a
   phone a strip of thumbnails on top and three buttons at the bottom. Keys: ← → directions, ↑ ↓
@@ -139,13 +143,18 @@ one-long-page layout meant scrolling back and forth. What it carries and why:
   Fill `SCREENS` with the three screen names from BRIEF.md and each variant's `shots` in the same order
   (`["m1.png","m1-2.png","m1-3.png"]`). With one screen per direction `SCREENS` has one entry; the
   chosen direction's later screens 2 and 3 go into its `shots` with `labels`.
-- **Hero effects** (`EFFECTS`): live demos of first-screen motion, shown on their own tab after the
-  pick. Leave it empty until there are demos; the tab then does not appear.
+- **Hero effects** (`EFFECTS`): live demos of first-screen motion. The glowing «Эффекты первого экрана · N»
+  button in the header panel is the most noticeable control on purpose (owner, 03.12.2026). It slides
+  down a strip with the effects marked `pick:true` (3–4 that fit the chosen direction; none marked →
+  the first four) and a «Все N →» tile that opens the whole library, picked ones first. The strip pushes
+  the canvas down instead of covering it, «Свернуть» closes it, the choice is remembered. On a phone it
+  is a bottom sheet. Leave `EFFECTS` empty until there are demos; the button then does not appear.
 - **Labels** (`T`) in the viewer's language; an English set sits in a comment next to it.
 
 `PAGE.ratio`: `3/2` for drawn mockups, `16/10` for 1440×900 screenshots, `16/9` for slides. The
-page's own look (dark, quiet, one amber accent) stays as it is — it frames the mockups and must not
-compete with them; don't restyle it per project.
+page's own look (neutral canvas, one glowing effects button) stays as it is — it frames the mockups
+and must not compete with them; don't restyle it per project. `?theme=dark|light` and
+`?strip=open|closed` in the address force a state for screenshots.
 Serve it locally (`python -m http.server <free port> --bind 127.0.0.1`), confirm with curl, give the
 link. Ask: "which one is closest, and what would you take from the others?" A mix ("as №3 but the
 palette of №5") is not a new round: **one edit call mixes the first screen** with both files as
