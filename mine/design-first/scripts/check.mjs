@@ -8,7 +8,8 @@
 // Per file and width it reports: horizontal overflow (+ outermost culprit), text contrast
 // (layered backgrounds under the text, image-backed text flagged separately, not guessed),
 // content stuck invisible after scrolling (reveal-on-scroll that never fired), tiny text,
-// fonts that lack Cyrillic, broken images, JS errors. Exit code 1 if anything FAILs.
+// fonts that lack Cyrillic, broken images, JS errors, and a first screen that does not fit the
+// screen (headline below the fold at the normal and at a short, wide viewport). Exit code 1 if anything FAILs.
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, statSync, existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -23,7 +24,9 @@ const shotsDir = opt('--shots', null);
 const jsonOut = opt('--json', null);
 // --deck: slides of a 1920×1080 frame — text under 22px of the frame FAILs at any width (references/deck.md)
 const deckMode = argv.includes('--deck'); if (deckMode) argv.splice(argv.indexOf('--deck'), 1);
-if (!argv.length) { console.error('usage: node check.mjs <file|dir|url>... [--widths 390,1440,1920] [--shots dir] [--json file] [--deck]'); process.exit(2); }
+// --no-fold: skip the first-screen fit check (a page whose headline sits below the fold on purpose)
+const noFold = argv.includes('--no-fold'); if (noFold) argv.splice(argv.indexOf('--no-fold'), 1);
+if (!argv.length) { console.error('usage: node check.mjs <file|dir|url>... [--widths 390,1440,1920] [--shots dir] [--json file] [--deck] [--no-fold]'); process.exit(2); }
 
 const targets = argv.flatMap((a) => {
   if (/^https?:\/\//.test(a)) return [a];
@@ -258,6 +261,40 @@ const SCROLL_THROUGH = String.raw`(async () => {
   return true;
 })()`;
 
+// ---------- the first-screen fit probe ----------
+// The headline (first visible h1, else the biggest text near the top) must sit wholly inside the
+// viewport at scroll 0, and the hero's main button should too. Run at the normal height and at a
+// short one (width/2 on desktop: a wide monitor with browser bars; 664 on a phone: Safari bars) —
+// text fitted to the width grows with the width while the screen height does not.
+const FOLD = String.raw`(async () => {
+  scrollTo(0, 0); await new Promise((r) => setTimeout(r, 250));
+  const H = innerHeight, vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[aria-hidden="true"]:not(h1 *)') || (e.tagName === 'H1' && r.height > 0); };
+  const name = (e) => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  let head = [...document.querySelectorAll('h1')].find((e) => { const r = e.getBoundingClientRect(); return r.height > 4 && r.width > 4 && r.top < H * 3; });
+  if (!head) {
+    let best = null, bs = 0;
+    for (const e of document.querySelectorAll('body *')) {
+      if (!e.childNodes.length || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const r = e.getBoundingClientRect(); if (r.top > H * 1.5 || r.height < 4 || !vis(e)) continue;
+      const fs = parseFloat(getComputedStyle(e).fontSize); if (fs > bs) { bs = fs; best = e; }
+    }
+    head = best;
+  }
+  if (!head || head.closest('[data-below-fold]')) return { H, skip: true };
+  const hr = head.getBoundingClientRect();
+  // the hero: climb from the headline until the box is at least 60% of the screen tall
+  let hero = head; while (hero.parentElement && hero.parentElement !== document.body && hero.getBoundingClientRect().height < H * 0.6) hero = hero.parentElement;
+  let cta = null;
+  for (const b of hero.querySelectorAll('a,button')) {
+    if (b.closest('nav')) continue; const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+    if (r.height < 34 || r.width < 60 || cs.visibility === 'hidden') continue;
+    const filled = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+    if (filled || parseFloat(cs.borderTopWidth) > 0) { cta = { bottom: Math.round(r.bottom), text: name(b) }; break; }
+  }
+  return { H, head: { top: Math.round(hr.top), bottom: Math.round(hr.bottom), tag: head.tagName.toLowerCase(), text: name(head) }, cta };
+})()`;
+
 // ---------- minimal CDP client ----------
 async function main() {
   const profile = mkdtempSync(join(tmpdir(), 'df-check-'));
@@ -349,7 +386,30 @@ async function main() {
         const shot2 = await send('Page.captureScreenshot', { format: 'png' });
         writeFileSync(join(shotsDir, `${stem}-${width}-next.png`), Buffer.from(shot2.data, 'base64'));
       }
+      const folds = [];
+      if (!deckMode && !noFold) {
+        try { folds.push(await evaluate(FOLD)); } catch {}
+        // a tablet (768–1023) has no typical short shape, so only phones and desktops get the second height
+        const short = width < 768 ? 664 : width < 1024 ? height : Math.max(600, Math.round(width / 2));
+        if (short < height) {
+          await send('Emulation.setDeviceMetricsOverride', { width, height: short, deviceScaleFactor: 1, mobile: width < 768 });
+          const again = once('Page.loadEventFired', 15000);
+          await Promise.race([send('Page.navigate', { url }), sleep(20000)]); await again; await sleep(1800);
+          try { folds.push(await evaluate(FOLD)); } catch {}
+          if (shotsDir) {
+            const web = /^https?:/i.test(url) ? new URL(url) : null;
+            const stem = (web ? (web.hostname + web.pathname).replace(/\/+$/, '') : basename(url)).replace(/\.html$/, '').replace(/[^\w.-]+/g, '_');
+            const shot = await send('Page.captureScreenshot', { format: 'png' });
+            writeFileSync(join(shotsDir, `${stem}-${width}x${short}.png`), Buffer.from(shot.data, 'base64'));
+          }
+        }
+      }
       const problems = [];
+      for (const f of folds) {
+        if (!f || f.skip || !f.head) continue;
+        if (f.head.bottom > f.H + 2) problems.push(`FAIL first screen does not fit ${width}×${f.H}: the headline ${f.head.tag} «${f.head.text}» ends at ${f.head.bottom}px, below the fold — cap its size by the screen height too (min(width-fit, height-fit)), let photos give up height first`);
+        else if (f.cta && f.cta.bottom > f.H + 2) problems.push(`WARN at ${width}×${f.H} the hero button «${f.cta.text}» is below the fold (${f.cta.bottom}px)`);
+      }
       // a phone zooms out to fit an over-wide page, so innerWidth > width means overflow, not a broken gate
       if (m.innerW < width - 1) problems.push(`FAIL viewport is ${m.innerW}, expected ${width} — numbers below are not trustworthy`);
       if (m.overflow || m.innerW > width + 1) problems.push(`FAIL horizontal scroll: page ${m.scrollW}px wide at ${width}px` +

@@ -176,6 +176,12 @@ Faithfulness first, own ideas never.
   text ≥14px, labels ≥11px, buttons ≥44px tall — if the mockup is smaller, scale up and keep the
   composition. Grow the bottom of a 2:3 mockup to the taller screen with its background, never by
   stretching a photo.
+- **The first screen fits every screen shape, not only 1440×900.** Real browser windows are wide and
+  low (1920×950, 2000×1050, a 1366 laptop shows ~650px), and a phone with browser bars shows ~664px.
+  Anything sized by width alone (an edge-to-edge headline, a 16:9 photo, a globe) outgrows the height
+  there. Size such things by both: `min(width-fit, height-fit)`; let photos give up height first, then
+  re-break or shrink the headline. The headline and the main button stay above the fold. The check
+  measures it at a second, short height (Step 8).
 - **Below the first screen:** screens 2 and 3 of the chosen direction, each built over its own mockup
   the same way; on the phone they follow the phone mockup's type, spacing and colour in one column.
   Landings may add topic interactives
@@ -191,7 +197,9 @@ Faithfulness first, own ideas never.
 ```bash
 node <skill-dir>/scripts/check.mjs prototypes/<scope>.html --widths 390,1440 --shots prototypes/_check/
 ```
-Fix **every FAIL**, fix WARNs on body copy and CTAs, rerun until clean; the last run adds 1920. Then
+Fix **every FAIL**, fix WARNs on body copy and CTAs, rerun until clean; the last run adds 1920.
+Each width is also measured at a short height (desktop width/2, phone 664): a headline below the fold
+FAILs, a hero button below it WARNs. Then
 **compare by eye**: the 1440 shot next to the desktop mockup, the 390 shot next to the phone mockup,
 and fix what differs until only font metrics are left (usually two rounds). The eye list the script can't see: seams (a panel ending mid-text), overlaps,
 an empty or cramped first screen, tone vs audience. When editing only the phone, confirm the desktop

@@ -39,6 +39,8 @@ Zero dependencies (Node 22+, installed Chrome/Edge). Emulates the exact viewport
 | `FAIL font has no Cyrillic` | text silently falls back to another font | swap the font (typography.md) |
 | `FAIL request failed` / `image not loaded` / `JS error` | an image, CSS background or font file failed (HTTP ≥400 or network), or a script threw | fix |
 | `FAIL font not loaded` | the font file never arrived — different from "no Cyrillic" | fix the link/name |
+| `FAIL first screen does not fit W×H` | the headline (first h1, else the biggest text) ends below the fold — at the normal height or at the short one the check adds (desktop: width/2, min 600, i.e. a wide monitor with browser bars; phone: 664, Safari bars). Born 03.12.2026: an edge-to-edge headline sized by width alone ran off a 2000×1050 window | size by `min(width-fit, height-fit)`; photos give up height first, then re-break or shrink the headline. Shot saved as `<name>-<W>x<H>.png`. `--no-fold` or `data-below-fold` on the headline only for a page that starts below the fold on purpose |
+| `WARN … hero button … below the fold` | the main button of the first screen needs a scroll | shrink the visual by the screen height (`svh`), hide secondary chips on short screens |
 | `WARN weak contrast 3–4.5` | fine for big text, weak for small | fix if it's body copy or a CTA |
 | `WARN text under 12px on phone` | tiny labels | raise if it carries meaning |
 | `NOTE … on photos/video` | contrast not computable over images | check those by eye; add a scrim if in doubt |
