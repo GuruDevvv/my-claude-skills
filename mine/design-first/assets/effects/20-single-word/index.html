@@ -1,0 +1,209 @@
+<!-- 20 · Single word hero — the first screen is one giant word and four quiet corners; the word is alive: it slowly rises past a dashed "proving mark" and settles like dough in a tin, warm light breathes up through its lower half and flour drifts past. Use for: manifesto brands, bakeries, food and drink, perfume, studios with one strong idea, launch teasers. Tunables: WORD (in the HTML), BREATH (s), RISE (scaleY), FLOUR count, --crust / --flour / --glow, letter-spacing of .word. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morrow Bakehouse — Leith</title>
+<meta name="description" content="Morrow is a sourdough bakehouse in Leith. Rye, wheat and morning buns, proved for 36 hours and baked at 4 a.m.">
+<link rel="preload" href="../_shared/fonts/Fraunces-normal-400-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --crust:#9A3B18; --crust-deep:#7E2E12; --flour:#F8ECDA; --flour-2:rgba(248,236,218,.9); --glow:#FFC98E;
+  --line:rgba(248,236,218,.28);
+  --gutter:clamp(16px,2.6vw,40px);
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --breath:7s;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--crust);color:var(--flour);font:400 15px/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:540px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;isolation:isolate}
+/* oven light from below + vignette + grain: the ground is warm and not flat */
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(90% 60% at 50% 108%,rgba(255,170,90,.55),rgba(255,170,90,0) 70%),
+             radial-gradient(140% 100% at 50% 40%,rgba(0,0,0,0) 50%,rgba(60,18,5,.45) 100%),var(--crust)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.corner{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px var(--gutter)}
+.brand{font:600 17px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand svg{width:22px;height:22px}
+.lbl{font:400 12px/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--flour-2)}
+.nav{display:flex;align-items:center;gap:28px}
+.nav a.t{font-size:14px;padding:12px 0;opacity:.9}
+.nav a.t:hover,.nav a.t:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:5px}
+
+.stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+h1{position:relative;margin:0;font-weight:400}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;font-size:16px}
+.word{position:relative;display:block;font-family:var(--serif);font-weight:400;white-space:nowrap;
+  font-size:min(33vw,52vh);line-height:1.04;letter-spacing:-.05em;padding:0 .04em .02em 0;
+  color:var(--flour);
+  background:linear-gradient(180deg,var(--flour) 0%,var(--flour) 48%,var(--glow) 100%);
+  background-size:100% 220%;background-position:50% 0%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  transform-origin:50% 88%}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){.word{-webkit-text-fill-color:var(--flour);background:none}}
+/* the proving mark: a band around the jar at the height the dough started from */
+.mark{position:absolute;left:0;right:0;top:var(--mark,50%);height:0;border-top:1.5px dashed rgba(248,236,218,.55);z-index:-1;pointer-events:none}
+.mark span{position:absolute;top:-24px;font:400 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--flour)}
+.mark .l{left:var(--gutter)}.mark .r{right:var(--gutter)}
+html:not(.js) .mark{display:none}
+.word .bl{display:inline-block;width:0;height:0}
+
+canvas#flour{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+
+.foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:12px var(--gutter) 22px}
+.foot p{max-width:40ch;font-size:15px;line-height:1.5;color:var(--flour)}
+.order{justify-self:center;display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 26px;border-radius:999px;background:var(--flour);color:var(--crust-deep);font-weight:600;font-size:15px;box-shadow:0 10px 30px -12px rgba(40,10,0,.6);transition:transform .25s,background .25s}
+.order:hover,.order:focus-visible{transform:translateY(-2px);background:#fff}
+.order .arr{display:inline-block;transition:transform .25s}.order:hover .arr{transform:translate(2px,2px)}
+.status{justify-self:end;text-align:right;display:flex;flex-direction:column;gap:4px}
+.status b{font:600 15px/1.3 var(--sans);color:var(--flour)}
+.hold{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-14px -4px -10px 0;padding:0 4px;background:none;border:0;cursor:pointer;font:400 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--flour-2)}
+.hold:hover,.hold:focus-visible{color:var(--flour)}
+html:not(.js) .hold{display:none}
+.status .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--glow);margin-right:8px;vertical-align:1px;box-shadow:0 0 10px var(--glow)}
+
+/* small UI entrance (JS) + failsafe */
+.js .fade{opacity:0;transition:opacity 1s ease}
+.ready .fade{opacity:1}
+.js .fade{animation:fsafe 0s 3s forwards}@keyframes fsafe{to{opacity:1}}
+.ready .d1{transition-delay:.5s}.ready .d2{transition-delay:.8s}
+
+@media (max-width:767px){
+  .nav a.t{display:none}
+  .corner{padding:14px var(--gutter)}
+  .foot{grid-template-columns:1fr;gap:14px;padding:8px var(--gutter) 20px}
+  .foot p{max-width:none}
+  .mark .r{display:none}
+  .order{justify-self:stretch;justify-content:center;height:54px}
+  .status{justify-self:start;text-align:left;flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+}
+@media (prefers-reduced-motion:reduce){
+  .hold{display:none}
+  .fade,.ready .fade{opacity:1;transition:none;animation:none}
+  canvas#flour{display:none}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<div class="hero" id="hero">
+  <header class="corner fade">
+    <a class="brand" href="#" aria-label="Morrow Bakehouse, home">
+      <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 15c0-5.5 4-9 9-9s9 3.5 9 9c0 1.2-.8 2-2 2H4c-1.2 0-2-.8-2-2Z"/><path d="M8 9.5l1.5 3M12.5 8.5l1.2 3.5"/></svg>Morrow Bakehouse
+    </a>
+    <nav class="nav" aria-label="Main"><a class="t" href="#bread">The bread</a><a class="t" href="#visit">Visit</a><span class="lbl">Leith · Edinburgh</span></nav>
+  </header>
+
+  <div class="stage" id="stage">
+    <h1><span class="sr">Proof. A sourdough bakehouse in Leith, Edinburgh.</span><span class="word" id="word" aria-hidden="true">proof.<i class="bl"></i></span></h1>
+    <div class="mark" id="mark" aria-hidden="true"><span class="l">In the tin 22:00</span><span class="r" id="rise">+0.0%</span></div>
+    <canvas id="flour" aria-hidden="true"></canvas>
+  </div>
+
+  <footer class="foot">
+    <p class="fade d1">Sourdough, rye and morning buns. Every loaf proves for 36 hours and leaves the oven at four.</p>
+    <a class="order fade d2" href="#order">Order for tomorrow <span class="arr" aria-hidden="true">↘</span></a>
+    <div class="status fade d1"><span class="lbl"><span class="live" aria-hidden="true"></span>Proving now <button class="hold" id="hold" type="button" aria-pressed="false">· Pause</button></span><b id="next">Next bake 04:00 · 31 loaves left</b></div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const BREATH = 7;                 // s, one rise-and-settle
+  const RISE = 0.06;                // how much taller the word gets at the top of a breath (scaleY)
+  const FLOUR = { desk: 46, phone: 22 };
+
+  const $ = (id) => document.getElementById(id);
+  const hero = $('hero'), stage = $('stage'), word = $('word'), cv = $('flour'), mark = $('mark'), riseEl = $('rise'), hold = $('hold');
+  const bl = word.querySelector('.bl');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = cv.getContext('2d');
+  let specks = [], W = 0, H = 0, dpr = 1, raf = 0, inView = true, paused = false, xh = .5, base = 0, t0 = 0, tPaused = 0;
+
+  // Fit the word: width-fit with a margin, capped by the height of the middle row.
+  function fit() {
+    word.style.transform = '';
+    word.style.fontSize = '100px';
+    const w = word.offsetWidth, h = word.offsetHeight;
+    const phone = innerWidth < 768;
+    const gut = parseFloat(getComputedStyle(hero).paddingLeft) || 0;
+    const availW = stage.clientWidth - (phone ? 16 : 64);
+    const availH = stage.clientHeight * (phone ? 0.9 : 0.92);
+    const s = Math.min(availW / w * 100, availH / h * 100);
+    word.style.fontSize = s.toFixed(1) + 'px';
+    // x-height of the face (canvas) and the baseline inside the word box (a 0×0 inline-block sits on it)
+    ctx.font = `400 100px Fraunces, Georgia, serif`;
+    xh = (ctx.measureText('o').actualBoundingBoxAscent || 50) / 100;
+    base = bl.offsetTop;
+    word.style.transformOrigin = `50% ${base}px`;
+    mark.style.setProperty('--mark', (word.offsetTop + word.parentNode.offsetTop + base - xh * s - 1).toFixed(1) + 'px');
+    sizeCanvas();
+    paint(performance.now());
+  }
+
+  // Flour: pale specks drifting down and sideways, slower than you notice.
+  function sizeCanvas() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = stage.clientWidth; H = stage.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    specks = Array.from({ length: innerWidth < 768 ? FLOUR.phone : FLOUR.desk }, () => speck(true));
+  }
+  const speck = (any) => ({ x: Math.random() * W, y: any ? Math.random() * H : -6, r: .6 + Math.random() * 1.6,
+    vy: 6 + Math.random() * 14, sway: Math.random() * 6.28, a: .25 + Math.random() * .45 });
+
+  // One breath: 0 → 1 → 0 over BREATH seconds (eased by the cosine).
+  let lastLbl = 0;
+  function paint(now) {
+    const ph = reduced ? 0 : (1 - Math.cos((now - t0) / 1000 / BREATH * 2 * Math.PI)) / 2;
+    word.style.transform = `scale(${1 + .012 * ph}, ${1 + RISE * ph})`;
+    word.style.backgroundPosition = `50% ${(ph * 55).toFixed(1)}%`;
+    if (now - lastLbl > 120) { lastLbl = now; riseEl.textContent = '+' + (RISE * 100 * ph).toFixed(1) + '%'; }
+  }
+
+  let last = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    paint(now);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#FFF4E4';
+    for (const p of specks) {
+      p.y += p.vy * dt; p.sway += dt * .8; p.x += Math.sin(p.sway) * 6 * dt;
+      if (p.y > H + 6) Object.assign(p, speck(false));
+      ctx.globalAlpha = p.a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    }
+    run();
+  }
+  function run() {
+    const go = !reduced && !paused && inView && !document.hidden;
+    if (go && !raf) { if (tPaused) { t0 += performance.now() - tPaused; tPaused = 0; } last = 0; raf = requestAnimationFrame(frame); }
+    if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!go && !tPaused) tPaused = performance.now();
+  }
+
+  const fontsIn = document.fonts && document.fonts.load
+    ? Promise.race([document.fonts.load('400 100px Fraunces'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  fontsIn.catch(() => {}).then(() => {
+    t0 = performance.now();
+    fit();
+    document.body.classList.add('ready');
+    run();
+  });
+
+  let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fit); });
+  hold.addEventListener('click', () => { paused = !paused; hold.setAttribute('aria-pressed', paused); hold.textContent = paused ? '· Play' : '· Pause'; run(); });
+  document.addEventListener('visibilitychange', run);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; run(); }).observe(hero);
+  // ?preview needs nothing extra: the breath and the flour loop by themselves.
+})();
+</script>
+</body>
+</html>

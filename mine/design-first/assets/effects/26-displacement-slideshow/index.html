@@ -1,0 +1,306 @@
+<!-- 26 · WebGL displacement slideshow — three full-screen photos flow into each other through a liquid noise mask: a soft fbm edge sweeps across the frame, both pictures bend along the noise (strongest mid-way, sin(πp)) with a faint RGB split, and each photo creeps from scale 1 to 1.06 while it is on screen; the scent name swaps under a line mask and three bars track the time. Raw WebGL, no libraries; without WebGL it falls back to a still-frame crossfade. Use for: perfume and cosmetics, fashion, hotels, wine, premium product lines with 3–5 strong photos. Tunables: SLIDES, HOLD_MS, TRANS_MS, EASE, STRENGTH (bend), SPLIT (RGB), SCALE_TO, NOISE_SCALE, EDGE (mask softness). -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oriel — Collection Lumière, eaux de parfum</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --cream:#F3EDE3; --ink:#1C1813; --ink-2:#3F382F; --ink-3:#5F564B;
+  --accent:#B8962E;
+  --serif:'Instrument Serif',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+  --pad:clamp(18px,3vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--cream)}
+body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:580px;overflow:hidden;isolation:isolate;background:#D9CFC0}
+.media{position:absolute;inset:0;z-index:-2}
+.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.still.on{opacity:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
+.gl canvas{opacity:1}
+.gl .still{visibility:hidden}
+.veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  linear-gradient(90deg,rgba(243,237,227,.92) 0%,rgba(243,237,227,.78) 26%,rgba(243,237,227,.32) 46%,rgba(243,237,227,0) 62%),
+  linear-gradient(180deg,rgba(243,237,227,.82) 0%,rgba(243,237,227,.4) 10%,rgba(243,237,227,0) 20%),
+  linear-gradient(0deg,rgba(243,237,227,.82) 0%,rgba(243,237,227,.4) 12%,rgba(243,237,227,0) 24%)}
+
+.stage{position:relative;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:var(--pad)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:48px;font-size:14px}
+.logo{font-family:var(--serif);font-size:30px;letter-spacing:.3em;line-height:1;text-transform:uppercase;padding-left:.02em}
+.links{display:flex;gap:2px}
+.links a,.bag{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;color:var(--ink-2);transition:color .2s}
+.links a:hover,.bag:hover{color:var(--ink)}
+
+.copy{align-self:end;max-width:640px}
+.count{font-size:13px;font-weight:600;letter-spacing:.16em;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.count b{color:var(--ink);font-weight:600}
+.kicker{display:flex;align-items:center;gap:12px;margin-top:clamp(14px,2.4vh,26px);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
+.kicker i{width:28px;height:2px;background:var(--accent);transition:background .8s}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(64px,min(10.2vw,17svh),184px);line-height:.92;letter-spacing:-.02em;margin-top:clamp(6px,1vh,12px)}
+.m{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.m>span{display:inline-block;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+.m.out>span{transform:translateY(-108%);transition-duration:.45s;transition-timing-function:cubic-bezier(.6,0,.9,.4)}
+.m.below>span{transform:translateY(108%);transition:none}
+.notes{margin-top:clamp(10px,1.8vh,18px);font-size:16px;color:var(--ink-2);max-width:440px}
+.notes .m>span{display:block}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3vh,32px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-size:15px;font-weight:600;transition:background .25s,color .25s,border-color .25s}
+.btn.dark{background:var(--ink);color:var(--cream)}
+.btn.dark:hover{background:#000}
+.btn.ghost{border:1px solid rgba(28,24,19,.35);background:rgba(243,237,227,.5)}
+.btn.ghost:hover{border-color:var(--ink)}
+
+.rail{justify-self:end;display:grid;grid-template-columns:repeat(3,150px);gap:14px;margin-top:20px}
+.seg{display:flex;flex-direction:column;gap:10px;min-height:48px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(28,24,19,.72);padding:8px 0;
+  text-shadow:0 0 12px rgba(243,237,227,.8)}
+.seg[aria-current=true]{color:var(--ink)}
+.seg .tr{display:block;height:2px;background:rgba(28,24,19,.22);position:relative;overflow:hidden}
+.seg .fl{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.lower{display:flex;justify-content:space-between;align-items:end;gap:24px}
+
+.below{max-width:1200px;margin:0 auto;padding:96px var(--pad) 110px}
+.below h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:1}
+.below p{margin-top:14px;max-width:520px;color:var(--ink-2)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;list-style:none}
+.trio li{border-top:1px solid rgba(28,24,19,.2);padding-top:18px}
+.trio b{display:block;font-family:var(--serif);font-weight:400;font-size:30px}
+.trio span{font-size:14px;color:var(--ink-3)}
+footer{border-top:1px solid rgba(28,24,19,.16);padding:24px var(--pad);font-size:13px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:1080px){ .links{display:none} .rail{grid-template-columns:repeat(3,110px)} }
+@media (max-width:767px){
+  .stage{padding:14px 18px 18px}
+  .logo{font-size:24px}
+  .veil{background:
+    linear-gradient(0deg,rgba(243,237,227,.96) 0%,rgba(243,237,227,.9) 46%,rgba(243,237,227,.4) 64%,rgba(243,237,227,0) 76%),
+    linear-gradient(180deg,rgba(243,237,227,.75) 0%,rgba(243,237,227,0) 14%)}
+  h1{font-size:clamp(54px,16vw,72px)}
+  .notes{font-size:15px}
+  .kicker .wide{display:none}
+  .lower{flex-direction:column;align-items:stretch;gap:6px}
+  .ctas .btn{flex:1 1 100%;min-height:50px}
+  .ctas .ghost{display:none}
+  .rail{justify-self:stretch;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .seg .nm{display:none}
+  .trio{grid-template-columns:1fr}
+  .below{padding:64px 18px 80px}
+}
+@media (max-height:700px) and (min-width:768px){ .notes{display:none} }
+@media (prefers-reduced-motion:reduce){ .still,.m>span,.kicker i{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="media" id="media">
+    <img class="still on" src="../_shared/img/film-3.webp" alt="Lemons in a stoneware bowl on a linen-covered table, leaf shadows on the wall" width="1536" height="1024" fetchpriority="high">
+    <img class="still" src="../_shared/img/film-4.webp" alt="A whitewashed lane with blue shutters and bougainvillea, a cyclist in the distance" width="1536" height="1024" loading="lazy">
+    <img class="still" src="../_shared/img/arch-2.webp" alt="A bare concrete stair lit by low sun through tall windows, an olive tree in a pot" width="1536" height="1024" loading="lazy">
+    <canvas id="gl" aria-hidden="true"></canvas>
+  </div>
+  <div class="veil"></div>
+
+  <div class="stage">
+    <nav aria-label="Main">
+      <a class="logo" href="#" aria-label="Oriel, home">Oriel</a>
+      <div class="links"><a href="#below">Fragrances</a><a href="#below">Discovery set</a><a href="#">Ateliers</a><a href="#">Journal</a></div>
+      <a class="bag" href="#">Bag (0)</a>
+    </nav>
+    <div></div>
+    <div>
+      <div class="copy">
+        <p class="count" aria-live="off"><b id="num">01</b> / 03</p>
+        <p class="kicker"><i id="dash"></i>Collection Lumière<span class="wide"> · Eau de parfum</span></p>
+        <h1 aria-live="polite"><span class="m" id="name"><span>Citron Lin</span></span></h1>
+        <p class="notes"><span class="m" id="notes"><span>Lemon peel, sun-dried linen and fig leaf. Bright for an hour, then soft as a clean shirt.</span></span></p>
+      </div>
+      <div class="lower">
+        <div class="ctas">
+          <a class="btn dark" href="#below">Discover the collection</a>
+          <a class="btn ghost" href="#below">Sample set · €18</a>
+        </div>
+        <div class="rail" role="group" aria-label="Choose a scent">
+          <button class="seg" type="button" data-i="0" aria-current="true"><span>01 <span class="nm">· Citron Lin</span></span><span class="tr"><span class="fl"></span></span></button>
+          <button class="seg" type="button" data-i="1"><span>02 <span class="nm">· Ruelle Bleue</span></span><span class="tr"><span class="fl"></span></span></button>
+          <button class="seg" type="button" data-i="2"><span>03 <span class="nm">· Béton Clair</span></span><span class="tr"><span class="fl"></span></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="below" id="below">
+    <h2>Three places, bottled</h2>
+    <p>Each scent starts from a room or a street we kept returning to. 50 ml, refillable glass, made in small batches in Grasse.</p>
+    <ul class="trio">
+      <li><b>Citron Lin</b><span>Lemon peel · linen · fig leaf — €145</span></li>
+      <li><b>Ruelle Bleue</b><span>Lime plaster · sea air · bougainvillea — €145</span></li>
+      <li><b>Béton Clair</b><span>Warm stone · olive wood · iris — €160</span></li>
+    </ul>
+  </section>
+</main>
+<footer><span>Oriel Parfums · Grasse &amp; Paris</span><span>Refills at every atelier</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  var SLIDES = [
+    { name: 'Citron Lin',   notes: 'Lemon peel, sun-dried linen and fig leaf. Bright for an hour, then soft as a clean shirt.', accent: '#B8962E' },
+    { name: 'Ruelle Bleue', notes: 'Lime plaster, sea air and a little bougainvillea. A walk down a white lane at noon.',          accent: '#3F6CB8' },
+    { name: 'Béton Clair',  notes: 'Warm stone, olive wood and iris. The smell of a quiet house in late afternoon.',            accent: '#A9784A' }
+  ];
+  var HOLD_MS = 4200, TRANS_MS = 1100;
+  var STRENGTH = 0.10, SPLIT = 0.010, SCALE_TO = 1.06, NOISE_SCALE = 2.4, EDGE = 0.14;
+
+  var hero = document.getElementById('hero'), media = document.getElementById('media'), canvas = document.getElementById('gl');
+  var stills = [].slice.call(media.querySelectorAll('.still'));
+  var segs = [].slice.call(document.querySelectorAll('.seg')), fills = segs.map(function(s){ return s.querySelector('.fl'); });
+  var nameEl = document.getElementById('name'), notesEl = document.getElementById('notes'), numEl = document.getElementById('num'), dash = document.getElementById('dash');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var cur = 0, next = -1, phase = 'hold', phaseT = 0, last = 0, raf = 0, visible = true, swapT = 0;
+  var gl = null, prog = null, tex = [], U = {}, imgSize = [];
+
+  // ---------- text swap under a line mask ----------
+  function swapText(i){
+    var s = SLIDES[i];
+    [nameEl, notesEl].forEach(function(m){ m.classList.add('out'); });
+    clearTimeout(swapT);
+    swapT = setTimeout(function(){
+      nameEl.firstChild.textContent = s.name; notesEl.firstChild.textContent = s.notes;
+      numEl.textContent = '0' + (i + 1); dash.style.background = s.accent;
+      [nameEl, notesEl].forEach(function(m){ m.classList.remove('out'); m.classList.add('below'); void m.offsetWidth; m.classList.remove('below'); });
+    }, reduced ? 0 : 460);
+    segs.forEach(function(b, k){ b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+  }
+
+  // ---------- WebGL ----------
+  var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+  var FS = [
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+    'uniform sampler2D t0,t1;uniform vec2 res,s0,s1;uniform float pr,z0,z1,tm,str,spl,ns,edge;varying vec2 v;',
+    'float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}',
+    'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
+    'float fbm(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return r;}',
+    'vec2 cover(vec2 u,vec2 img,float z){float rs=res.x/res.y,ri=img.x/img.y;vec2 s=rs<ri?vec2(rs/ri,1.):vec2(1.,ri/rs);return (u-.5)*s/z+.5;}',
+    'vec3 tap(sampler2D t,vec2 u,vec2 o){return vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b);}',
+    'void main(){',
+    '  vec2 q=v*vec2(res.x/res.y,1.)*ns;',
+    '  float n=fbm(q+tm*.04), n2=fbm(q*1.3+vec2(5.2,1.3)-tm*.03);',
+    '  float f=n*.62+(1.-v.x)*.24+v.y*.14;',               // field the edge travels through (left/up first)
+    '  float th=mix(-.25,1.25,pr);',
+    '  float m=1.-smoothstep(th-edge,th+edge,f);',        // 0 = current, 1 = next
+    '  float d=sin(pr*3.14159);',
+    '  vec2 dir=vec2(n-.5,n2-.5)*2.;',
+    '  vec2 u0=cover(v+dir*d*str*(.4+m),s0,z0), u1=cover(v-dir*d*str*(1.4-m),s1,z1);',
+    '  vec2 o=dir*d*spl;',
+    '  vec3 c=mix(tap(t0,u0,o),tap(t1,u1,-o),m);',
+    '  float glow=smoothstep(edge,0.,abs(f-th))*d*.10;',  // a faint bright seam along the edge
+    '  gl_FragColor=vec4(c+glow,1.);',
+    '}'
+  ].join('\n');
+
+  function initGL(){
+    try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false }); } catch(e){ gl = null; }
+    if (!gl) return false;
+    function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    try {
+      prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
+    } catch(e){ gl = null; return false; }
+    gl.useProgram(prog);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ['t0','t1','res','s0','s1','pr','z0','z1','tm','str','spl','ns','edge'].forEach(function(n){ U[n] = gl.getUniformLocation(prog, n); });
+    gl.uniform1i(U.t0, 0); gl.uniform1i(U.t1, 1);
+    gl.uniform1f(U.str, STRENGTH); gl.uniform1f(U.spl, SPLIT); gl.uniform1f(U.ns, NOISE_SCALE); gl.uniform1f(U.edge, EDGE);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    return true;
+  }
+  function upload(i){
+    var im = stills[i], t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+    tex[i] = t; imgSize[i] = [im.naturalWidth || 1536, im.naturalHeight || 1024];
+  }
+  function size(){
+    if (!gl) return;
+    var dpr = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform2f(U.res, w, h);
+  }
+  function zoomOf(t){ return 1 + (SCALE_TO - 1) * Math.min(1, t); }   // t = time on screen / (HOLD+TRANS)
+  var shown = [0, 0, 0];   // ms each slide has been visible (for the slow push-in)
+  function draw(p, now){
+    var a = cur, b = next < 0 ? cur : next;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[a]);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[b]);
+    gl.uniform2f(U.s0, imgSize[a][0], imgSize[a][1]); gl.uniform2f(U.s1, imgSize[b][0], imgSize[b][1]);
+    var span = HOLD_MS + TRANS_MS * 2;
+    gl.uniform1f(U.z0, zoomOf(shown[a] / span)); gl.uniform1f(U.z1, zoomOf(shown[b] / span));
+    gl.uniform1f(U.pr, p); gl.uniform1f(U.tm, now / 1000);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function ease(x){ return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }   // power2.inOut
+
+  // ---------- timeline ----------
+  function go(i){
+    if (i === cur && next < 0) return;
+    if (next >= 0){ cur = next; }            // a click mid-transition: finish the old one instantly
+    next = i; phase = 'trans'; phaseT = 0; shown[i] = 0;
+    swapText(i);
+    if (!gl){ stills.forEach(function(s, k){ s.classList.toggle('on', k === i); }); }
+  }
+  function step(now){
+    raf = 0;
+    var dt = Math.min(64, now - (last || now)); last = now;
+    phaseT += dt;
+    shown[cur] += dt; if (next >= 0) shown[next] += dt;
+    var p = 0;
+    if (phase === 'trans'){
+      p = Math.min(1, phaseT / (gl ? TRANS_MS : 900));
+      if (p >= 1){ cur = next; next = -1; phase = 'hold'; phaseT = 0; p = 0; }
+    } else if (!reduced && phaseT >= HOLD_MS){ go((cur + 1) % SLIDES.length); }
+    // bars: the current one fills over its hold time
+    fills.forEach(function(f, k){ f.style.setProperty('--p', k === (next >= 0 ? next : cur) ? (phase === 'hold' ? Math.min(1, phaseT / HOLD_MS) : 0).toFixed(3) : (0)); });
+    if (gl) draw(ease(p), now);
+    if (!reduced || phase === 'trans') loop();
+  }
+  function loop(){ if (!raf && visible && !document.hidden) raf = requestAnimationFrame(step); }
+  function pause(){ cancelAnimationFrame(raf); raf = 0; last = 0; }
+
+  segs.forEach(function(b){ b.addEventListener('click', function(){ var i = +b.dataset.i; if (i !== (next >= 0 ? next : cur)) { go(i); last = 0; loop(); } }); });
+  document.addEventListener('visibilitychange', function(){ document.hidden ? pause() : loop(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; visible ? loop() : pause(); }).observe(hero);
+  addEventListener('resize', function(){ size(); if (gl && !raf) draw(0, performance.now()); });
+
+  // load every texture before the first transition, then switch the canvas on
+  var loads = stills.map(function(im){ im.loading = 'eager'; return (im.decode ? im.decode() : Promise.resolve()).catch(function(){}); });
+  Promise.all(loads).then(function(){
+    if (!reduced && initGL()){
+      try {
+        stills.forEach(function(_, i){ upload(i); });
+        size(); draw(0, performance.now());
+        hero.classList.add('gl');
+        canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); gl = null; hero.classList.remove('gl'); stills.forEach(function(s, k){ s.classList.toggle('on', k === (next >= 0 ? next : cur)); }); });
+      } catch(e){ gl = null; }
+    }
+    if (reduced){ step(performance.now()); return; }
+    loop();
+  });
+})();
+</script>
+</body>
+</html>

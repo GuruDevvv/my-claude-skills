@@ -1,0 +1,500 @@
+<!-- 27 · Isometric scene hero — a small isometric town on a floating block, drawn in Canvas 2D from a 10×10 text map and painter-sorted by depth: delivery vans loop the ring road and stop to drop parcels, a drone shuttles from the depot roof, clouds drift with their shadows, chimney smoke rises, a pond shimmers. Click (or tab + Enter) a house to send a drone there; every drop pops a toast and bumps the live counter. Use for: logistics, city and civic services, games, proptech, kids' products, any "your little world" story. Tunables: MAP, PAL (colours), VANS, STOP_EVERY, DRONE_SPEED, TILE fit, the counter start. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hopline — same-day delivery for small towns</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --bg:#F3EDE2; --bg-2:#ECE4D5; --ink:#18202B; --ink-2:#465061; --ink-3:#5E6778; --line:rgba(24,32,43,.12);
+  --blue:#2F55FF; --blue-d:#1F3FD6; --mint:#9ED38A;
+  --sans:'Inter',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --pad:clamp(16px,3vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:10px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto 1fr;padding:0 var(--pad)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(48% 58% at 70% 56%,#FBF8F2 0%,rgba(251,248,242,0) 72%),
+  radial-gradient(rgba(24,32,43,.09) 1.2px,transparent 1.6px) 0 0/26px 26px;
+  -webkit-mask:radial-gradient(70% 80% at 70% 55%,#000 30%,transparent 80%);mask:radial-gradient(70% 80% at 70% 55%,#000 30%,transparent 80%)}
+.hero{background:var(--bg)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:78px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.04em}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:2px;font-size:15px;font-weight:500;color:var(--ink-2)}
+.links a{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:10px;transition:background .2s,color .2s}
+.links a:hover{background:rgba(24,32,43,.06);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:12px;font-weight:700;font-size:15px;letter-spacing:-.01em;transition:background .2s,transform .2s,box-shadow .2s}
+.btn svg{width:16px;height:16px}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 10px 24px -12px rgba(47,85,255,.8)}
+.btn.blue:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn.plain{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.btn.plain:hover{box-shadow:inset 0 0 0 1px rgba(24,32,43,.35)}
+.btn.sm{min-height:44px;padding:0 16px;font-size:14px}
+
+.grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:clamp(8px,2vw,32px)}
+.copy{max-width:540px;padding:clamp(16px,3svh,40px) 0 clamp(24px,5svh,56px)}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:6px 10px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:#2DBE6C;box-shadow:0 0 0 3px rgba(45,190,108,.2)}
+h1{margin-top:20px;font-weight:800;font-size:clamp(48px,min(5.6vw,10.2svh),92px);line-height:.96;letter-spacing:-.055em}
+h1 em{white-space:nowrap;font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.02em;color:var(--blue)}
+.lede{margin-top:20px;max-width:440px;font-size:17px;line-height:1.55;color:var(--ink-2)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.stats{display:flex;gap:28px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-size:26px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--ink-3)}
+
+.stage{position:relative;align-self:stretch;min-height:420px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.legend{position:absolute;right:0;bottom:clamp(14px,3svh,32px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px -18px rgba(24,32,43,.5);font-size:13px;color:var(--ink-2)}
+.legend svg{width:18px;height:18px;flex:none}
+.legend b{color:var(--ink);font-weight:600}
+
+.below{max-width:1280px;margin:0 auto;padding:96px var(--pad) 110px}
+.below h2{font-weight:800;font-size:clamp(32px,3.8vw,52px);letter-spacing:-.05em;line-height:1.02;max-width:620px}
+.below h2 em{font-family:var(--serif);font-weight:400;font-style:italic;color:var(--blue)}
+.below ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.below li{background:#fff;border-radius:16px;padding:24px;box-shadow:inset 0 0 0 1px var(--line)}
+.below li b{display:block;font-size:19px;letter-spacing:-.02em}
+.below li p{margin-top:6px;color:var(--ink-2)}
+footer{padding:28px var(--pad);border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+
+@media (max-width:1080px){ .links{display:none} }
+@media (max-width:767px){
+  nav{min-height:60px}
+  .grid{grid-template-columns:1fr;gap:0;align-items:start}
+  .stage{order:-1;min-height:0;height:min(36svh,300px);margin:0 -8px}
+  .legend{display:none}
+  .copy{padding:4px 0 28px}
+  h1{margin-top:12px;font-size:clamp(40px,11.4vw,48px)}
+  .lede{margin-top:12px;font-size:15px}
+  .ctas{margin-top:18px;gap:8px}
+  .ctas .btn{flex:1 1 100%}
+  .stats{margin-top:20px;gap:20px}
+  .stats b{font-size:22px}
+  .below ul{grid-template-columns:1fr}
+  .below{padding:64px 20px 72px}
+}
+@media (max-height:700px) and (min-width:768px){
+  nav{min-height:64px}
+  .lede{margin-top:14px;font-size:16px}.ctas{margin-top:20px}.stats{display:none}
+}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Hopline, home">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3l11 6v12l-11 6-11-6V9z" fill="#2F55FF"/><path d="M15 3l11 6-11 6L4 9z" fill="#5C79FF"/><path d="M10 14v7M20 14v7M10 17.5h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+      hopline
+    </a>
+    <div class="links"><a href="#">For shops</a><a href="#">Coverage</a><a href="#">Drivers</a><a href="#">Pricing</a></div>
+    <a class="btn plain sm" href="#">Track a parcel</a>
+  </nav>
+
+  <div class="grid">
+    <div class="copy">
+      <p class="kicker"><i aria-hidden="true"></i>Live in 48 towns across Kent &amp; Sussex</p>
+      <h1>Small towns, <em>same day.</em></h1>
+      <p class="lede">Hopline links the bakery, the chemist and the hardware shop to every doorstep within 20 km. Order by noon, it's on the porch by six.</p>
+      <div class="ctas">
+        <a class="btn blue" href="#">Join as a shop
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+        <a class="btn plain" href="#">See coverage map</a>
+      </div>
+      <div class="stats">
+        <div><b id="count">1,284</b><span>parcels dropped today</span></div>
+        <div><b>3h 40m</b><span>average door time</span></div>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv" tabindex="0" role="img" aria-label="An isometric model of a small town: delivery vans drive a ring road, a drone flies from the depot. Press Enter to send a drone to a house."></canvas>
+      <p class="legend" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="#2F55FF" stroke-width="1.6"><path d="M4 2l10 6-4.5 1.4L7.4 14z" stroke-linejoin="round"/></svg><span><b>Tap a house</b> to send a drone</span></p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="below">
+    <h2>One van, one drone, <em>the whole high street.</em></h2>
+    <ul>
+      <li><b>Shops list in ten minutes</b><p>Connect your till or upload a spreadsheet. We handle the rest.</p></li>
+      <li><b>Drivers who live here</b><p>Every route is run by someone from the town, paid properly, home for tea.</p></li>
+      <li><b>Drones for the far farms</b><p>Parcels under 2 kg fly to the places vans take forty minutes to reach.</p></li>
+    </ul>
+  </section>
+</main>
+<footer><span>Hopline Logistics Ltd · Tunbridge Wells</span><span>Carbon-neutral since day one</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  // ---------- tunables ----------
+  // 10×10 map, row = y, column = x.  . grass  r road  w water  H house  B bakery (smoke)  S shop  D depot (2×2, top-left)  d depot rest  T tree  P paving
+  var MAP = [
+    'T.H.HT.Hww',
+    '.......www',
+    'H.rrrrrr.H',
+    'T.rDdSPr.T',
+    'H.rddPTr..',
+    '..rBPPTr.H',
+    'H.rSPTPr.T',
+    'T.rrrrrr..',
+    '.H..T.H.TH',
+    'T.H.H..T..'
+  ];
+  var PAL = {
+    grass: '#A9D18F', grass2: '#A1CB86', edgeL: '#88BC6C', edgeR: '#78AA5D', dirtL: '#C99B70', dirtR: '#B3865C', rock: '#9C7451',
+    road: '#5A626D', dash: '#F4EFE4', curb: '#D8D0C1', pave: '#E6DECF', pave2: '#DDD4C3', water: '#7FC4E6', water2: '#6AB6DE',
+    wallL: '#FBF6EC', wallR: '#E6DCCB', roofs: ['#DE6A4B', '#5A6B8C', '#E8B04A', '#7FA884', '#C9564A'],
+    blue: '#2F55FF', blueT: '#5C79FF', blueR: '#2242D0', trunk: '#8A5A3B', leaf: '#5FA45A', leaf2: '#4D9250', shadow: 'rgba(34,46,58,.14)'
+  };
+  var VANS = 3, STOP_EVERY = 2.6, DRONE_SPEED = 2.2;   // tiles per second
+  var count = 1284;
+
+  var PREVIEW = new URLSearchParams(location.search).has('preview');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
+  var countEl = document.getElementById('count'), live = document.getElementById('live');
+  var N = 10;
+
+  // ---------- parse the map ----------
+  var houses = [], trees = [], tiles = [], seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++){
+    var c = MAP[y][x];
+    tiles.push({ x: x, y: y, c: c });
+    if (c === 'H' || c === 'B') houses.push({ x: x, y: y, kind: c, roof: PAL.roofs[Math.floor(rnd() * PAL.roofs.length)], h: .42 + rnd() * .14, along: rnd() < .5 });
+    if (c === 'S') houses.push({ x: x, y: y, kind: 'S', h: .5 });
+    if (c === 'T') trees.push({ x: x + .5, y: y + .5, s: .8 + rnd() * .35, ph: rnd() * 6 });
+    if (c === 'P' && rnd() < .3) trees.push({ x: x + .5, y: y + .5, s: .55, ph: rnd() * 6 });
+  }
+  var depot = { x: 3, y: 3 };
+
+  // ring road path (cell centres, clockwise on screen)
+  var ring = [];
+  for (var i = 2; i <= 7; i++) ring.push([i + .5, 2.5]);
+  for (var j = 3; j <= 7; j++) ring.push([7.5, j + .5]);
+  for (i = 6; i >= 2; i--) ring.push([i + .5, 7.5]);
+  for (j = 6; j >= 3; j--) ring.push([2.5, j + .5]);
+  var ringLen = ring.length;
+  function ringAt(s){
+    s = ((s % ringLen) + ringLen) % ringLen;
+    var a = ring[Math.floor(s)], b = ring[(Math.floor(s) + 1) % ringLen], f = s - Math.floor(s);
+    return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, dx: b[0] - a[0], dy: b[1] - a[1] };
+  }
+
+  // ---------- projection ----------
+  var dpr = 1, W = 0, H = 0, T = 40, ox = 0, oy = 0;
+  function P(x, y, z){ return [ox + (x - y) * T / 2, oy + (x + y) * T / 4 - z * T]; }
+  function poly(pts, fill){ g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var k = 1; k < pts.length; k++) g.lineTo(pts[k][0], pts[k][1]); g.closePath(); g.fillStyle = fill; g.fill(); }
+  function box(x, y, w, d, h, top, left, right, z0){
+    z0 = z0 || 0;
+    poly([P(x, y + d, z0), P(x + w, y + d, z0), P(x + w, y + d, z0 + h), P(x, y + d, z0 + h)], left);
+    poly([P(x + w, y, z0), P(x + w, y + d, z0), P(x + w, y + d, z0 + h), P(x + w, y, z0 + h)], right);
+    poly([P(x, y, z0 + h), P(x + w, y, z0 + h), P(x + w, y + d, z0 + h), P(x, y + d, z0 + h)], top);
+  }
+  function shade(hex, k){
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
+    var f = function(v){ return Math.max(0, Math.min(255, Math.round(v * k))); };
+    return 'rgb(' + f(r) + ',' + f(gg) + ',' + f(b) + ')';
+  }
+
+  function size(){
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    var r = stage.getBoundingClientRect();
+    W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
+    cv.width = W; cv.height = H;
+    // island spans N·T wide and N·T/2 + slab + buildings tall: fit both
+    T = Math.min(W / (N + .6), H / (N / 2 + 4));                 // clouds + roofs above, slab + shadow below
+    ox = W / 2; oy = (H - (N / 2 + 4) * T) / 2 + T * 2.9;
+    if (!raf) draw(performance.now(), 0);
+  }
+
+  // ---------- scene objects ----------
+  function drawTile(t, now){
+    var x = t.x, y = t.y, c = t.c;
+    var top = (x + y) % 2 ? PAL.grass : PAL.grass2;
+    if (c === 'r') top = PAL.road;
+    else if (c === 'P' || c === 'D' || c === 'd') top = (x + y) % 2 ? PAL.pave : PAL.pave2;
+    else if (c === 'w') top = PAL.water;
+    var z = c === 'w' ? -.06 : 0;
+    poly([P(x, y, z), P(x + 1, y, z), P(x + 1, y + 1, z), P(x, y + 1, z)], top);
+    if (c === 'r'){
+      // centre dashes along the road direction
+      var horiz = (y === 2 || y === 7) && x > 2 && x < 7, vert = (x === 2 || x === 7) && y > 2 && y < 7;
+      g.strokeStyle = PAL.dash; g.lineWidth = Math.max(1, T * .03); g.setLineDash([T * .12, T * .12]);
+      g.beginPath();
+      if (horiz){ var a = P(x, y + .5, 0), b = P(x + 1, y + .5, 0); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }
+      if (vert){ a = P(x + .5, y, 0); b = P(x + .5, y + 1, 0); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }
+      g.stroke(); g.setLineDash([]);
+    }
+    if (c === 'w' && !reduce){
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1, T * .025);
+      var ph = now / 900 + x * 1.3 + y * .7, s = (Math.sin(ph) + 1) / 2;
+      var p1 = P(x + .25 + s * .3, y + .35, z), p2 = P(x + .45 + s * .3, y + .35, z);
+      g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
+    }
+  }
+  function drawSlab(){
+    var th = .42;
+    // shadow under the island
+    var c0 = P(N, N, -th), R0 = N * T * .46;
+    g.save(); g.translate(c0[0], c0[1] + T * .5); g.scale(1, .12);
+    var sg = g.createRadialGradient(0, 0, 0, 0, 0, R0); sg.addColorStop(0, 'rgba(34,46,58,.20)'); sg.addColorStop(1, 'rgba(34,46,58,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(0, 0, R0, 0, Math.PI * 2); g.fill(); g.restore();
+    poly([P(0, N, 0), P(N, N, 0), P(N, N, -th), P(0, N, -th)], PAL.dirtL);
+    poly([P(N, 0, 0), P(N, N, 0), P(N, N, -th), P(N, 0, -th)], PAL.dirtR);
+    poly([P(0, N, 0), P(N, N, 0), P(N, N, -.08), P(0, N, -.08)], PAL.edgeL);
+    poly([P(N, 0, 0), P(N, N, 0), P(N, N, -.08), P(N, 0, -.08)], PAL.edgeR);
+    // a few rock strata lines
+    g.strokeStyle = 'rgba(80,50,30,.18)'; g.lineWidth = Math.max(1, T * .02);
+    [[.22], [.32]].forEach(function(r){ var a = P(0, N, -r[0]), b = P(N, N, -r[0]), c = P(N, 0, -r[0]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.stroke(); });
+  }
+  function drawHouse(hh, hover){
+    var x = hh.x + .14, y = hh.y + .14, w = .72, d = .72, h = hh.h;
+    if (hh.kind === 'S'){
+      box(x, y, w, d, h, '#F1ECE2', PAL.wallL, PAL.wallR);
+      // striped awning on the front (+y) face
+      for (var k = 0; k < 6; k++){
+        var x0 = x + k * w / 6, col = k % 2 ? '#fff' : PAL.blue;
+        poly([P(x0, y + d, h * .62), P(x0 + w / 6, y + d, h * .62), P(x0 + w / 6, y + d + .14, h * .45), P(x0, y + d + .14, h * .45)], col);
+      }
+      box(x + .1, y + .1, w - .2, d - .2, .05, '#DCD3C2', '#CFC5B2', '#C5BBA8', h);
+      win(x, y, w, d, h * .3, h * .2);
+    } else {
+      var rh = .3, roof = hover ? shade(hh.roof, 1.18) : hh.roof;
+      box(x, y, w, d, h, PAL.wallL, PAL.wallL, PAL.wallR);
+      win(x, y, w, d, h * .45, h * .28);
+      if (hh.kind === 'B'){ box(x + .46, y + .14, .12, .12, .3, '#B9AE9B', '#A99E8B', '#978C79', h); }
+      // gable roof, ridge along x
+      var rp = function(a, b, c){ return P(a, b, c); };
+      poly([rp(x - .04, y - .04, h), rp(x + w + .04, y - .04, h), rp(x + w + .04, y + d / 2, h + rh), rp(x - .04, y + d / 2, h + rh)], shade(roof, .82));
+      poly([rp(x + w, y, h), rp(x + w, y + d, h), rp(x + w, y + d / 2, h + rh)], PAL.wallR);
+      poly([rp(x - .04, y + d + .04, h), rp(x + w + .04, y + d + .04, h), rp(x + w + .04, y + d / 2, h + rh), rp(x - .04, y + d / 2, h + rh)], roof);
+      if (hover){ g.strokeStyle = PAL.blue; g.lineWidth = Math.max(1.5, T * .04); g.stroke(); }
+    }
+  }
+  function win(x, y, w, d, z, s){
+    // one window on each visible face
+    poly([P(x + w * .3, y + d, z), P(x + w * .3 + s, y + d, z), P(x + w * .3 + s, y + d, z + s), P(x + w * .3, y + d, z + s)], '#8FB3D9');
+    poly([P(x + w, y + d * .35, z), P(x + w, y + d * .35 + s, z), P(x + w, y + d * .35 + s, z + s), P(x + w, y + d * .35, z + s)], '#7298C2');
+  }
+  function drawDepot(){
+    var x = depot.x + .1, y = depot.y + .1, w = 1.8, d = 1.8, h = .55;
+    box(x, y, w, d, h, '#E9E4F7', PAL.blue, PAL.blueR);
+    // roller doors on the front face
+    for (var k = 0; k < 2; k++) poly([P(x + .25 + k * .8, y + d, 0), P(x + .75 + k * .8, y + d, 0), P(x + .75 + k * .8, y + d, .32), P(x + .25 + k * .8, y + d, .32)], '#1A35B8');
+    // drone pad on the roof
+    var c = P(x + w / 2, y + d / 2, h);
+    g.save(); g.translate(c[0], c[1]); g.scale(1, .5);
+    g.beginPath(); g.arc(0, 0, T * .42, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+    g.strokeStyle = PAL.blue; g.lineWidth = T * .05; g.beginPath(); g.arc(0, 0, T * .3, 0, Math.PI * 2); g.stroke();
+    g.restore();
+    g.fillStyle = PAL.blue; g.font = '800 ' + Math.round(T * .3) + 'px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('H', c[0], c[1] + T * .01);
+  }
+  function drawTree(t, now){
+    var sway = reduce ? 0 : Math.sin(now / 1100 + t.ph) * .02;
+    var b = P(t.x, t.y, 0), top = P(t.x + sway, t.y - sway, .42 * t.s);
+    g.fillStyle = PAL.shadow; g.beginPath(); g.ellipse(b[0] + T * .06, b[1], T * .22 * t.s, T * .1 * t.s, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = PAL.trunk; g.lineWidth = T * .07; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(top[0], top[1] + T * .1); g.stroke();
+    g.fillStyle = PAL.leaf2; g.beginPath(); g.arc(top[0], top[1], T * .24 * t.s, 0, Math.PI * 2); g.fill();
+    g.fillStyle = PAL.leaf; g.beginPath(); g.arc(top[0] - T * .05 * t.s, top[1] - T * .06 * t.s, T * .17 * t.s, 0, Math.PI * 2); g.fill();
+  }
+  function drawVan(v){
+    var horiz = Math.abs(v.dx) > Math.abs(v.dy), L = .58, Wd = .32, hgt = .24;
+    var off = .16 * (horiz ? (v.dx > 0 ? 1 : -1) : (v.dy > 0 ? -1 : 1));  // keep left
+    var cx = v.x + (horiz ? 0 : off), cy = v.y + (horiz ? -off : 0);
+    var w = horiz ? L : Wd, d = horiz ? Wd : L;
+    var s = P(cx, cy, 0); g.fillStyle = PAL.shadow; g.beginPath(); g.ellipse(s[0], s[1] + T * .02, T * .2, T * .09, 0, 0, Math.PI * 2); g.fill();
+    box(cx - w / 2, cy - d / 2, w, d, hgt, '#FFFFFF', '#F0F2F8', '#D8DCE8', .03);
+    box(cx - w / 2, cy - d / 2, w, d, .05, PAL.blueT, PAL.blue, PAL.blueR, .03);
+    // cab window at the front end
+    var fx = cx + (horiz ? (v.dx > 0 ? w / 2 : -w / 2) : 0), fy = cy + (horiz ? 0 : (v.dy > 0 ? d / 2 : -d / 2));
+    var q = P(fx, fy, .16); g.fillStyle = '#26303F'; g.beginPath(); g.arc(q[0], q[1], T * .045, 0, Math.PI * 2); g.fill();
+  }
+
+  // ---------- life ----------
+  var vans = [], toasts = [], puffs = [], clouds = [], drone = null, droneQ = [], hover = null;
+  for (var k = 0; k < VANS; k++) vans.push({ s: k * ringLen / VANS + .3, speed: .85 + k * .12, stop: 0, x: 0, y: 0, dx: 1, dy: 0, next: STOP_EVERY * (k + 1) * .7 });
+  clouds = [{ x: -2, y: 1, s: 1.1, v: .22 }, { x: 4, y: -3, s: .8, v: .16 }];
+  var nameOf = ['Elm Row', 'Mill Lane', 'Church St', 'The Green', 'Orchard Way', 'Station Rd', 'Pond Cottages', 'Hill View'];
+
+  function nearestHouse(x, y){
+    var best = null, bd = 1e9;
+    houses.forEach(function(h){ var d = Math.hypot(h.x + .5 - x, h.y + .5 - y); if (d < bd){ bd = d; best = h; } });
+    return best;
+  }
+  function bump(text, h, by){
+    count++; countEl.textContent = count.toLocaleString('en-GB');
+    toasts.push({ x: h.x + .5, y: h.y + .5, z: (h.h || .5) + .5, t: performance.now(), text: text, blue: by === 'drone' });
+    if (toasts.length > 6) toasts.shift();
+  }
+  function sendDrone(h){
+    if (!h) return;
+    droneQ.push(h);
+    live.textContent = 'Drone sent to ' + nameOf[houses.indexOf(h) % nameOf.length] + '.';
+  }
+
+  function update(dt, now){
+    vans.forEach(function(v){
+      if (v.stop > 0){ v.stop -= dt; if (v.stop <= 0){ v.next = STOP_EVERY * (1.6 + Math.random() * 1.6); } }
+      else {
+        v.s += v.speed * dt; v.next -= dt;
+        if (v.next <= 0){ v.stop = .9; var p0 = ringAt(v.s), hh = nearestHouse(p0.x, p0.y); bump('+1 delivered', hh, 'van'); }
+      }
+      var p = ringAt(v.s); v.x = p.x; v.y = p.y; if (p.dx || p.dy){ v.dx = p.dx; v.dy = p.dy; }
+    });
+    clouds.forEach(function(c){ c.x += c.v * dt; c.y += c.v * .25 * dt; if (c.x > N + 3){ c.x = -4; c.y = 4 + Math.random() * 4; } });
+    // bakery smoke
+    houses.forEach(function(h){ if (h.kind === 'B' && Math.random() < dt * 2.2) puffs.push({ x: h.x + .14 + .52, y: h.y + .14 + .2, z: h.h + .34, t: now }); });
+    for (var i = puffs.length - 1; i >= 0; i--) if (now - puffs[i].t > 2600) puffs.splice(i, 1);
+    // drone: take off, cruise, drop, come back
+    if (!drone && droneQ.length){
+      var to = droneQ.shift(), from = { x: depot.x + 1, y: depot.y + 1 };
+      var dist = Math.hypot(to.x + .5 - from.x, to.y + .5 - from.y);
+      drone = { from: from, to: to, t: 0, leg: dist / DRONE_SPEED, dropped: false };
+    }
+    if (drone){
+      drone.t += dt;
+      var total = drone.leg * 2 + 1.6;
+      if (!drone.dropped && drone.t > drone.leg + .5){ drone.dropped = true; bump('Dropped by drone', drone.to, 'drone'); }
+      if (drone.t > total) drone = null;
+    }
+  }
+  function dronePos(){
+    var d = drone, t = d.t, up = .5, L = d.leg, f, x, y, z, cruise = 1.25;
+    var fx = d.from.x, fy = d.from.y, tx = d.to.x + .5, ty = d.to.y + .5, hz = (d.to.h || .5) + .45;
+    if (t < up){ f = t / up; x = fx; y = fy; z = .62 + (cruise - .62) * f; }
+    else if (t < up + L){ f = (t - up) / L; f = f * f * (3 - 2 * f); x = fx + (tx - fx) * f; y = fy + (ty - fy) * f; z = cruise; }
+    else if (t < up + L + .6){ f = (t - up - L) / .6; x = tx; y = ty; z = cruise - (cruise - hz) * Math.sin(f * Math.PI); }
+    else { f = Math.min(1, (t - up - L - .6) / L); f = f * f * (3 - 2 * f); x = tx + (fx - tx) * f; y = ty + (fy - ty) * f; z = cruise - (f > .9 ? (f - .9) * 6 : 0) * (cruise - .62); }
+    return { x: x, y: y, z: z };
+  }
+
+  function draw(now, dt){
+    if (!W) return;
+    g.clearRect(0, 0, W, H);
+    drawSlab();
+    tiles.forEach(function(t){ drawTile(t, now); });
+    // cloud shadows on the ground
+    g.save(); g.beginPath(); var k0 = P(0, 0, 0), k1 = P(N, 0, 0), k2 = P(N, N, 0), k3 = P(0, N, 0);
+    g.moveTo(k0[0], k0[1]); g.lineTo(k1[0], k1[1]); g.lineTo(k2[0], k2[1]); g.lineTo(k3[0], k3[1]); g.closePath(); g.clip();   // shadows only on the island
+    clouds.forEach(function(c){ var s = P(c.x + .6, c.y + .6, 0); g.fillStyle = 'rgba(34,46,58,.08)'; g.beginPath(); g.ellipse(s[0], s[1], T * 1.1 * c.s, T * .42 * c.s, 0, 0, Math.PI * 2); g.fill(); });
+    g.restore();
+
+    // painter's sort: everything standing, by x + y of its centre
+    var list = [];
+    houses.forEach(function(h){ list.push({ k: h.x + h.y + 1, f: function(){ drawHouse(h, h === hover); } }); });
+    trees.forEach(function(t){ list.push({ k: t.x + t.y, f: function(){ drawTree(t, now); } }); });
+    vans.forEach(function(v){ list.push({ k: v.x + v.y, f: function(){ drawVan(v); } }); });
+    list.push({ k: depot.x + depot.y + 2, f: drawDepot });
+    list.sort(function(a, b){ return a.k - b.k; });
+    list.forEach(function(o){ o.f(); });
+
+    // smoke
+    puffs.forEach(function(p){
+      var a = (now - p.t) / 2600, q = P(p.x + a * .25, p.y - a * .1, p.z + a * .9);
+      g.fillStyle = 'rgba(255,255,255,' + (.75 * (1 - a)).toFixed(3) + ')'; g.beginPath(); g.arc(q[0], q[1], T * (.06 + a * .14), 0, Math.PI * 2); g.fill();
+    });
+    // drone + its shadow
+    if (drone){
+      var d = dronePos(), sh = P(d.x, d.y, 0), q = P(d.x, d.y, d.z);
+      g.fillStyle = 'rgba(34,46,58,.16)'; g.beginPath(); g.ellipse(sh[0], sh[1], T * .16, T * .07, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#1E2633'; g.lineWidth = Math.max(1.5, T * .035);
+      g.beginPath(); g.moveTo(q[0] - T * .22, q[1] - T * .04); g.lineTo(q[0] + T * .22, q[1] + T * .04); g.moveTo(q[0] - T * .22, q[1] + T * .04); g.lineTo(q[0] + T * .22, q[1] - T * .04); g.stroke();
+      g.fillStyle = PAL.blue; g.beginPath(); g.ellipse(q[0], q[1], T * .1, T * .065, 0, 0, Math.PI * 2); g.fill();
+      var blink = (now / 70) % 2 < 1;
+      g.fillStyle = blink ? 'rgba(30,38,51,.45)' : 'rgba(30,38,51,.22)';
+      [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach(function(sd){ g.beginPath(); g.ellipse(q[0] + sd[0] * T * .22, q[1] + sd[1] * T * .04 - T * .03, T * .11, T * .035, 0, 0, Math.PI * 2); g.fill(); });
+      g.fillStyle = (now / 400) % 2 < 1 ? '#FF4D4D' : '#fff'; g.beginPath(); g.arc(q[0], q[1] - T * .05, T * .025, 0, Math.PI * 2); g.fill();
+      if (!drone.dropped){ g.fillStyle = '#E8B04A'; g.fillRect(q[0] - T * .07, q[1] + T * .05, T * .14, T * .12); g.fillStyle = '#C98F2E'; g.fillRect(q[0], q[1] + T * .05, T * .07, T * .12); }
+    }
+    // clouds
+    clouds.forEach(function(c){
+      var q = P(c.x, c.y, 2.2);
+      g.fillStyle = 'rgba(255,255,255,.92)';
+      [[0, 0, .5], [.45, .08, .38], [-.42, .1, .34], [.15, -.18, .34]].forEach(function(b){ g.beginPath(); g.arc(q[0] + b[0] * T * c.s, q[1] + b[1] * T * c.s, b[2] * T * c.s, 0, Math.PI * 2); g.fill(); });
+    });
+    // toasts
+    toasts = toasts.filter(function(t){ return now - t.t < 2200; });
+    toasts.forEach(function(t){
+      var a = (now - t.t) / 2200, rise = Math.min(1, a * 4), al = a < .8 ? 1 : 1 - (a - .8) / .2;
+      var q = P(t.x, t.y, t.z + rise * .35);
+      g.font = '600 ' + Math.round(Math.max(11 * dpr, T * .26)) + 'px Inter, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      var tw = g.measureText(t.text).width, ph = Math.max(24 * dpr, T * .58), pw = tw + ph * 1.1;
+      g.globalAlpha = al;
+      g.fillStyle = 'rgba(24,32,43,.18)'; rr(q[0] - pw / 2, q[1] - ph / 2 + 3 * dpr, pw, ph, ph / 2); g.fill();
+      g.fillStyle = t.blue ? PAL.blue : '#fff'; rr(q[0] - pw / 2, q[1] - ph / 2, pw, ph, ph / 2); g.fill();
+      g.fillStyle = t.blue ? '#fff' : '#2DBE6C'; g.beginPath(); g.arc(q[0] - pw / 2 + ph * .45, q[1], ph * .14, 0, Math.PI * 2); g.fill();
+      g.fillStyle = t.blue ? '#fff' : '#18202B'; g.fillText(t.text, q[0] - pw / 2 + ph * .75, q[1] + 1);
+      g.globalAlpha = 1;
+    });
+  }
+  function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  // ---------- picking: front-most house whose projected box contains the point ----------
+  function pick(px, py){
+    var hit = null, hk = -1;
+    houses.forEach(function(h){
+      var a = P(h.x + .1, h.y + .9, 0), b = P(h.x + .9, h.y + .9, 0), c = P(h.x + .9, h.y + .1, 0), top = P(h.x + .5, h.y + .5, h.h + .4);
+      var minX = a[0], maxX = c[0], minY = top[1] - T * .1, maxY = b[1];
+      if (px >= minX && px <= maxX && py >= minY && py <= maxY && h.x + h.y > hk){ hit = h; hk = h.x + h.y; }
+    });
+    return hit;
+  }
+  function local(e){ var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; }
+  if (!PREVIEW){
+    cv.addEventListener('pointermove', function(e){ var p = local(e); hover = pick(p[0], p[1]); cv.style.cursor = hover ? 'pointer' : 'default'; if (reduce) draw(performance.now(), 0); });
+    cv.addEventListener('pointerleave', function(){ hover = null; });
+    cv.addEventListener('click', function(e){ var p = local(e), h = pick(p[0], p[1]); if (h){ sendDrone(h); if (reduce){ bump('Drone on its way', h, 'drone'); draw(performance.now(), 0); } } });
+    var kb = 0;
+    cv.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown'){ e.preventDefault(); kb = (kb + 1) % houses.length; hover = houses[kb]; }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); kb = (kb + houses.length - 1) % houses.length; hover = houses[kb]; }
+      else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); sendDrone(hover || houses[kb]); }
+      if (reduce) draw(performance.now(), 0);
+    });
+  }
+
+  // ---------- loop ----------
+  var raf = 0, last = 0, inView = true, autoT = 0;
+  function frame(now){
+    raf = 0;
+    var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    update(dt, now);
+    // preview (and idle visitors): a drone goes out every few seconds by itself, the target briefly highlighted
+    autoT -= dt;
+    if (autoT <= 0 && !drone && !droneQ.length){ autoT = PREVIEW ? 3.5 : 7; var h = houses[Math.floor(Math.random() * houses.length)]; sendDrone(h); if (PREVIEW){ hover = h; setTimeout(function(){ if (hover === h) hover = null; }, 1200); } }
+    draw(now, dt);
+    if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function start(){ if (reduce) return; if (!raf){ last = 0; raf = requestAnimationFrame(frame); } }
+
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(stage); else addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ inView = es[0].isIntersecting; if (inView) start(); }, { threshold: .02 }).observe(stage);
+  document.addEventListener('visibilitychange', start);
+  // static state for reduced motion: vans parked on the ring, one finished toast
+  vans.forEach(function(v){ var p = ringAt(v.s); v.x = p.x; v.y = p.y; v.dx = p.dx; v.dy = p.dy; });
+  size();
+  if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('800 20px Inter'), new Promise(function(r){ setTimeout(r, 1500); })]).catch(function(){}).then(function(){ if (!raf) draw(performance.now(), 0); });
+  start();
+  autoT = PREVIEW ? .8 : 2.5;
+})();
+</script>
+</body>
+</html>

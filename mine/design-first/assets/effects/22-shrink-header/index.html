@@ -1,0 +1,234 @@
+<!-- 22 · Shrink-to-header hero — the restaurant's name is set edge to edge as the headline; as you scroll, it shrinks and glides into the empty logo slot of the header, and the header then grows a background and a hairline. Scrolling back grows it again. Use for: restaurants, cafés, bakeries, hotels, magazines, fashion and craft brands whose name is the hero. Tunables: LOGO_W (end width, desktop/phone), DIST (scroll px for the whole move, defaults to the word's height), HEIGHT_CAP (share of the screen the name may take), easing in ease(), --nav-h. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limonaia — kitchen in the grove</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --cream:#f5eedd; --cream-2:#ece2c9; --olive:#233020; --olive-soft:#4b5643; --lemon:#e9c537; --clay:#a4441f; --line:rgba(35,48,32,.16);
+  --serif:'Fraunces', Georgia, serif; --sans:'Inter', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+  --nav-h:76px; --pad:clamp(20px,3vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:var(--cream);color:var(--olive);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* ---------- header ---------- */
+.nav{position:fixed;z-index:20;left:0;right:0;top:0;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);pointer-events:none}
+.nav > *{pointer-events:auto}
+/* header background is its own layer under the docked name (z 18 < name 19 < nav content 20) */
+.navbg{position:fixed;z-index:18;left:0;right:0;top:0;height:var(--nav-h);pointer-events:none;transition:background-color .35s ease,box-shadow .35s ease}
+.navbg.solid{background:rgba(245,238,221,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.slot{width:150px;height:44px;display:flex;align-items:center}
+.slot .small{font-family:var(--serif);font-size:28px;font-weight:500;letter-spacing:-.02em;display:none}
+.js-off .slot .small{display:none}
+.right{display:flex;align-items:center;gap:30px}
+.links{display:flex;gap:28px;font-size:14px}
+.links a{padding:12px 0;color:var(--olive-soft)} .links a:hover{color:var(--olive)}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.btn-main{background:var(--olive);color:var(--cream)}
+.btn-main:hover{background:#121a10}
+.btn-ghost{border:1px solid rgba(35,48,32,.35)}
+.btn-ghost:hover{border-color:var(--olive)}
+.nav .btn{min-height:44px;font-size:14px;padding:0 18px}
+.menu-btn{display:none}
+
+/* ---------- the name ---------- */
+.hero{padding-top:var(--nav-h)}
+.name-box{position:relative;padding:0 var(--pad)}
+.name{display:inline-block;vertical-align:top;font-family:var(--serif);font-weight:500;font-variation-settings:"opsz" 144, "SOFT" 30, "WONK" 1;
+  font-size:clamp(72px,min(21.5vw,34svh),520px);line-height:.82;letter-spacing:-.045em;white-space:nowrap;padding-bottom:.06em;transform-origin:0 0;will-change:transform;cursor:default}
+.name i{font-style:normal;color:var(--clay)}
+.name.pinned{position:fixed;z-index:19;left:0;top:0;margin:0}
+.name.docked{cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- row under the name ---------- */
+.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:end;padding:clamp(18px,2.8svh,34px) var(--pad) clamp(22px,3.6svh,44px)}
+.lede{font-family:var(--serif);font-size:clamp(20px,1.7vw,26px);line-height:1.3;font-weight:400;max-width:28em}
+.lede em{font-style:italic;color:var(--clay)}
+.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.fact{padding:14px 14px 0 0}
+.fact b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(28px,2.6vw,40px);letter-spacing:-.02em;line-height:1}
+.fact span{display:block;font-size:13px;color:var(--olive-soft);margin-top:6px;line-height:1.35}
+
+/* ---------- photo and menu (content to scroll into) ---------- */
+.photo{margin:0 var(--pad);border-radius:18px;overflow:hidden;position:relative;height:min(78svh,720px)}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block}
+.photo figcaption{position:absolute;left:18px;bottom:18px;font-family:var(--mono);font-size:12px;background:rgba(245,238,221,.92);padding:8px 12px;border-radius:999px}
+.menu{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,96px);padding:clamp(56px,9svh,110px) var(--pad) 120px}
+.menu h2{font-family:var(--serif);font-weight:500;font-size:clamp(40px,4.6vw,72px);line-height:.95;letter-spacing:-.03em}
+.menu h2 em{font-style:italic;color:var(--clay)}
+.menu .note{font-size:15px;line-height:1.6;color:var(--olive-soft);margin-top:18px;max-width:24em}
+.dishes{list-style:none}
+.dishes li{display:grid;grid-template-columns:1fr auto;gap:6px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.dishes b{font-family:var(--serif);font-weight:500;font-size:22px}
+.dishes span{font-size:14px;color:var(--olive-soft);grid-column:1}
+.dishes em{font-style:normal;font-family:var(--mono);font-size:14px;grid-row:1;grid-column:2}
+footer{padding:28px var(--pad) 40px;border-top:1px solid var(--line);font-size:13px;color:var(--olive-soft);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:1023px){ .links{display:none} }
+@media (max-width:767px){
+  :root{--nav-h:64px}
+  .slot{width:112px}
+  .right{gap:8px}
+  .nav .btn{padding:0 16px}
+  .menu-btn{display:inline-flex;width:44px;height:44px;border-radius:50%;border:1px solid rgba(35,48,32,.3);background:none;align-items:center;justify-content:center;color:var(--olive)}
+  .row{grid-template-columns:1fr;gap:22px;padding-top:14px}
+  .lede{font-size:19px}
+  .actions .btn{flex:1;justify-content:center;padding:0 14px}
+  .facts{order:2}
+  .fact b{font-size:22px;white-space:nowrap}
+  .fact span{font-size:12px}
+  .photo{height:62svh;border-radius:14px}
+  .menu{grid-template-columns:1fr;padding-top:56px}
+}
+@media (min-width:768px) and (max-height:700px){ .lede{font-size:19px} .actions{margin-top:14px} .fact{padding-top:10px} }
+@media (prefers-reduced-motion:reduce){ .navbg{transition:none} }
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<div class="navbg" id="navbg" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <a class="slot" href="#top" aria-label="Limonaia, back to top"><span class="small" id="smallLogo">Limonaia</span></a>
+  <div class="right">
+    <nav class="links" aria-label="Main"><a href="#menu">Menu</a><a href="#">The grove</a><a href="#">Suppers</a><a href="#">Find us</a></nav>
+    <a class="btn btn-main" href="#">Book a table</a>
+    <button class="menu-btn" aria-label="Open menu"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 1h18M0 6h18M0 11h18"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="name-box" id="nameBox">
+      <h1 class="name" id="name"><span aria-hidden="true">Limon<i>a</i>ia</span><span class="sr">Limonaia, a kitchen in a lemon grove above Sorrento</span></h1>
+    </div>
+    <div class="row">
+      <div>
+        <p class="lede">A kitchen in a lemon grove above Sorrento. Fish from the <em>morning boats,</em> pasta rolled at noon, and lemons from the trees you sit under.</p>
+        <div class="actions">
+          <a class="btn btn-main" href="#">Book a table <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
+          <a class="btn btn-ghost" href="#menu">Today's menu</a>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>Thu–Sun</b><span>lunch and supper, April to October</span></div>
+        <div class="fact"><b>24</b><span>seats under the trees, six inside</span></div>
+        <div class="fact"><b>12:30</b><span>first sitting, one long table</span></div>
+      </div>
+    </div>
+  </section>
+
+  <figure class="photo"><img src="../_shared/img/film-3.webp" alt="A jug, a cup and a bowl of lemons on a linen-covered table in afternoon light" decoding="async"><figcaption>The back table, 4 pm</figcaption></figure>
+
+  <section class="menu" id="menu">
+    <div>
+      <h2>Today, <em>from the grove</em></h2>
+      <p class="note">The menu is written at eleven, after the boats come in. Four dishes, one dessert, a carafe of the neighbour's white.</p>
+    </div>
+    <ul class="dishes">
+      <li><b>Raw red prawns, lemon leaf oil</b><em>€18</em><span>Prawns from Marina del Cantone, salt, cold-pressed oil with crushed leaves</span></li>
+      <li><b>Scialatielli, clams, burnt lemon</b><em>€21</em><span>Pasta rolled at noon, clams, a lemon charred over vine cuttings</span></li>
+      <li><b>Grilled bream, fennel, capers</b><em>€26</em><span>Whole fish for two on request</span></li>
+      <li><b>Courgette flowers, ricotta, mint</b><em>€14</em><span>Fried to order, three per plate</span></li>
+      <li><b>Lemon cake, olive oil, sea salt</b><em>€8</em><span>The only dessert. It has been since 1996.</span></li>
+    </ul>
+  </section>
+  <footer><span>Limonaia · Via dei Limoni 9, Sant'Agata sui Due Golfi</span><span>Bookings by phone or online, walk-ins at the bar</span></footer>
+</main>
+
+<script>
+(() => {
+  const nav = document.getElementById('nav'), navbg = document.getElementById('navbg'), name = document.getElementById('name'), box = document.getElementById('nameBox');
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = matchMedia('(max-width: 767px)');
+  const LOGO_W = () => phone.matches ? 112 : 150;   // end width of the name in the header, px
+  const HEIGHT_CAP = .34;                           // the name may take at most this share of the screen height (cap height)
+
+  let geo = null, p = -1;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // easeInOutCubic
+
+  // 1. fit: size the name to the row width, capped by the screen height
+  function fit(){
+    name.classList.remove('pinned', 'docked'); name.style.transform = ''; name.style.fontSize = '200px'; box.style.height = '';
+    const cs = getComputedStyle(box), inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const w = name.scrollWidth;
+    const byWidth = 200 * inner / w;
+    const byHeight = innerHeight * HEIGHT_CAP / .74;  // Fraunces cap height ≈ .74 em at this opsz
+    name.style.fontSize = Math.max(56, Math.min(byWidth, byHeight)) + 'px';
+  }
+  // 2. measure start and end boxes (page coordinates at scroll 0)
+  function measure(){
+    fit();
+    const r = name.getBoundingClientRect(), sy = scrollY;
+    const slot = nav.querySelector('.slot').getBoundingClientRect();
+    geo = {x0: r.left, y0: r.top + sy, w0: r.width, h0: r.height,
+           x1: slot.left, y1: slot.top + (slot.height - r.height * LOGO_W() / r.width) / 2 + 2, s1: LOGO_W() / r.width};
+    geo.dist = Math.max(160, geo.y0 + geo.h0 * .9 - nav.offsetHeight);   // scroll needed for the whole move
+    if (reduced) return;
+    box.style.height = r.height + 'px';
+    name.classList.add('pinned');
+    p = -1; update();
+  }
+  // 3. scroll → progress → transform (fixed element, so it never lags behind compositor scrolling)
+  function update(){
+    if (!geo || reduced) return;
+    const raw = Math.min(1, Math.max(0, scrollY / geo.dist));
+    if (raw === p) return; p = raw;
+    const e = ease(raw);
+    const s = 1 + (geo.s1 - 1) * e;
+    const x = geo.x0 + (geo.x1 - geo.x0) * e;
+    // the start position scrolls with the page until it reaches the header line, then waits there
+    const yStart = Math.max(geo.y1, geo.y0 - scrollY);
+    const y = yStart + (geo.y1 - yStart) * e;
+    name.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+    navbg.classList.toggle('solid', raw > .96);
+    name.classList.toggle('docked', raw > .96);
+  }
+
+  if (reduced){
+    // no glide: a small logo appears in the header once the big name has scrolled away
+    const sl = document.getElementById('smallLogo');
+    const io = new IntersectionObserver(es => { const off = !es[0].isIntersecting; sl.style.display = off ? 'inline' : 'none'; navbg.classList.toggle('solid', off); });
+    io.observe(name);
+  }
+  name.addEventListener('click', () => { if (name.classList.contains('docked')) scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'}); });
+  addEventListener('scroll', update, {passive:true});
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const sy = scrollY; scrollTo(0, 0); measure(); scrollTo(0, sy); update(); }, 120); });
+
+  const go = () => { const sy = scrollY; scrollTo(0, 0); measure(); scrollTo(0, sy); p = -1; update(); };
+  const fonts = document.fonts ? Promise.race([document.fonts.load('500 100px Fraunces').then(() => document.fonts.ready), new Promise(r => setTimeout(r, 1500))]).catch(() => {}) : Promise.resolve();
+  fonts.then(go);
+
+  // ---------- preview: scroll down, hold, scroll back, hold — on a loop ----------
+  if (PREVIEW && !reduced){
+    const SEG = [[0, 900, 'hold'], [900, 2300, 'down'], [2300, 3900, 'hold'], [3900, 5300, 'up'], [5300, 6600, 'hold']];
+    const LOOP = 6600;
+    let t0 = 0;
+    const tick = now => {
+      if (!document.hidden && geo){
+        if (!t0) t0 = now;
+        const t = (now - t0) % LOOP, far = geo.dist * 1.25;
+        let y = 0;
+        for (const [a, b, k] of SEG) if (t >= a && t < b){
+          const q = ease((t - a) / (b - a));
+          y = k === 'down' ? far * q : k === 'up' ? far * (1 - q) : (a >= 2300 && a < 3900 ? far : 0);
+        }
+        scrollTo(0, y);
+      }
+      requestAnimationFrame(tick);
+    };
+    fonts.then(() => requestAnimationFrame(tick));
+  }
+})();
+</script>
+</body>
+</html>

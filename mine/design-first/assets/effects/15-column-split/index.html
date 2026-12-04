@@ -1,0 +1,210 @@
+<!-- 15 · Column split hero — the key photo is cut into 7 vertical columns with thin gaps; on scroll each column slides at its own speed, so the picture starts scattered, locks into one clean frame halfway through the pinned hero and scatters again as you leave. Use for: fashion and lookbooks, photographers, art direction studios, magazines, anything sold on one strong portrait. Tunables: SPEEDS (one per column, odd count), SPEEDS_PHONE, AMP (px at the ends), SMOOTH (scrub lag), PIN (section height in screens), FOCUS (object-position), PREVIEW_MS. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halde — Coast collection SS27</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --paper:#EEE6D8; --paper-2:#E4DACA; --ink:#17140F; --ink-2:#4A4237; --cream:#FBF5EA;
+  --mustard:#E2A92B; --line:rgba(23,20,15,.16);
+  --display:'Anton',Impact,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif;
+  --gut:clamp(12px,1.4vw,20px); --gap:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* pinned hero: 220svh tall, the visible part sticks for the whole scroll */
+.pin{position:relative;height:220vh;height:220svh}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px;padding:0 calc(var(--gut) + 10px);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.logo{font-family:var(--display);font-size:28px;letter-spacing:.2em;line-height:1}
+.links{display:flex;gap:4px}
+.links a,.bag{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:8px}
+.links a:hover,.bag:hover{text-decoration:underline;text-underline-offset:4px}
+.bag b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:600;font-size:11px;letter-spacing:0}
+
+.panel{position:relative;margin:0 var(--gut) var(--gut);overflow:hidden;background:#3A2A1A}
+/* static photo: what you see with no JS, and the base the columns are drawn from */
+.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,60% 30%)}
+.cols{position:absolute;inset:0}
+.cols:not(:empty){background:var(--paper)}
+.col{position:absolute;top:0;bottom:0;overflow:hidden;background:var(--paper-2)}
+.col img{position:absolute;top:-130px;height:calc(100% + 260px);object-fit:cover;object-position:var(--cfocus,30% 30%);will-change:transform;max-width:none}
+.shade{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(0deg,rgba(23,14,6,.78) 0%,rgba(23,14,6,.45) 26%,rgba(23,14,6,0) 50%),
+  linear-gradient(180deg,rgba(23,14,6,.3) 0%,rgba(23,14,6,0) 18%)}
+
+.over{position:absolute;inset:0;display:grid;align-content:end;grid-template-columns:1fr auto;align-items:end;gap:24px;padding:clamp(18px,2.6vw,40px);color:var(--cream);pointer-events:none}
+.over a,.over button{pointer-events:auto}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--cream);display:flex;gap:14px;align-items:center}
+.kicker i{width:30px;height:1px;background:var(--mustard)}
+h1{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.8;letter-spacing:-.01em;
+  font-size:clamp(96px,min(15.5vw,25svh),300px);margin:14px 0 0 -.03em;text-shadow:0 2px 40px rgba(23,14,6,.35)}
+.lede{max-width:420px;margin-top:18px;font-size:16px;line-height:1.55;color:rgba(251,245,234,.9)}
+.look{width:300px;padding:18px;background:var(--cream);color:var(--ink);display:grid;gap:12px}
+.look .tag{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.look h2{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.look p{font-size:14px;color:var(--ink-2)}
+.look .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price{font-family:var(--mono);font-size:15px;font-weight:600}
+.sw{display:flex;gap:6px}.sw i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(23,20,15,.3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:background .2s,color .2s}
+.btn.ink{background:var(--ink);color:var(--cream)}
+.btn.ink:hover{background:#000}
+.btn.mustard{background:var(--mustard);color:var(--ink);margin-top:22px}
+.btn.mustard:hover{background:#f1bb44}
+
+/* scroll indicator on the right edge */
+.meter{position:absolute;right:clamp(10px,1.2vw,18px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--cream);letter-spacing:.1em}
+.meter .track{width:2px;height:140px;background:rgba(251,245,234,.3);position:relative;overflow:hidden}
+.meter .fill{position:absolute;inset:0;background:var(--cream);transform-origin:50% 0;transform:scaleY(var(--p,0))}
+.meter .mid{position:absolute;left:-4px;right:-4px;top:50%;height:1px;background:var(--mustard)}
+.js-only{display:none}.js .js-only{display:flex}
+
+.after{max-width:1320px;margin:0 auto;padding:96px calc(var(--gut) + 10px) 110px}
+.after h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(40px,5vw,72px);line-height:.95}
+.after p{max-width:520px;margin-top:14px;color:var(--ink-2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.grid figure{background:var(--paper-2);padding:14px}
+.grid figcaption{display:flex;justify-content:space-between;margin-top:12px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.grid .sq{aspect-ratio:4/5;background:linear-gradient(160deg,#d8cbb4,#bba98b)}
+.grid .sq.b{background:linear-gradient(160deg,#2b2a26,#57524a)}.grid .sq.c{background:linear-gradient(160deg,#e2a92b,#a8761a)}
+footer{border-top:1px solid var(--line);padding:24px calc(var(--gut) + 10px);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:1100px){ .links{display:none} .look{width:260px} }
+@media (max-width:767px){
+  nav{height:60px;padding:0 16px}
+  .logo{font-size:24px}
+  .panel{margin:0 10px 10px}
+  .over{grid-template-columns:1fr;padding:18px 16px 16px;gap:14px}
+  h1{font-size:clamp(84px,30vw,124px);margin-top:10px}
+  .lede{font-size:15px;margin-top:12px}
+  .btn.mustard{display:none}
+  .look{width:auto;padding:14px;grid-template-columns:1fr auto;align-items:center;gap:6px 12px}
+  .look .tag,.look p,.look .sw{display:none}
+  .look h2{font-size:16px}
+  .look .row{grid-column:1;justify-content:flex-start}
+  .look .btn{grid-column:2;grid-row:1/3;min-height:48px;padding:0 16px}
+  .js .meter{display:none}
+  .panel{--cfocus:42% 30%!important}
+  .shade{background:linear-gradient(0deg,rgba(23,14,6,.86) 0%,rgba(23,14,6,.55) 36%,rgba(23,14,6,0) 62%),linear-gradient(180deg,rgba(23,14,6,.25) 0%,rgba(23,14,6,0) 16%)}
+  .grid{grid-template-columns:1fr}
+  .after{padding:64px 16px 80px}
+}
+@media (max-height:720px) and (min-width:768px){ .lede{display:none} .btn.mustard{margin-top:16px} .look p{display:none} }
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+
+<section class="pin" id="pin">
+  <div class="sticky">
+    <nav aria-label="Main">
+      <a class="logo" href="#" aria-label="Halde, home">HALDE</a>
+      <div class="links"><a href="#after">Women</a><a href="#after">Men</a><a href="#after">Coast SS27</a><a href="#">Journal</a></div>
+      <a class="bag" href="#">Bag <b>2</b></a>
+    </nav>
+    <div class="panel" id="panel" style="--focus:42% 30%;--cfocus:0% 30%">
+      <img class="still" id="still" src="../_shared/img/film-1.webp" alt="A woman in a long mustard waxed-cotton coat walking on a windy beach at sunset" width="1536" height="1024" fetchpriority="high">
+      <div class="cols" id="cols" aria-hidden="true"></div>
+      <div class="shade"></div>
+      <div class="over">
+        <div>
+          <p class="kicker"><i></i>Coast collection · SS27</p>
+          <h1>Squall</h1>
+          <p class="lede">Waxed cotton, boiled wool and rubber, cut for weather that changes its mind. Seven looks, made in Esbjerg.</p>
+          <a class="btn mustard" href="#after">Shop the collection</a>
+        </div>
+        <aside class="look" aria-label="Featured look">
+          <span class="tag"><span>Look 04</span><span>1 / 7</span></span>
+          <h2>The Gale coat, mustard</h2>
+          <p>Hip-length hood, storm cuffs, waxed Scottish cotton.</p>
+          <div class="row"><span class="price">€420</span><span class="sw"><i style="background:#E2A92B"></i><i style="background:#2B2A26"></i><i style="background:#C9BBA3"></i></span></div>
+          <a class="btn ink" href="#after">Shop the look</a>
+        </aside>
+      </div>
+      <div class="meter js-only" aria-hidden="true"><span>01</span><span class="track"><span class="fill" id="fill"></span><span class="mid"></span></span><span>07</span></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="after" id="after">
+    <h2>Seven looks for the coast</h2>
+    <p>Every piece is waxed by hand in our workshop and can be re-proofed for free, for as long as you own it.</p>
+    <div class="grid">
+      <figure><div class="sq"></div><figcaption><span>Tide smock</span><span>€260</span></figcaption></figure>
+      <figure><div class="sq b"></div><figcaption><span>Harbour trouser</span><span>€190</span></figcaption></figure>
+      <figure><div class="sq c"></div><figcaption><span>Gale coat</span><span>€420</span></figcaption></figure>
+    </div>
+  </section>
+</main>
+<footer><span>Halde ApS · Esbjerg, Denmark</span><span>Free repairs for life</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  var SPEEDS       = [-1, .55, -.35, .9, -.75, .3, -.55];   // one per column; odd count keeps the figure whole
+  var SPEEDS_PHONE = [-1, .6, -.4, .8, -.7];
+  var AMP = 120, AMP_PHONE = 80;    // px shift at progress 0 and 1; 0 at the middle (keep < the 130px overscan)
+  var SMOOTH = 0.12;                // lerp per frame (≈ scrub 0.6 s)
+  var PREVIEW_MS = 7000;            // one full ping-pong in ?preview
+
+  var pin = document.getElementById('pin'), panel = document.getElementById('panel');
+  var cols = document.getElementById('cols'), still = document.getElementById('still'), fill = document.getElementById('fill');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var preview = new URLSearchParams(location.search).has('preview');
+  var imgs = [], speeds = [], amp = AMP, cur = 0.5, target = 0.5, raf = 0, visible = true, t0 = performance.now();
+
+  function build(){
+    var phone = innerWidth < 768;
+    speeds = phone ? SPEEDS_PHONE : SPEEDS; amp = phone ? AMP_PHONE : AMP;
+    var W = panel.clientWidth, n = speeds.length, gap = 6, cw = (W - gap * (n - 1)) / n;
+    cols.textContent = ''; imgs = [];
+    for (var i = 0; i < n; i++){
+      var c = document.createElement('div'); c.className = 'col';
+      var x = i * (cw + gap);
+      c.style.left = x + 'px'; c.style.width = cw + 'px';
+      var im = document.createElement('img'); im.src = still.currentSrc || still.src; im.alt = '';
+      im.style.left = (-x) + 'px'; im.style.width = W + 'px';       // every column shows its own slice of one full-width picture
+      c.appendChild(im); cols.appendChild(c); imgs.push(im);
+    }
+    still.style.visibility = 'hidden';   // only once the columns exist
+    apply(cur);
+  }
+  function apply(p){
+    var k = (p - 0.5) * 2;           // −1 … 0 … 1
+    for (var i = 0; i < imgs.length; i++) imgs[i].style.transform = 'translate3d(0,' + (speeds[i] * k * amp).toFixed(2) + 'px,0)';
+    if (fill) fill.style.setProperty('--p', p.toFixed(3));
+  }
+  function progress(){
+    var r = pin.getBoundingClientRect(), span = pin.offsetHeight - innerHeight;
+    return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0.5;
+  }
+  function frame(now){
+    raf = 0;
+    if (preview) target = 0.5 - 0.5 * Math.cos(((now - t0) % PREVIEW_MS) / PREVIEW_MS * Math.PI * 2);   // 0 → 1 → 0
+    cur += (target - cur) * (preview ? 1 : SMOOTH);
+    apply(cur);
+    if ((preview || Math.abs(target - cur) > 0.0005) && visible && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function kick(){ if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+
+  build();
+  if (reduced){ cur = target = 0.5; apply(0.5); addEventListener('resize', build); return; }
+  cur = target = preview ? 0 : progress(); apply(cur);
+  addEventListener('scroll', function(){ if (!preview){ target = progress(); kick(); } }, { passive: true });
+  var rt; addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ build(); target = preview ? target : progress(); kick(); }, 120); });
+  document.addEventListener('visibilitychange', kick);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; kick(); }).observe(panel);
+  kick();
+})();
+</script>
+</body>
+</html>

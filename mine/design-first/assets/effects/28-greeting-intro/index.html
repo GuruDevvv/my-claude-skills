@@ -1,0 +1,256 @@
+<!-- 28 · Multilingual greeting intro — before the site, a coloured curtain flicks through "hello" in the languages of the brand's cities, ends on its own line, then lifts with a bowed bottom edge; the headline rises out of masks and the photo cards land behind it. Once per session, with a Replay control. Use for: hostels, travel, international studios and portfolios, language and community products. Tunables: GREETS (word, language, city), T.first / T.each / T.last / T.lift (ms), --curtain, SESSION_KEY. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Common Room — hostels in six cities</title>
+<meta name="description" content="Common Room runs hostels in Lisbon, Seville, Tromsø, Kraków, Tbilisi and Istanbul: real kitchens, quiet dorms and a common room that fills up by nine.">
+<link rel="preload" href="../_shared/fonts/InstrumentSerif-italic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --mint:#DCEBE2; --mint-2:#CFE2D7; --ink:#0D3A35; --muted:#3F5F59; --rule:rgba(13,58,53,.16);
+  --tomato:#C63C1C; --curtain:#0D3A35; --cream:#F4EFE3;
+  --gutter:clamp(16px,3vw,48px);
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:'Instrument Serif','Sylfaen','Noto Serif Georgian','Noto Serif',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--mint);color:var(--ink);font:400 16px/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.lbl{font:400 12px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- the site ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:hidden}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px;padding:0 var(--gutter)}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px/1 var(--sans);letter-spacing:-.02em}
+.brand .key{width:32px;height:32px;border-radius:10px;background:var(--ink);display:grid;place-items:center}
+.brand .key svg{width:18px;height:18px}
+.links{display:flex;gap:30px;font-size:15px;font-weight:500}
+.links a{padding:12px 0}
+.links a:hover,.links a:focus-visible{color:var(--tomato)}
+.nav-r{display:flex;align-items:center;gap:8px}
+.replay{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;background:none;cursor:pointer;font:400 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.replay:hover,.replay:focus-visible{color:var(--ink)}
+.replay svg{width:13px;height:13px}
+html:not(.js) .replay{display:none}
+.find{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--cream);font-size:14px;font-weight:600}
+.find:hover,.find:focus-visible{background:var(--tomato)}
+
+.main{flex:1;display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(8px,2vh,24px) var(--gutter) clamp(18px,3vh,32px)}
+.kick{display:flex;align-items:center;gap:10px;margin-bottom:clamp(14px,2.6vh,26px)}
+.kick .pip{width:8px;height:8px;border-radius:50%;background:var(--tomato)}
+h1{font:700 min(5.7vw,10.6vh,96px)/.98 var(--sans);letter-spacing:-.045em}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+h1 .in{display:inline-block}
+h1 em{font:400 italic 1.12em/1 var(--serif);letter-spacing:-.01em;color:var(--tomato)}
+.lede{max-width:44ch;margin-top:clamp(14px,2.6vh,28px);font-size:18px;line-height:1.55;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3vh,32px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:999px;font-size:16px;font-weight:600;border:1.5px solid var(--ink);transition:background .25s,color .25s,border-color .25s}
+.btn.primary{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.btn.primary:hover,.btn.primary:focus-visible{background:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--ink);color:var(--cream)}
+
+/* photo cards */
+.cards{position:relative;height:min(64vh,560px);min-height:300px}
+.card{position:absolute;width:56%;margin:0;border-radius:20px;overflow:hidden;box-shadow:0 28px 60px -28px rgba(13,58,53,.55);background:var(--mint-2)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.card .cap{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(244,239,227,.94);backdrop-filter:blur(6px)}
+.card b{font-size:14px;font-weight:600}
+.card .lbl{display:inline-grid;place-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--ink);color:var(--cream);font-size:12px}
+.c1{left:0;top:6%;transform:rotate(-3deg);width:52%;z-index:2}
+.c2{right:0;top:0;transform:rotate(2.5deg);width:44%}
+.c3{left:30%;bottom:0;transform:rotate(-1deg);width:46%;z-index:3;border:6px solid var(--mint)}
+.c3 img{aspect-ratio:5/4}
+.hi{position:absolute;z-index:4;left:-2%;bottom:3%;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--cream);font-size:14px;font-weight:600;box-shadow:0 12px 28px -14px rgba(13,58,53,.5)}
+.hi i{font:italic 400 20px/1 var(--serif);color:var(--tomato)}
+
+.cities{display:flex;gap:0;border-top:1px solid var(--rule);padding:0 var(--gutter);list-style:none}
+.cities li{flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px 18px;border-left:1px solid var(--rule)}
+.cities li:first-child{border-left:0;padding-left:0}
+.cities b{font-weight:600;font-size:15px}
+
+/* site entrance after the curtain (JS adds .pre, then .go) */
+.pre h1 .in{transform:translateY(105%)}
+.pre .rise{opacity:0;transform:translateY(14px)}
+.pre .card{opacity:0;translate:0 120px;rotate:8deg}
+.pre .hi{opacity:0;transform:scale(.6)}
+.go h1 .in{transform:none;transition:transform .9s cubic-bezier(.16,1,.3,1)}
+.go h1 .ln:nth-child(2) .in{transition-delay:.08s}
+.go .rise{opacity:1;transform:none;transition:opacity .7s ease .3s,transform .7s cubic-bezier(.2,.8,.2,1) .3s}
+.go .rise.r2{transition-delay:.42s}.go .rise.r3{transition-delay:.54s}
+.go .card{opacity:1;translate:0 0;rotate:0deg;transition:opacity .5s ease,translate 1s cubic-bezier(.16,1,.3,1),rotate 1s cubic-bezier(.16,1,.3,1)}
+.go .c1{transition-delay:.15s}.go .c2{transition-delay:.25s}.go .c3{transition-delay:.35s}
+.go .hi{opacity:1;transform:none;transition:opacity .3s ease .9s,transform .6s cubic-bezier(.3,1.6,.5,1) .9s}
+
+/* ---------- the curtain (exists only with JS) ---------- */
+.curtain{position:fixed;inset:0;z-index:50;display:none;pointer-events:none}
+.js .curtain{display:block}
+.curtain .sheet{position:absolute;inset:0;background:var(--curtain);color:var(--cream);will-change:transform}
+/* bowed bottom edge: an ellipse hanging under the sheet, grows while it lifts */
+.curtain .sheet::after{content:"";position:absolute;left:-10%;right:-10%;top:calc(100% - 1px);height:22vh;background:inherit;border-radius:0 0 50% 50% / 0 0 100% 100%;transform-origin:50% 0;transform:scaleY(0)}
+.curtain.lift .sheet{transform:translateY(calc(-100% - 23vh));transition:transform var(--lift,820ms) cubic-bezier(.76,0,.24,1)}
+.curtain.lift .sheet::after{animation:bow var(--lift,820ms) cubic-bezier(.76,0,.24,1) forwards}
+@keyframes bow{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+.curtain.gone{display:none}
+.greet{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);display:flex;align-items:center;gap:.28em;white-space:nowrap;font:400 italic min(11vw,16vh)/1.1 var(--serif);letter-spacing:-.01em}
+.greet::before{content:"";width:.16em;height:.16em;border-radius:50%;background:var(--tomato);flex:none;margin-top:.1em}
+.greet.up{font-style:normal}
+.meta{position:absolute;left:var(--gutter);right:var(--gutter);bottom:clamp(18px,4vh,40px);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font:400 12px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:rgba(244,239,227,.78)}
+.meta #lang{min-width:30ch}.meta #count{min-width:8ch;text-align:right}
+.meta .bar{flex:1;height:1px;background:rgba(244,239,227,.2);position:relative;align-self:center;max-width:360px}
+.meta .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--cream);transform-origin:left;transform:scaleX(var(--p,0))}
+/* failsafe: if a script dies mid-intro, the curtain still leaves after 4 s */
+.js .curtain{animation:fsafe 0s 4s forwards}@keyframes fsafe{to{visibility:hidden}}
+.js .pre h1 .in,.js .pre .rise,.js .pre .card,.js .pre .hi{animation:fsafe2 0s 4s forwards}@keyframes fsafe2{to{opacity:1;transform:none;translate:0 0;rotate:0deg}}
+
+@media (max-width:1080px){.links{display:none}}
+@media (max-width:860px){
+  .main{grid-template-columns:1fr}
+  .cards{height:300px;order:2}
+}
+@media (max-width:767px){
+  .nav{height:64px}
+  .find{display:none}
+  .replay span{display:none}
+  h1{font-size:min(12.4vw,8.6vh)}
+  .lede{font-size:16px}
+  .btns .btn{flex:1 1 0;padding:0 14px;height:52px}
+  .cards{height:270px;margin-top:4px}
+  .card{border-radius:14px}
+  .card b{display:none}.card .cap{left:8px;top:8px;padding:4px}
+  .c1{width:50%}.c2{width:44%}.c3{width:44%;left:30%}
+  .hi{bottom:2%;left:0;font-size:13px;padding:8px 12px}
+  .cities{overflow-x:auto;scrollbar-width:none}
+  .cities li{flex:0 0 auto;min-width:150px}
+  .greet{font-size:min(15vw,9vh)}
+  .meta .bar{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .curtain{display:none!important}
+  .pre h1 .in,.pre .rise,.pre .card,.pre .hi{opacity:1;transform:none;translate:0 0;rotate:0deg}
+  .go *{transition:none!important}
+  .replay{display:none}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="sheet">
+    <div class="greet" id="greet" lang="en">Hello</div>
+    <div class="meta"><span id="lang">English · everywhere</span><span class="bar"><i id="bar"></i></span><span id="count">01 / 10</span></div>
+  </div>
+</div>
+
+<div class="hero" id="hero">
+  <header class="nav">
+    <a class="brand" href="#" aria-label="Common Room, home"><span class="key"><svg viewBox="0 0 18 18" fill="none" stroke="#F4EFE3" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="9" r="3.2"/><path d="M9.2 9H16M13.5 9v2.6M16 9v2"/></svg></span>Common Room</a>
+    <nav class="links" aria-label="Main"><a href="#cities">Cities</a><a href="#rooms">Rooms</a><a href="#kitchens">Kitchens</a><a href="#events">Tonight</a></nav>
+    <div class="nav-r">
+      <button class="replay" id="replay" type="button" aria-label="Replay the greeting">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg><span>Say hi again</span>
+      </button>
+      <a class="find" href="#book">Find a bed</a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div>
+      <p class="kick rise"><span class="pip" aria-hidden="true"></span><span class="lbl">Hostels in six cities · from €24 a night</span></p>
+      <h1><span class="ln"><span class="in">Stay somewhere</span></span><span class="ln"><span class="in">that says <em>hello.</em></span></span></h1>
+      <p class="lede rise r2">Real kitchens, quiet dorms with curtains that close, and a common room that fills up by nine. Arrive alone, leave with a group chat.</p>
+      <div class="btns rise r3">
+        <a class="btn primary" href="#book">Find a bed <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#rooms">See the rooms</a>
+      </div>
+    </div>
+    <div class="cards" aria-label="Three of our houses">
+      <figure class="card c1"><img src="../_shared/img/film-5.webp" width="1536" height="1024" alt="Guests dancing under string lights on a rooftop at night"><figcaption class="cap"><span class="lbl">Lisbon</span><b>Rooftop nights</b></figcaption></figure>
+      <figure class="card c2"><img src="../_shared/img/fjord-2.webp" width="1600" height="1067" alt="A timber cabin in deep snow at dusk"><figcaption class="cap"><span class="lbl">Tromsø</span><b>The cabin</b></figcaption></figure>
+      <figure class="card c3"><img src="../_shared/img/film-4.webp" width="1536" height="1024" alt="A whitewashed lane with blue shutters and a cyclist"><figcaption class="cap"><span class="lbl">Seville</span><b>Two doors down</b></figcaption></figure>
+      <span class="hi"><i>Cześć!</i> 14 guests in Kraków tonight</span>
+    </div>
+  </main>
+
+  <ul class="cities" id="cities" aria-label="Beds left tonight">
+    <li><b>Lisbon</b><span class="lbl">12 beds</span></li>
+    <li><b>Seville</b><span class="lbl">7 beds</span></li>
+    <li><b>Tromsø</b><span class="lbl">4 bunks</span></li>
+    <li><b>Kraków</b><span class="lbl">18 beds</span></li>
+    <li><b>Tbilisi</b><span class="lbl">9 beds</span></li>
+    <li><b>Istanbul</b><span class="lbl">21 beds</span></li>
+  </ul>
+</div>
+
+<script>
+(() => {
+  // Greetings in the languages of the brand's own cities; the last line is the brand's, not a greeting.
+  const GREETS = [
+    ['Hello', 'en', 'English · everywhere'], ['Olá', 'pt', 'Portuguese · Lisbon'], ['Hola', 'es', 'Spanish · Seville'],
+    ['Hei', 'no', 'Norwegian · Tromsø'], ['Cześć', 'pl', 'Polish · Kraków'], ['გამარჯობა', 'ka', 'Georgian · Tbilisi'],
+    ['Merhaba', 'tr', 'Turkish · Istanbul'], ['Γειά σου', 'el', 'Greek · next spring'], ['Ciao', 'it', 'Italian · guests'],
+    ['Come in.', 'en', 'Common Room · six cities']
+  ];
+  const T = { first: 380, each: 115, last: 520, lift: 820, loop: 7200 };
+  const SESSION_KEY = 'cr-greeted';
+
+  const $ = (id) => document.getElementById(id);
+  const curtain = $('curtain'), greet = $('greet'), lang = $('lang'), count = $('count'), bar = $('bar'), hero = $('hero');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = new URLSearchParams(location.search).has('preview');
+  curtain.style.setProperty('--lift', T.lift + 'ms');
+  let timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+
+  const seen = () => { try { return sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) { return false; } };
+  const remember = () => { try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {} };
+
+  function show(k) {
+    const [w, l, label] = GREETS[k];
+    greet.textContent = w; greet.lang = l;
+    lang.textContent = label;
+    count.textContent = String(Math.min(k + 1, GREETS.length - 1)).padStart(2, '0') + ' / ' + String(GREETS.length - 1).padStart(2, '0');
+    bar.style.setProperty('--p', (k / (GREETS.length - 1)).toFixed(3));
+  }
+
+  function revealSite() {
+    hero.classList.add('pre'); hero.classList.remove('go');
+    void hero.offsetWidth;
+    hero.classList.add('go');
+    later(() => hero.classList.remove('pre', 'go'), 2200);
+  }
+
+  function play() {
+    clear();
+    curtain.style.animation = 'none';           // the failsafe timer only guards the first load
+    curtain.classList.remove('lift', 'gone');
+    hero.classList.add('pre'); hero.classList.remove('go');
+    show(0);
+    let t = T.first;
+    for (let k = 1; k < GREETS.length; k++) { later(() => show(k), t); t += k === GREETS.length - 1 ? T.last : T.each; }
+    later(() => { curtain.classList.add('lift'); later(revealSite, T.lift * 0.35); }, t);
+    later(() => { curtain.classList.add('gone'); remember(); }, t + T.lift + 60);
+  }
+
+  function skip() { clear(); curtain.classList.add('gone'); hero.classList.remove('pre', 'go'); }
+
+  if (reduced) skip();
+  else if (preview || !seen()) {
+    // wait for the greeting face (max 700 ms), the curtain covers the page meanwhile
+    hero.classList.add('pre');
+    const f = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('italic 400 80px "Instrument Serif"'), new Promise(r => setTimeout(r, 700))]) : Promise.resolve();
+    f.catch(() => {}).then(play);
+  } else { skip(); revealSite(); }
+
+  $('replay').addEventListener('click', () => { if (!reduced) play(); });
+  if (preview && !reduced) setInterval(() => { if (!document.hidden) play(); }, T.loop);
+})();
+</script>
+</body>
+</html>

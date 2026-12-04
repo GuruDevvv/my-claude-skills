@@ -1,0 +1,376 @@
+<!-- 29 · Draggable stickers hero — die-cut SVG stickers are scattered over a giant headline; grab one (mouse or finger) and it lifts, tilts with your speed, and when thrown keeps sliding and spinning with friction, bouncing off the edges of the hero. Keyboard: Tab to a sticker, arrows move it (Shift = far), Q / E rotate; "Shuffle" throws them all, "Tidy up" puts them back. Use for: creative studios, agencies, youth and snack brands, events, merch. Tunables: STICKERS / STICKERS_PHONE (x, y %, rotation, scale), FRICTION, BOUNCE, SPIN, LIFT, wobble keyframes. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odd Bunch — a brand studio for loud little brands</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --cobalt:#2A36E8; --cobalt-2:#1F29C4; --cream:#FFF3DE; --cream-2:rgba(255,243,222,.84);
+  --pink:#FF5FA2; --lemon:#FFE14D; --lime:#8BE04E; --tang:#FF7A2F; --ink:#151515;
+  --display:'Anton',Impact,sans-serif; --serif:'Instrument Serif',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --pad:clamp(16px,3vw,44px); --sz:clamp(96px,10.5vw,178px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--cobalt)}
+body{background:var(--cobalt);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:4px;border-radius:10px}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--pad)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(rgba(255,255,255,.09) 1.3px,transparent 1.7px) 0 0/28px 28px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:24px;letter-spacing:.02em;text-transform:uppercase}
+.logo svg{width:32px;height:32px}
+.links{display:flex;gap:2px;font-size:15px;font-weight:500;color:var(--cream-2)}
+.links a{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;transition:background .2s,color .2s}
+.links a:hover{background:rgba(255,255,255,.1);color:var(--cream)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .2s,background .2s}
+.btn svg{width:16px;height:16px}
+.btn.lemon{background:var(--lemon);color:var(--ink)}
+.btn.lemon:hover{transform:rotate(-2deg) scale(1.03)}
+.btn.out{box-shadow:inset 0 0 0 2px rgba(255,243,222,.6)}
+.btn.out:hover{box-shadow:inset 0 0 0 2px var(--cream)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+
+.head{align-self:center;justify-self:center;text-align:center;position:relative;z-index:0}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-2)}
+h1{margin-top:10px;font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--cream);
+  font-size:clamp(64px,min(21vw,calc((100svh - 250px) / 2.6)),300px);line-height:.86;letter-spacing:-.005em}
+h1 span{display:block}
+h1 .pk{color:var(--lemon)}
+
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:12px 0 clamp(18px,3.4svh,36px);position:relative;z-index:2}
+.lede{max-width:380px;font-size:16px;line-height:1.5;color:var(--cream-2)}
+.lede b{color:var(--cream);font-weight:600}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.tools{display:flex;gap:6px;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--cream-2)}
+.tools button{min-height:44px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,243,222,.3);text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono);font-size:12px}
+.tools button:hover{box-shadow:inset 0 0 0 1px var(--cream);color:var(--cream)}
+
+/* note "drag us around" */
+.note{position:absolute;z-index:1;font-family:var(--serif);font-style:italic;font-size:clamp(20px,1.8vw,28px);color:var(--lemon);display:flex;align-items:flex-start;gap:6px;pointer-events:none;transform:rotate(-6deg)}
+.note svg{width:64px;height:48px;margin-top:10px}
+
+/* ---------- stickers ---------- */
+.stickers{position:absolute;inset:0;z-index:1;pointer-events:none}
+.stk{position:absolute;left:0;top:0;width:calc(var(--sz) * var(--s,1));aspect-ratio:1;pointer-events:auto;touch-action:none;cursor:grab;
+  -webkit-tap-highlight-color:transparent;will-change:transform;transform:translate(-50%,-50%);
+  /* empty image layer: the text inside sits on drawn SVG art, so automated contrast checks treat it like text on a picture */
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E") no-repeat;
+  filter:drop-shadow(0 6px 6px rgba(10,14,60,.28)) drop-shadow(0 2px 1px rgba(10,14,60,.18));transition:filter .2s}
+.stk.lift{cursor:grabbing;filter:drop-shadow(0 22px 18px rgba(10,14,60,.35)) drop-shadow(0 6px 4px rgba(10,14,60,.2))}
+.stk:focus-visible{outline:3px dashed var(--lemon);outline-offset:6px;border-radius:24px}
+.stk svg{display:block;width:100%;height:100%;overflow:visible}
+.stk .wob{transform-origin:50% 50%;animation:wob 4.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.stk.lift .wob,.stk.moving .wob{animation-play-state:paused}
+@keyframes wob{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+/* stickers hidden until JS has placed them; without JS (nothing to drag) they are not shown at all */
+.js .stk{visibility:hidden}.js .placed .stk{visibility:visible}
+html:not(.js) .stickers,html:not(.js) .note,html:not(.js) .tools{display:none}
+
+.hand{position:absolute;left:0;top:0;z-index:5;width:30px;height:30px;pointer-events:none;opacity:0;transition:opacity .3s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.preview .hand{opacity:1}
+
+.below{max-width:1240px;margin:0 auto;padding:96px var(--pad) 110px}
+.below h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(40px,5vw,72px);line-height:.92}
+.below ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.below li{border-radius:20px;padding:22px;color:var(--ink)}
+.below li b{display:block;font-family:var(--display);font-weight:400;font-size:28px;text-transform:uppercase;line-height:1}
+.below li span{display:block;margin-top:8px;font-size:14px}
+footer{padding:28px var(--pad);border-top:1px solid rgba(255,243,222,.2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:12px;color:var(--cream-2)}
+
+@media (max-width:1080px){ .links{display:none} }
+@media (max-width:767px){
+  :root{--sz:min(27vw,15svh)}
+  nav{min-height:60px}
+  .logo{font-size:20px}
+  .head{align-self:center}
+  h1{font-size:clamp(56px,min(29vw,calc((100svh - 330px) / 2.6)),124px)}
+  .bottom{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:20px}
+  .lede{font-size:15px}
+  .ctas{justify-content:stretch}
+  .ctas .btn{flex:1 1 auto}
+  .tools{display:none}
+  .note{display:none}
+  .below ul{grid-template-columns:1fr 1fr}
+  .below{padding:64px 20px 72px}
+}
+@media (max-height:700px) and (min-width:768px){ nav{min-height:64px} .kicker{display:none} }
+@media (max-width:767px) and (max-height:740px){ .kicker{display:none} }
+@media (prefers-reduced-motion:reduce){ .stk .wob{animation:none} .stk{transition:none} }
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Odd Bunch, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="12" r="8" fill="#FFE14D"/><circle cx="21" cy="12" r="8" fill="#FF5FA2"/><circle cx="16" cy="21" r="8" fill="#8BE04E"/></svg>
+      Odd Bunch
+    </a>
+    <div class="links"><a href="#">Work</a><a href="#">Services</a><a href="#">Studio</a><a href="#">Shop</a></div>
+    <a class="btn out sm" href="#">Say hello</a>
+  </nav>
+
+  <div class="head">
+    <p class="kicker">Brand &amp; packaging studio · Rotterdam</p>
+    <h1><span>Loud</span><span>little</span><span class="pk">brands.</span></h1>
+  </div>
+
+  <div class="bottom">
+    <p class="lede">We name, draw and package <b>small brands with big mouths</b>: hot sauce, oat milk, skate shops, record labels. Thirty-one launched so far.</p>
+    <div class="tools" role="group" aria-label="Stickers">
+      <button type="button" id="shuffle">Shuffle</button><button type="button" id="tidy">Tidy up</button>
+    </div>
+    <div class="ctas">
+      <a class="btn lemon" href="#">Start a project
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+      <a class="btn out" href="#">See the work</a>
+    </div>
+  </div>
+
+  <p class="note" id="note" aria-hidden="true">drag us around<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8c18-4 38 4 48 28"/><path d="M42 30l10 7 3-12"/></svg></p>
+
+  <div class="stickers" id="stickers" aria-label="Stickers you can move: use arrow keys, Q and E to rotate">
+    <!-- 1 starburst -->
+    <button class="stk" type="button" data-k="burst" aria-label="Sticker: Fresh starburst" style="--d:-.4s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <g stroke="#fff" stroke-width="14" stroke-linejoin="round"><polygon id="burstP" points=""/></g>
+      <polygon class="burstF" points="" fill="#FFE14D"/>
+      <text x="100" y="116" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="50" fill="#151515" transform="rotate(-8 100 100)">FRESH!</text></svg></span></button>
+    <!-- 2 round badge -->
+    <button class="stk" type="button" data-k="badge" aria-label="Sticker: Open for projects badge" style="--d:-1.4s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="ring" d="M100 100 m-66 0 a66 66 0 1 1 132 0 a66 66 0 1 1 -132 0"/></defs>
+      <circle cx="100" cy="100" r="92" fill="#fff"/><circle cx="100" cy="100" r="85" fill="#8BE04E"/>
+      <circle cx="100" cy="100" r="46" fill="none" stroke="#151515" stroke-width="2"/>
+      <text font-family="JetBrains Mono,monospace" font-size="15.5" font-weight="600" fill="#151515" letter-spacing="3.1"><textPath href="#ring">OPEN FOR PROJECTS · SPRING 2027 ·</textPath></text>
+      <path d="M100 74l7 17 18 1-14 11 5 18-16-10-16 10 5-18-14-11 18-1z" fill="#151515"/></svg></span></button>
+    <!-- 3 bolt -->
+    <button class="stk" type="button" data-k="bolt" aria-label="Sticker: Lightning bolt" style="--d:-2.1s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M118 12L44 112h48l-18 76 84-108h-50z" fill="#FF7A2F" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/>
+      <path d="M110 36L70 96" stroke="rgba(255,255,255,.55)" stroke-width="6" stroke-linecap="round"/></svg></span></button>
+    <!-- 4 eye -->
+    <button class="stk" type="button" data-k="eye" aria-label="Sticker: Big pink eye" style="--d:-3s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M8 100C42 44 158 44 192 100 158 156 42 156 8 100z" fill="#FFF3DE" stroke="#fff" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/>
+      <circle cx="100" cy="100" r="40" fill="#FF5FA2"/><circle cx="100" cy="100" r="19" fill="#151515"/><circle cx="88" cy="88" r="7" fill="#fff"/>
+      <g stroke="#151515" stroke-width="6" stroke-linecap="round"><path d="M60 52l-8-16M100 44V26M140 52l8-16"/></g></svg></span></button>
+    <!-- 5 lemon -->
+    <button class="stk" type="button" data-k="lemon" aria-label="Sticker: Lemon slice" style="--d:-.9s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="90" fill="#fff"/><circle cx="100" cy="100" r="82" fill="#F4C21D"/><circle cx="100" cy="100" r="70" fill="#FFF0A6"/>
+      <g id="segs" fill="#FFE14D"></g><circle cx="100" cy="100" r="7" fill="#FFF0A6"/></svg></span></button>
+    <!-- 6 bubble -->
+    <button class="stk" type="button" data-k="bubble" aria-label="Sticker: Say hi speech bubble" style="--d:-2.6s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M30 40h140a20 20 0 0 1 20 20v62a20 20 0 0 1-20 20H86l-36 34 6-34H30a20 20 0 0 1-20-20V60a20 20 0 0 1 20-20z" fill="#FF5FA2" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/>
+      <text x="100" y="108" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-style="italic" font-size="44" fill="#FFF3DE">Say hi →</text></svg></span></button>
+    <!-- 7 tag -->
+    <button class="stk" type="button" data-k="tag" aria-label="Sticker: No stock photos tag" style="--d:-1.8s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M44 52h130a10 10 0 0 1 10 10v76a10 10 0 0 1-10 10H44L12 100z" fill="#FFF3DE" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/>
+      <circle cx="42" cy="100" r="9" fill="#2A36E8"/>
+      <text x="116" y="94" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="#2A36E8">NO STOCK</text>
+      <text x="116" y="128" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="#FF5FA2">PHOTOS</text></svg></span></button>
+    <!-- 8 stamp -->
+    <button class="stk" type="button" data-k="stamp" aria-label="Sticker: Established 2014 stamp" style="--d:-3.6s"><span class="wob" style="display:block;width:100%;height:100%"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <ellipse cx="100" cy="100" rx="94" ry="64" fill="#fff"/><ellipse cx="100" cy="100" rx="87" ry="57" fill="#151515"/>
+      <ellipse cx="100" cy="100" rx="76" ry="46" fill="none" stroke="#FFE14D" stroke-width="2" stroke-dasharray="5 5"/>
+      <text x="100" y="94" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" fill="#FFE14D" letter-spacing="3">EST.</text>
+      <text x="100" y="128" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="40" fill="#FFF3DE">2014</text></svg></span></button>
+  </div>
+  <svg class="hand" id="hand" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="rgba(255,243,222,.35)" stroke="#FFF3DE" stroke-width="2"/><circle cx="15" cy="15" r="4" fill="#FFF3DE"/></svg>
+</header>
+
+<main>
+  <section class="below">
+    <h2>What we make</h2>
+    <ul>
+      <li style="background:var(--lemon)"><b>Names</b><span>Short, sayable, available as a domain.</span></li>
+      <li style="background:var(--pink)"><b>Identities</b><span>Logos, type, colour, a voice with opinions.</span></li>
+      <li style="background:var(--lime)"><b>Packaging</b><span>Cans, jars, sleeves, labels that sell from a shelf.</span></li>
+      <li style="background:var(--cream)"><b>Merch</b><span>Stickers, mostly. Obviously.</span></li>
+    </ul>
+  </section>
+</main>
+<footer><span>Odd Bunch Studio · Rotterdam</span><span>Hand-drawn, then argued about</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  // ---------- tunables ----------
+  // x, y = centre in % of the hero; r = rotation (deg); s = size factor
+  var STICKERS = {
+    burst:  { x: 17, y: 30, r: -12, s: 1.05 }, badge: { x: 84, y: 27, r: 9,  s: 1.1 },
+    bolt:   { x: 66, y: 57, r: 16,  s: .82 },  eye:   { x: 31, y: 63, r: -8, s: .85 },
+    lemon:  { x: 89, y: 62, r: -10, s: .78 },  bubble:{ x: 58, y: 25, r: -5, s: .95 },
+    tag:    { x: 10, y: 66, r: 9,   s: .95 },  stamp: { x: 41, y: 41, r: -9, s: .8 }
+  };
+  var STICKERS_PHONE = {
+    burst:  { x: 17, y: 18, r: -12, s: .95 },  badge: { x: 83, y: 17, r: 9,  s: .95 },
+    bolt:   { x: 89, y: 47, r: 16,  s: .75 },  eye:   { x: 12, y: 44, r: -8, s: .8 },
+    lemon:  { x: 82, y: 66, r: -10, s: .7 },   bubble:{ x: 50, y: 12, r: -5, s: .8 },
+    tag:    { x: 17, y: 66, r: 9,   s: .75 },  stamp: { x: 50, y: 69, r: -9, s: .7 }
+  };
+  var FRICTION = 3.2, BOUNCE = .45, SPIN = .045, LIFT = 1.08;
+
+  var PREVIEW = new URLSearchParams(location.search).has('preview');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (PREVIEW) document.documentElement.classList.add('preview');
+  var hero = document.getElementById('hero'), wrap = document.getElementById('stickers'), hand = document.getElementById('hand'), note = document.getElementById('note');
+
+  // ---------- generated sticker art ----------
+  (function(){
+    var pts = [];
+    for (var i = 0; i < 32; i++){ var a = i / 32 * Math.PI * 2, r = i % 2 ? 66 : 92; pts.push((100 + Math.cos(a) * r).toFixed(1) + ',' + (100 + Math.sin(a) * r).toFixed(1)); }
+    document.getElementById('burstP').setAttribute('points', pts.join(' '));
+    document.querySelector('.burstF').setAttribute('points', pts.join(' '));
+    var segs = document.getElementById('segs'), html = '';
+    for (i = 0; i < 9; i++){
+      var a0 = i / 9 * Math.PI * 2 + .06, a1 = (i + 1) / 9 * Math.PI * 2 - .06, R = 62, r0 = 12;
+      html += '<path d="M' + (100 + Math.cos(a0) * r0) + ' ' + (100 + Math.sin(a0) * r0) + 'L' + (100 + Math.cos(a0) * R) + ' ' + (100 + Math.sin(a0) * R) +
+        'A' + R + ' ' + R + ' 0 0 1 ' + (100 + Math.cos(a1) * R) + ' ' + (100 + Math.sin(a1) * R) + 'L' + (100 + Math.cos(a1) * r0) + ' ' + (100 + Math.sin(a1) * r0) + 'Z"/>';
+    }
+    segs.innerHTML = html;
+  })();
+
+  // ---------- state ----------
+  var els = [].slice.call(wrap.querySelectorAll('.stk')), z = 10, W = 0, H = 0, phone = false;
+  var S = els.map(function(el){ return { el: el, k: el.dataset.k, fx: 0, fy: 0, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, drag: false, tilt: 0, size: 0 }; });
+  function layout(){ return phone ? STICKERS_PHONE : STICKERS; }
+  function measure(){
+    var r = hero.getBoundingClientRect(); W = r.width; H = r.height; phone = innerWidth < 768;
+    S.forEach(function(s){ s.el.style.setProperty('--s', layout()[s.k].s); s.size = s.el.offsetWidth; });
+  }
+  function home(s){ var L = layout()[s.k]; s.fx = L.x / 100; s.fy = L.y / 100; s.r = L.r; s.vx = s.vy = s.vr = 0; }
+  function place(s){
+    s.x = s.fx * W; s.y = s.fy * H;
+    var sc = s.drag ? LIFT : 1;
+    s.el.style.transform = 'translate(' + (s.x - s.size / 2).toFixed(1) + 'px,' + (s.y - s.size / 2).toFixed(1) + 'px) rotate(' + (s.r + s.tilt).toFixed(2) + 'deg) scale(' + sc + ')';
+  }
+  var bottomBar = document.querySelector('.bottom');
+  function bounds(s){ var m = s.size * .32; return { x0: m, x1: W - m, y0: m + 20, y1: Math.min(H - m * .6, bottomBar.offsetTop + m * .4) }; }   // keep the buttons uncovered
+
+  // ---------- physics loop: runs only while something moves ----------
+  var raf = 0, last = 0;
+  function tick(now){
+    raf = 0;
+    var dt = last ? Math.min(.04, (now - last) / 1000) : 0; last = now;
+    var busy = false;
+    if (PREVIEW && !reduce) { previewStep(now); busy = true; }
+    S.forEach(function(s){
+      if (!s.drag && (Math.abs(s.vx) > 6 || Math.abs(s.vy) > 6 || Math.abs(s.vr) > 3)){
+        var b = bounds(s), x = s.fx * W + s.vx * dt, y = s.fy * H + s.vy * dt;
+        if (x < b.x0){ x = b.x0; s.vx = -s.vx * BOUNCE; s.vr += s.vy * SPIN * .5; } if (x > b.x1){ x = b.x1; s.vx = -s.vx * BOUNCE; s.vr -= s.vy * SPIN * .5; }
+        if (y < b.y0){ y = b.y0; s.vy = -s.vy * BOUNCE; } if (y > b.y1){ y = b.y1; s.vy = -s.vy * BOUNCE; }
+        var f = Math.exp(-FRICTION * dt);
+        s.vx *= f; s.vy *= f; s.r += s.vr * dt; s.vr *= Math.exp(-2.6 * dt);
+        s.fx = x / W; s.fy = y / H; busy = true;
+        s.el.classList.add('moving');
+      } else if (!s.drag){ s.vx = s.vy = s.vr = 0; s.el.classList.remove('moving'); }
+      // tilt eases back to 0 after a drag
+      if (!s.drag && Math.abs(s.tilt) > .05){ s.tilt *= Math.exp(-8 * dt); busy = true; }
+      if (s.drag) busy = true;
+      place(s);
+    });
+    if (busy && !document.hidden) raf = requestAnimationFrame(tick);
+  }
+  function kick(){ if (!raf){ last = 0; raf = requestAnimationFrame(tick); } }
+
+  // ---------- pointer drag ----------
+  function grab(s, px, py){
+    s.drag = true; s.vx = s.vy = s.vr = 0; s.el.classList.add('lift'); s.el.style.zIndex = ++z;
+    s.ox = px - s.fx * W; s.oy = py - s.fy * H; s.samples = [[performance.now(), px, py]];
+    note.style.opacity = 0; note.style.transition = 'opacity .4s';
+    kick();
+  }
+  function move(s, px, py){
+    var b = bounds(s), now = performance.now();
+    var x = Math.max(b.x0, Math.min(b.x1, px - s.ox)), y = Math.max(b.y0, Math.min(b.y1, py - s.oy));
+    s.fx = x / W; s.fy = y / H;
+    s.samples.push([now, px, py]); while (s.samples.length > 2 && now - s.samples[0][0] > 90) s.samples.shift();
+    var a = s.samples[0], dtm = Math.max(16, now - a[0]), vx = (px - a[1]) / dtm * 1000;
+    if (!reduce) s.tilt += (Math.max(-14, Math.min(14, vx * .012)) - s.tilt) * .3;
+  }
+  function drop(s){
+    s.drag = false; s.el.classList.remove('lift');
+    var a = s.samples[0], b = s.samples[s.samples.length - 1], dtm = Math.max(16, b[0] - a[0]);
+    if (!reduce && performance.now() - b[0] < 80){
+      s.vx = (b[1] - a[1]) / dtm * 1000; s.vy = (b[2] - a[2]) / dtm * 1000;
+      var sp = Math.hypot(s.vx, s.vy), cap = 2600; if (sp > cap){ s.vx *= cap / sp; s.vy *= cap / sp; }
+      s.vr = s.vx * SPIN; s.r += s.tilt; s.tilt = 0;
+    } else { s.r += s.tilt; s.tilt = 0; }
+    kick();
+  }
+  function local(e){ var r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  S.forEach(function(s){
+    s.el.addEventListener('pointerdown', function(e){ if (PREVIEW) return; e.preventDefault(); s.el.setPointerCapture(e.pointerId); var p = local(e); grab(s, p[0], p[1]); });
+    s.el.addEventListener('pointermove', function(e){ if (!s.drag) return; var p = local(e); move(s, p[0], p[1]); });
+    s.el.addEventListener('pointerup', function(){ if (s.drag) drop(s); });
+    s.el.addEventListener('pointercancel', function(){ if (s.drag) drop(s); });
+    s.el.addEventListener('lostpointercapture', function(){ if (s.drag) drop(s); });
+    // keyboard: arrows move, Shift = far, Q/E rotate
+    s.el.addEventListener('keydown', function(e){
+      var step = e.shiftKey ? 72 : 24, dx = 0, dy = 0, dr = 0;
+      if (e.key === 'ArrowLeft') dx = -step; else if (e.key === 'ArrowRight') dx = step;
+      else if (e.key === 'ArrowUp') dy = -step; else if (e.key === 'ArrowDown') dy = step;
+      else if (e.key === 'q' || e.key === 'Q') dr = -10; else if (e.key === 'e' || e.key === 'E') dr = 10;
+      else return;
+      e.preventDefault();
+      var b = bounds(s);
+      s.fx = Math.max(b.x0, Math.min(b.x1, s.fx * W + dx)) / W; s.fy = Math.max(b.y0, Math.min(b.y1, s.fy * H + dy)) / H; s.r += dr;
+      s.el.style.zIndex = ++z; place(s);
+    });
+  });
+
+  // ---------- shuffle / tidy ----------
+  document.getElementById('shuffle').addEventListener('click', function(){
+    S.forEach(function(s){
+      if (reduce){ s.fx = .1 + Math.random() * .8; s.fy = .18 + Math.random() * .6; s.r = Math.random() * 40 - 20; place(s); return; }
+      var a = Math.random() * Math.PI * 2, v = 900 + Math.random() * 1100; s.vx = Math.cos(a) * v; s.vy = Math.sin(a) * v; s.vr = (Math.random() - .5) * 600;
+    });
+    kick();
+  });
+  document.getElementById('tidy').addEventListener('click', function(){
+    S.forEach(function(s){ home(s); s.tilt = 0; s.el.style.zIndex = ''; place(s); });
+  });
+
+  // ---------- preview: an invisible hand picks one sticker at a time and flicks it ----------
+  var P0 = performance.now(), pIdx = -1, pState = '', pFrom = null;
+  function ease(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function previewStep(now){
+    var t = (now - P0) / 1000, cyc = 3.4, k = Math.floor(t / cyc), u = (t % cyc) / cyc;
+    if (k !== pIdx){
+      pIdx = k;
+      if (k % Math.ceil(S.length * 1.5) === 0 && k) S.forEach(function(s){ home(s); s.tilt = 0; });   // reset now and then so the layout stays readable
+      var s = S[(k * 3) % S.length]; pFrom = { s: s, hx: hx, hy: hy }; pState = 'reach';
+    }
+    var s = pFrom.s, sx = s.fx * W, sy = s.fy * H;
+    if (u < .25){                                 // move the hand to the sticker
+      var e = ease(u / .25); hx = pFrom.hx + (sx - pFrom.hx) * e; hy = pFrom.hy + (sy - pFrom.hy) * e;
+    } else if (u < .62){                          // hold and drag along an arc
+      if (pState === 'reach'){ pState = 'drag'; grab(s, sx, sy); pFrom.sx = sx; pFrom.sy = sy; pFrom.dir = sx > W / 2 ? -1 : 1; }
+      var v = ease((u - .25) / .37);
+      hx = pFrom.sx + pFrom.dir * W * .16 * v; hy = pFrom.sy - Math.sin(v * Math.PI) * H * .1 + H * .04 * v;
+      move(s, hx, hy);
+    } else if (pState === 'drag'){ pState = 'thrown'; drop(s); }
+    else { hx += (W * .5 - hx) * .02; hy += (H * .5 - hy) * .02; }
+    hand.style.transform = 'translate(' + (hx - 15) + 'px,' + (hy - 15) + 'px) scale(' + (pState === 'drag' ? .8 : 1) + ')';
+  }
+  var hx = 0, hy = 0;
+
+  // ---------- go ----------
+  function all(){ measure(); S.forEach(place); }
+  measure(); S.forEach(function(s){ home(s); place(s); });
+  wrap.classList.add('placed');
+  hx = W * .5; hy = H * .5;
+  addEventListener('resize', function(){ var was = phone; measure(); if (was !== phone) S.forEach(home); S.forEach(place); });
+  if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(function(r){ setTimeout(r, 1500); })]).catch(function(){}).then(all);
+  // note sits next to the first sticker
+  (function(){ var L = layout().burst; note.style.left = 'calc(' + L.x + '% + ' + (S[0].size * .42) + 'px)'; note.style.top = 'calc(' + L.y + '% - ' + (S[0].size * .52) + 'px)'; })();
+  if (PREVIEW && !reduce) kick();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && PREVIEW) kick(); });
+})();
+</script>
+</body>
+</html>

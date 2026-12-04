@@ -1,0 +1,340 @@
+<!-- 08 · Bento grid hero — the first screen is a grid of rounded tiles: one big tile carries the headline and buttons, the others are small live pieces of the product (a chart that draws, a counter, toggles that click on, a ticking reading, a van on a route); tiles grow in one by one, then each comes alive. Use for: SaaS and apps with several features, ops tools, marketplaces, dashboards sold to non-technical buyers. Tunables: TILES order and delays in JS, grid areas in .bento, --gap / --radius, the intro easing in GROW. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mise — the kitchen OS for independent restaurants</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --bg:#EDE6D7; --tile:#FBF8F1; --ink:#1D1A15; --ink-2:#5A5246; --ink-3:#6E6556; --line:#DCD2BF;
+  --dark:#1F1B16; --dark-ink:#F5EFE2; --dark-ink-2:#CFC6B4;
+  --tomato:#B8361E; --butter:#F2CF74; --olive:#46522A; --olive-ink:#EEF0DD; --sage:#DCE3C4;
+  --gap:14px; --radius:24px;
+  --sans:'Inter',system-ui,sans-serif; --serif:'Fraunces',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--tomato);outline-offset:3px;border-radius:8px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+.page{max-width:1680px;margin:0 auto;padding:0 clamp(16px,2vw,32px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:24px;letter-spacing:-.02em}
+.logo svg{width:28px;height:28px;flex:none}
+.links{display:flex;gap:4px;font-size:15px;color:var(--ink-2)}
+.links a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;transition:background .2s,color .2s}
+.links a:hover{background:rgba(0,0,0,.05);color:var(--ink)}
+.nav-r{display:flex;align-items:center;gap:6px}
+.nav-r .in{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s,transform .2s var(--ease),border-color .2s}
+.btn svg{width:15px;height:15px;transition:transform .2s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.btn.ink{background:var(--ink);color:var(--tile)}
+.btn.ink:hover{background:#000}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+.btn.butter{background:var(--butter);color:var(--ink)}
+.btn.butter:hover{background:#F7DA8C}
+.btn.line{border:1px solid rgba(245,239,226,.34);color:var(--dark-ink)}
+.btn.line:hover{border-color:var(--dark-ink);background:rgba(255,255,255,.05)}
+
+/* ---------- the bento ---------- */
+.bento{display:grid;gap:var(--gap);grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
+  grid-template-areas:"main main covers covers" "main main photo prep" "temp crew photo route";
+  height:calc(100svh - 72px - clamp(14px,2vw,28px));min-height:540px;max-height:1000px;padding-bottom:0}
+.tile{position:relative;border-radius:var(--radius);background:var(--tile);overflow:hidden;padding:clamp(16px,1.6vw,26px);display:flex;flex-direction:column;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(60,45,20,.06),0 18px 40px -28px rgba(60,45,20,.35);transform-origin:50% 60%}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.label i{width:7px;height:7px;border-radius:50%;background:var(--tomato)}
+.num{font-family:var(--serif);font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;line-height:1}
+
+/* main tile */
+.main{grid-area:main;background:var(--dark);color:var(--dark-ink);justify-content:space-between;padding:clamp(22px,2.4vw,40px);
+  background-image:radial-gradient(120% 80% at 100% 0%,rgba(242,207,116,.13),transparent 55%),radial-gradient(80% 60% at 0% 100%,rgba(201,62,36,.18),transparent 60%)}
+.main .label{color:var(--dark-ink-2)}
+.main .label i{background:var(--butter)}
+.main h1{font-family:var(--serif);font-weight:500;font-size:min(4.3vw,6.4svh,76px);line-height:1.02;letter-spacing:-.035em;margin-top:auto;padding-top:18px;max-width:11.5em;font-variation-settings:"opsz" 144}
+.main h1 em{font-style:italic;color:var(--butter);font-weight:400}
+.lede{font-size:min(17px,2.3svh);line-height:1.5;color:var(--dark-ink-2);max-width:31em;margin-top:clamp(12px,1.8svh,20px)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(16px,2.6svh,28px)}
+.proof{margin-top:clamp(14px,2.2svh,24px);font-size:13px;color:var(--dark-ink-2);display:flex;align-items:center;gap:10px}
+.proof b{color:var(--dark-ink);font-weight:600}
+.dots{display:flex}
+.dots span{width:22px;height:22px;border-radius:50%;border:2px solid var(--dark);margin-left:-7px}
+.dots span:first-child{margin-left:0}
+
+/* covers tile: counter + drawing chart */
+.covers{grid-area:covers;padding-bottom:0}
+.cov-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.cov-num{font-size:min(4.2vw,6.2svh,64px);margin-top:6px}
+.delta{font-size:13px;color:var(--olive);font-weight:600;margin-top:6px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--ink-2)}
+.legend span::before{content:"";display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:4px;background:var(--tomato)}
+.legend span.lw::before{background:var(--ink-3);height:0;border-top:2px dashed var(--ink-3)}
+.chart{position:relative;flex:1;min-height:40px;margin:6px calc(clamp(16px,1.6vw,26px) * -1) 0}
+.chart svg{position:absolute;left:0;right:0;top:0;bottom:30px;width:100%;height:calc(100% - 30px);overflow:visible}
+.chart .draw{clip-path:inset(0 0 0 0)}
+.chart .fill{fill:url(#cf)}
+.chart .lw{fill:none;stroke:#A99F8C;stroke-width:1.5;stroke-dasharray:4 5;vector-effect:non-scaling-stroke}
+.chart .ln{fill:none;stroke:var(--tomato);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.peak{position:absolute;left:61%;top:calc((100% - 30px) * .12);transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:var(--tomato);box-shadow:0 0 0 5px rgba(201,62,36,.18)}
+.peak span{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:12px;background:var(--ink);color:var(--tile);padding:3px 8px;border-radius:6px}
+.hours{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:space-between;padding:0 clamp(16px,1.6vw,26px);font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+
+/* photo tile */
+.photo{grid-area:photo;padding:0;background:#C9B48F}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 60%}
+.photo .chip{position:absolute;left:14px;top:14px;background:rgba(251,248,241,.94);color:var(--ink);font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px}
+.photo .card{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(251,248,241,.96);border-radius:16px;padding:12px 14px}
+.photo .card b{display:block;font-family:var(--serif);font-weight:500;font-size:18px;letter-spacing:-.01em}
+.photo .card small{display:block;font-size:13px;color:var(--ink-2);margin-top:2px}
+.prog{height:5px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:100%;background:var(--olive);border-radius:5px;transform-origin:0 50%}
+
+/* prep tile: toggles */
+.prep{grid-area:prep;justify-content:space-between}
+.rows{display:flex;flex-direction:column;gap:clamp(4px,1svh,10px);margin-top:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+.tg{width:40px;height:24px;border-radius:24px;background:#D8CFBE;position:relative;flex:none;transition:background .3s var(--ease)}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tg.on{background:var(--olive)}
+.tg.on::after{transform:translateX(16px)}
+.prep .foot{font-size:13px;color:var(--ink-2)}
+.prep .foot b{color:var(--ink)}
+
+/* temperature tile */
+.temp{grid-area:temp;background:var(--tomato);color:#FFF6EE;justify-content:space-between}
+.temp .label{color:#FFF0E8}
+.temp .label i{background:#FFF6EE;animation:blink 2s ease-in-out infinite}
+.t-num{font-size:min(5.4vw,8.4svh,96px)}
+.t-num sup{font-size:.45em;vertical-align:.8em;margin-left:2px}
+.temp small{font-size:13px;color:#FFE9DE}
+@keyframes blink{50%{opacity:.3}}
+
+/* crew tile */
+.crew{grid-area:crew;justify-content:space-between}
+.faces{display:flex;align-items:center}
+.faces span{width:clamp(30px,2.8vw,40px);height:clamp(30px,2.8vw,40px);border-radius:50%;border:3px solid var(--tile);margin-left:-10px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.faces span:first-child{margin-left:0}
+.crew .num{font-size:min(3vw,4.6svh,44px)}
+.crew small{font-size:13px;color:var(--ink-2)}
+
+/* route tile */
+.route{grid-area:route;background:var(--sage);justify-content:space-between}
+.route svg{position:absolute;inset:0;width:100%;height:100%}
+.route .road{fill:none;stroke:rgba(70,82,42,.22);stroke-width:10;stroke-linecap:round}
+.route .path{fill:none;stroke:var(--olive);stroke-width:2;stroke-dasharray:5 6}
+.route .label,.route .eta{position:relative;z-index:1}
+.route .label{color:#3D4723}
+.route .label i{background:var(--olive)}
+.van{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--olive);box-shadow:0 0 0 4px rgba(70,82,42,.22);
+  offset-path:path("M 20 150 C 60 140 70 90 110 86 S 150 40 190 30");offset-rotate:0deg;offset-distance:78%}
+.home{position:absolute;left:190px;top:30px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:6px;background:var(--ink);display:grid;place-items:center}
+.home::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--butter)}
+.route .stage{position:absolute;left:50%;top:50%;width:210px;height:180px;transform:translate(-50%,-56%)}
+.eta{background:var(--tile);border-radius:14px;padding:9px 12px;font-size:13px;color:var(--ink-2);align-self:flex-start}
+.eta b{display:block;font-size:15px;color:var(--ink)}
+
+/* the tile intro and live details only run with JS; without it every tile shows its finished state */
+.paused .van,.paused .temp .label i{animation-play-state:paused!important}
+
+@media (max-height:760px) and (min-width:768px){ .proof{display:none} .legend{display:none} }
+@media (max-width:1180px) and (min-width:768px){ .links{display:none} .main h1{font-size:min(5vw,6.4svh,76px)} }
+@media (max-width:767px){
+  :root{--radius:20px;--gap:10px}
+  nav{height:64px}
+  .links,.nav-r .in{display:none}
+  .bento{height:auto;min-height:0;max-height:none;grid-template-columns:1fr 1fr;grid-template-rows:auto 200px 150px 150px 150px;
+    grid-template-areas:"main main" "covers covers" "photo prep" "photo temp" "crew route";padding-bottom:24px}
+  .main{padding:24px 22px 26px}
+  .main > div{margin-top:44px}
+  .main h1{font-size:min(11.4vw,6.6svh,46px);max-width:none}
+  .lede{font-size:16px}
+  .cta .btn{flex:1 1 100%}
+  .proof{font-size:13px}
+  .cov-num{font-size:44px}
+  .legend{display:none}
+  .t-num{font-size:46px}
+  .crew .num{font-size:32px}
+  .faces span{width:30px;height:30px;font-size:12px}
+  .rows{gap:6px}
+  .prep .tm{display:none}
+  .row{font-size:14px}
+  .photo .card b{font-size:16px}
+  .tile{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .van{animation:none!important}
+  .temp .label i{animation:none}
+  .tg,.tg::after{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Mise home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1D1A15"/><path d="M8 18.5c1.5-5 3-7.5 6-7.5s4.5 2.5 6 7.5" fill="none" stroke="#F2CF74" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="8" r="2" fill="#C93E24"/></svg>
+      Mise
+    </a>
+    <div class="links"><a href="#">Prep</a><a href="#">Compliance</a><a href="#">Ordering</a><a href="#">Rotas</a><a href="#">Pricing</a></div>
+    <div class="nav-r"><a class="in" href="#">Log in</a><a class="btn ink sm" href="#">Get Mise</a></div>
+  </nav>
+
+  <main class="bento" id="bento">
+    <section class="tile main" data-i="0">
+      <p class="label"><i></i>Kitchen OS for independent restaurants</p>
+      <div>
+        <h1>Every station ready <em>before</em> service.</h1>
+        <p class="lede">Prep lists, fridge logs, supplier orders and rotas in one place. The pass runs on time, and the paperwork does itself.</p>
+        <div class="cta">
+          <a class="btn butter" href="#">Start a 30-day trial <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn line" href="#">Book a kitchen walk-through</a>
+        </div>
+        <p class="proof"><span class="dots" aria-hidden="true"><span style="background:#C93E24"></span><span style="background:#F2CF74"></span><span style="background:#8E9A5B"></span><span style="background:#E7DCC6"></span></span><span>Running <b>1,400 kitchens</b> in 9 countries</span></p>
+      </div>
+    </section>
+
+    <section class="tile covers" data-i="1" aria-label="Covers booked tonight: 184, 22 more than last Friday">
+      <div class="cov-top">
+        <div>
+          <p class="label"><i></i>Covers tonight</p>
+          <p class="num cov-num" id="covers">184</p>
+          <p class="delta">+22 vs last Friday</p>
+        </div>
+        <div class="legend" aria-hidden="true"><span>Tonight</span><span class="lw">Last Friday</span></div>
+      </div>
+      <div class="chart" aria-hidden="true">
+        <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+          <defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C93E24" stop-opacity=".22"/><stop offset="1" stop-color="#C93E24" stop-opacity="0"/></linearGradient></defs>
+          <path class="lw" d="M0 92 C 30 90 50 80 80 70 S 140 46 170 40 S 220 30 250 36 S 320 62 350 72 S 390 84 400 86"/>
+          <g class="draw" id="cdraw"><path class="fill" d="M0 94 C 30 92 50 74 80 62 S 140 30 170 24 S 220 10 244 12 S 300 40 340 56 S 385 76 400 80 L400 100 L0 100Z"/>
+          <path class="ln" d="M0 94 C 30 92 50 74 80 62 S 140 30 170 24 S 220 10 244 12 S 300 40 340 56 S 385 76 400 80"/></g>
+        </svg>
+        <div class="peak" id="peak"><span>20:15 · 41 seated</span></div>
+        <div class="hours"><span>17:00</span><span>19:00</span><span>21:00</span><span>23:00</span></div>
+      </div>
+    </section>
+
+    <section class="tile photo" data-i="2" aria-label="Today's special: lemon posset, 24 portions prepped">
+      <img src="../_shared/img/film-3.webp" alt="" decoding="async">
+      <span class="chip">Today's special</span>
+      <div class="card"><b>Lemon posset</b><small>24 of 24 portions prepped</small><div class="prog"><i id="prog"></i></div></div>
+    </section>
+
+    <section class="tile prep" data-i="3">
+      <p class="label"><i></i>Prep list<span class="tm"> · 15:40</span></p>
+      <div class="rows">
+        <div class="row"><span>Veal stock</span><span class="tg on" role="img" aria-label="done"></span></div>
+        <div class="row"><span>Beurre blanc</span><span class="tg on" role="img" aria-label="done"></span></div>
+        <div class="row"><span>Pastry case</span><span class="tg on" role="img" aria-label="done"></span></div>
+      </div>
+      <p class="foot"><b id="prepN">3 of 3</b> done before 16:00</p>
+    </section>
+
+    <section class="tile temp" data-i="4">
+      <p class="label"><i></i>Walk-in fridge</p>
+      <p class="num t-num" id="temp">3.2<sup>°C</sup></p>
+      <small>Logged every 5 minutes, inspector-ready</small>
+    </section>
+
+    <section class="tile crew" data-i="5">
+      <p class="label"><i></i>On the line tonight</p>
+      <div class="faces" aria-hidden="true"><span style="background:#46522A">AK</span><span style="background:#C93E24">JM</span><span style="background:#8A6A3A">RS</span><span style="background:#1D1A15">LB</span><span style="background:#E7DCC6;color:#1D1A15">+5</span></div>
+      <div><p class="num" id="crewN">9 chefs</p><small>2 shift swaps approved</small></div>
+    </section>
+
+    <section class="tile route" data-i="6">
+      <div class="stage" aria-hidden="true">
+        <svg viewBox="0 0 210 180"><path class="road" d="M 20 150 C 60 140 70 90 110 86 S 150 40 190 30"/><path class="path" d="M 20 150 C 60 140 70 90 110 86 S 150 40 190 30"/></svg>
+        <span class="home"></span><span class="van" id="van"></span>
+      </div>
+      <p class="label"><i></i>Delivery</p>
+      <div class="eta"><b id="eta">Fish · 4 min away</b>Hollis &amp; Daughter</div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const bento = document.getElementById('bento');
+  const tiles = [...bento.querySelectorAll('.tile')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = /[?&]preview\b/.test(location.search);
+  const $ = (id) => document.getElementById(id);
+  const covers = $('covers'), draw = $('cdraw'), peak = $('peak'), prog = $('prog'), prepN = $('prepN'),
+        temp = $('temp'), crewN = $('crewN'), van = $('van'), eta = $('eta');
+  const toggles = [...bento.querySelectorAll('.tg')];
+  if (reduced) return; // the HTML already shows the finished, static state
+
+  // ---- a tiny pausable clock: everything live runs off it, so it all stops when the tab/hero is hidden ----
+  let visible = true, onScreen = true, last = performance.now(), t = 0, raf = 0;
+  const jobs = new Set();
+  const running = () => visible && onScreen;
+  function frame(now){ const dt = Math.min(64, now - last); last = now; t += dt; jobs.forEach(j => j(t, dt)); raf = running() ? requestAnimationFrame(frame) : 0; }
+  function sync(){ bento.classList.toggle('paused', !running()); tiles.forEach(el => el.getAnimations().forEach(a => running() ? a.play() : a.pause()));
+    if (running() && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; sync(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(e => { onScreen = e[0].isIntersecting; sync(); }).observe(bento);
+
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  const tween = (start, dur, fn) => new Promise(res => {
+    const job = (now) => { const k = Math.min(1, Math.max(0, (now - start) / dur)); fn(ease(k), k); if (k >= 1) { jobs.delete(job); res(); } };
+    jobs.add(job);
+  });
+
+  // ---- one live detail per tile ----
+  let run = 0; // bumps on every replay so stale timers stop
+  function liveStart(base){
+    const id = ++run;
+    // covers: count up + the line draws left to right, the peak marker pops when the line reaches it
+    covers.textContent = '0'; draw.style.clipPath = 'inset(0 100% 0 0)'; peak.style.transition = 'none'; peak.style.opacity = '0'; peak.style.transform = 'translate(-50%,-50%) scale(.4)';
+    prog.style.transform = 'scaleX(0)';
+    toggles.forEach(g => g.classList.remove('on')); prepN.textContent = '0 of 3';
+    crewN.textContent = '0 chefs';
+    const at = (ms, fn) => tween(base + ms, 1, () => {}).then(() => { if (id === run) fn(); });
+    tween(base + 260, 1500, (e) => { if (id !== run) return; covers.textContent = Math.round(184 * e); draw.style.clipPath = 'inset(0 ' + ((1 - e) * 100).toFixed(2) + '% 0 0)'; })
+      .then(() => { if (id !== run) return; peak.style.transition = 'opacity .3s, transform .5s cubic-bezier(.34,1.56,.64,1)'; peak.style.opacity = '1'; peak.style.transform = 'translate(-50%,-50%) scale(1)'; });
+    tween(base + 420, 1600, (e) => { if (id === run) prog.style.transform = 'scaleX(' + e + ')'; });
+    toggles.forEach((g, i) => at(700 + i * 520, () => { g.classList.add('on'); prepN.textContent = (i + 1) + ' of 3'; }));
+    tween(base + 560, 900, (e) => { if (id === run) crewN.textContent = Math.round(9 * e) + ' chefs'; });
+  }
+
+  // fridge reading wanders between 3.0 and 3.4 °C; the van creeps along the route and the ETA counts down
+  let nextTemp = 0, tempV = 3.2;
+  jobs.add((now) => {
+    if (now < nextTemp) return; nextTemp = now + 1800;
+    tempV = Math.min(3.4, Math.max(3.0, tempV + (Math.random() < .5 ? -.1 : .1)));
+    temp.firstChild.nodeValue = tempV.toFixed(1);
+  });
+  const VAN_LOOP = 14000;
+  jobs.add((now) => {
+    const k = (now % VAN_LOOP) / VAN_LOOP;           // 0..1 along the route, then a new delivery starts
+    van.style.offsetDistance = (k * 100).toFixed(2) + '%';
+    const mins = Math.max(1, Math.ceil(12 * (1 - k)));
+    const txt = k > .97 ? 'Fish · arriving now' : 'Fish · ' + mins + ' min away';
+    if (eta.textContent !== txt) eta.textContent = txt;
+  });
+
+  // ---- the intro: tiles grow from .82 one by one with a soft overshoot ----
+  const ORDER = [0, 1, 3, 2, 4, 6, 5];               // big tile first, then around it
+  const GROW = { duration: 720, easing: 'cubic-bezier(.34,1.45,.64,1)', fill: 'backwards' };
+  function intro(){
+    ORDER.forEach((i, n) => {
+      tiles[i].getAnimations().forEach(a => a.cancel());
+      tiles[i].animate([{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, offset: .45 }, { opacity: 1, transform: 'scale(1)' }], { ...GROW, delay: 80 + n * 60 });
+    });
+    liveStart(t + 80 + ORDER.length * 60);
+  }
+  intro();
+  sync();
+  if (preview) setInterval(() => { if (running()) intro(); }, 8000);
+})();
+</script>
+</body>
+</html>

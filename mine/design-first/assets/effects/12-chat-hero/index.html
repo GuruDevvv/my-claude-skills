@@ -1,0 +1,242 @@
+<!-- 12 · Chat-style hero — beside the headline a messenger window plays a short live conversation: the host types (three bouncing dots), messages pop up from below one by one, a booking card with a photo and price arrives, and the chat ends on a question that is the call to action. Use for: services sold by conversation — booking, delivery, consultations, concierge, AI assistants. Tunables: SCRIPT (who, text, typing time, card), T (timing), bubble colours, window height in .chat. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stille — lake houses you book by message</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --bg:#E7EBE4; --ink:#17211D; --ink-2:#44514A; --ink-3:#5C6962; --line:#CBD3C8;
+  --pine:#21362E; --pine-2:#2E4A3F; --brass:#9A5E24; --brass-soft:#F1E3D1;
+  --win:#FBFBF7; --bot:#EDF0EA; --me:#21362E;
+  --sans:'Inter',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1); --back:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:8px}
+
+.hero{min-height:100svh;display:grid;grid-template-rows:auto 1fr;padding:0 clamp(18px,3vw,48px) clamp(18px,3svh,36px);max-width:1600px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:30px;letter-spacing:-.01em;line-height:1}
+.logo svg{width:26px;height:26px}
+.links{display:flex;gap:4px;font-size:15px;color:var(--ink-2)}
+.links a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
+.links a:hover{color:var(--ink);background:rgba(0,0,0,.05)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s,transform .2s var(--ease),border-color .2s}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--pine);color:#F3F1EA}
+.btn.pri:hover{background:#142520}
+.btn.sec{border:1px solid #9FAA9F;color:var(--ink)}
+.btn.sec:hover{border-color:var(--ink)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(24px,4vw,72px);align-items:center;min-height:0}
+.copy{max-width:600px;padding-bottom:2svh}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center;gap:10px}
+.eyebrow i{width:20px;height:1px;background:var(--ink-2)}
+h1{font-family:var(--serif);font-weight:400;font-size:min(7vw,11.5svh,118px);line-height:.95;letter-spacing:-.02em;margin-top:clamp(14px,2.6svh,26px)}
+h1 em{font-style:italic;color:var(--brass);white-space:nowrap}
+.lede{font-size:min(19px,2.5svh + 3px);color:var(--ink-2);max-width:29em;margin-top:clamp(14px,2.6svh,26px)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:clamp(20px,3.6svh,36px)}
+.facts{display:flex;gap:28px;margin-top:clamp(20px,4svh,44px);padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+.facts b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.1;color:var(--ink)}
+
+/* ---------- right: photo panel with the chat window floating on it ---------- */
+.scene{position:relative;height:min(760px,calc(100svh - 76px - 36px));min-height:500px;border-radius:28px;overflow:hidden;background:#9AA69C;display:grid;place-items:center}
+.scene > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;transform:scale(1.04)}
+.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,30,26,.05),rgba(20,30,26,.28))}
+.place{position:absolute;left:16px;bottom:16px;z-index:2;color:#F4F2EC;font-size:12px;font-family:var(--mono);letter-spacing:.04em;background:rgba(18,28,24,.72);padding:5px 10px;border-radius:999px}
+
+.chat{position:relative;z-index:1;width:min(392px,88%);height:calc(100% - 64px);max-height:640px;background:var(--win);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,0,0,.06),0 30px 70px -20px rgba(12,24,18,.55),0 8px 20px -10px rgba(12,24,18,.3)}
+.c-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #E3E7E0;background:#fff}
+.ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(140deg,#C99560,#7D4F25);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;position:relative;flex:none}
+.ava::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#2E9E62;border:2px solid #fff}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:15px;font-weight:600}
+.who small{display:block;font-size:13px;color:#2B7A50}
+.c-head .more{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink-3)}
+.feed{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 14px}
+.list{flex:none;display:flex;flex-direction:column;gap:8px;padding:14px 0 12px}
+/* with JS the chat starts at the top and the list slides up once it overflows */
+.feed.live{justify-content:flex-start}
+.feed.live .list{transition:transform .45s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.date{align-self:center;font-size:12px;color:var(--ink-3);background:#EEF0EA;padding:3px 10px;border-radius:999px;margin-bottom:4px}
+.msg{max-width:82%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.4;transform-origin:0 100%}
+.msg.bot{align-self:flex-start;background:var(--bot);color:var(--ink);border-bottom-left-radius:6px}
+.msg.me{align-self:flex-end;background:var(--me);color:#F4F2EC;border-bottom-right-radius:6px;transform-origin:100% 100%}
+.msg time{display:block;font-size:12px;opacity:.7;margin-top:2px;text-align:right}
+.typing{align-self:flex-start;background:var(--bot);border-radius:18px;border-bottom-left-radius:6px;padding:13px 15px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#7E8A83;animation:hop 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none;opacity:.55}30%{transform:translateY(-4px);opacity:1}}
+.card{align-self:flex-start;width:82%;background:#fff;border-radius:18px;border-bottom-left-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #E1E5DE;transform-origin:0 100%}
+.card img{display:block;width:100%;height:118px;object-fit:cover;object-position:50% 60%}
+.card .in{padding:10px 12px 12px}
+.card b{display:block;font-size:15px;font-weight:600}
+.card small{display:block;font-size:13px;color:var(--ink-2)}
+.card .row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px}
+.card .price{font-family:var(--serif);font-size:24px;line-height:1}
+.card .price span{font-family:var(--sans);font-size:12px;color:var(--ink-3)}
+.card .add{min-height:40px;padding:0 16px;border-radius:999px;background:var(--brass);color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:transform .2s var(--back),background .2s}
+.card .add.done{background:#2B7A50}
+.chips{align-self:flex-end;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chips span{border:1px solid var(--pine-2);color:var(--pine);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:500;background:#fff}
+.c-input{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;border-top:1px solid #E3E7E0;background:#fff}
+.c-input .field{flex:1;min-height:44px;border-radius:999px;background:#F1F3EE;display:flex;align-items:center;padding:0 16px;font-size:15px;color:var(--ink-3);overflow:hidden;white-space:nowrap}
+.c-input .send{width:44px;height:44px;border-radius:50%;background:var(--pine);display:grid;place-items:center;flex:none}
+.replay{position:absolute;right:16px;bottom:12px;z-index:2;min-height:44px;padding:0 14px;border-radius:999px;background:rgba(20,30,26,.55);color:#F4F2EC;font-size:13px;display:none;align-items:center;gap:6px;backdrop-filter:blur(6px)}
+.replay.on{display:inline-flex}
+
+@media (max-height:760px) and (min-width:768px){ .facts{display:none} }
+@media (max-width:1100px) and (min-width:768px){ .links{display:none} .split{grid-template-columns:1fr 1fr} }
+@media (max-width:767px){
+  nav{height:64px}
+  .links{display:none}
+  .hero{display:block;min-height:0}
+  .split{grid-template-columns:1fr;gap:28px}
+  .copy{padding:20px 0 0}
+  h1{font-size:min(15vw,9svh,64px)}
+  .lede{font-size:16px}
+  .cta .btn{flex:1 1 100%}
+  .facts{gap:20px;font-size:13px}
+  .facts b{font-size:26px}
+  .scene{height:600px;min-height:0;border-radius:22px}
+  .chat{width:calc(100% - 28px);height:calc(100% - 76px);border-radius:20px;align-self:start;margin-top:14px}
+  .msg{font-size:15px}
+  .place{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .typing i{animation:none} }
+</style>
+</head>
+<body>
+<div class="hero">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Stille home">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 15h22" stroke="#21362E" stroke-width="2" stroke-linecap="round"/><path d="M5 19.5h16M9 23.5h8" stroke="#21362E" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M7 12 13 4l6 8" fill="none" stroke="#9A5E24" stroke-width="2" stroke-linejoin="round"/></svg>
+      Stille
+    </a>
+    <div class="links"><a href="#">Houses</a><a href="#">How it works</a><a href="#">Hosts</a><a href="#">Journal</a></div>
+    <a class="btn sec sm" href="#">Message us</a>
+  </nav>
+
+  <div class="split">
+    <div class="copy">
+      <p class="eyebrow"><i></i>31 houses on quiet Nordic lakes</p>
+      <h1>Book the lake house <em>by text.</em></h1>
+      <p class="lede">No forms and no calendar maze. Tell a host when and who; they hold a house for you within minutes, day or night.</p>
+      <div class="cta">
+        <a class="btn pri" href="#"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4.5h12v7.5H8l-3.5 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Message a host</a>
+        <a class="btn sec" href="#">Browse the houses</a>
+      </div>
+      <div class="facts"><span><b>2 min</b>average reply</span><span><b>14 days</b>free cancellation</span><span><b>4.9</b>from 2,300 stays</span></div>
+    </div>
+
+    <div class="scene" id="scene">
+      <img src="../_shared/img/arch-3.webp" alt="" decoding="async">
+      <span class="place" aria-hidden="true">Glashus · Lake Vättern</span>
+      <button class="replay" id="replay" type="button" aria-label="Replay the conversation"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7a4.5 4.5 0 1 0 1.4-3.3M2.5 1.8v2.4h2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button>
+      <div class="chat" role="region" aria-label="Example conversation with a Stille host">
+        <div class="c-head">
+          <span class="ava" aria-hidden="true">IL</span>
+          <div class="who"><b>Ingrid, your host</b><small>online</small></div>
+          <span class="more" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.6" fill="currentColor"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="14" cy="9" r="1.6" fill="currentColor"/></svg></span>
+        </div>
+        <div class="feed" id="feed">
+          <!-- the finished conversation, shown without scripts; the script clears it and plays it -->
+          <div class="list" id="list">
+            <span class="date">Today, 09:41</span>
+            <p class="msg bot">Morning! After a quiet few days by the water?</p>
+            <p class="msg me">Yes, two of us. Any weekend in October.</p>
+            <p class="msg bot">The forest house on Siljan is free 17–19 Oct. Fog most mornings, sauna on the jetty.</p>
+            <div class="card"><img src="../_shared/img/arch-1.webp" alt="Concrete house among pines" decoding="async"><div class="in"><b>Tallmo · Lake Siljan</b><small>2 nights · 2 guests · sleeps 4</small><div class="row"><span class="price">€560 <span>total</span></span><span class="add done">Held ✓</span></div></div></div>
+            <p class="msg me">Perfect, hold it for us.</p>
+            <p class="msg bot">Done, it's yours until tonight. Shall I add a breakfast basket for both mornings?</p>
+            <div class="chips"><span>Yes please</span><span>Not this time</span></div>
+          </div>
+        </div>
+        <div class="c-input" aria-hidden="true"><span class="field" id="field">Write a message…</span><span class="send"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9h11M10 5l4 4-4 4" fill="none" stroke="#F3F1EA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = /[?&]preview\b/.test(location.search);
+  const list = document.getElementById('list'), feed = document.getElementById('feed'), field = document.getElementById('field');
+  const scene = document.getElementById('scene'), replay = document.getElementById('replay');
+  if (reduced) return; // the finished conversation stays as written in the HTML
+
+  // the conversation: built from the static HTML so the copy lives in one place
+  const nodes = [...list.children];
+  const SCRIPT = nodes.map((el) => ({ el, who: el.classList.contains('me') || el.classList.contains('chips') ? 'me' : el.classList.contains('date') ? 'sys' : 'bot' }));
+  // timing (ms): typing time grows with message length, like a person
+  const T = { first: 600, typeMin: 650, typePerChar: 9, typeMax: 1500, read: 520, meType: 30, gap: 380, hold: 4200 };
+
+  // ---- pausable waits: stop when the tab is hidden or the chat is off-screen ----
+  let paused = false, onScreen = true, pending = null, timer = null, due = 0, left = 0;
+  const wait = (ms) => new Promise((res) => { pending = res; left = ms; if (!paused) arm(); });
+  function arm(){ due = performance.now() + left; timer = setTimeout(() => { const r = pending; pending = null; timer = null; r && r(); }, left); }
+  function sync(){ const p = document.hidden || !onScreen; if (p === paused) return; paused = p;
+    if (p) { if (timer) { clearTimeout(timer); timer = null; left = Math.max(0, due - performance.now()); } } else if (pending) arm(); }
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; sync(); }, { threshold: .25 }).observe(scene);
+
+  // the list starts at the top; once it is taller than the window it slides up so the newest line stays in view
+  feed.classList.add('live');
+  const follow = () => { const over = Math.max(0, list.offsetHeight - feed.clientHeight); list.style.transform = over ? `translateY(${-over}px)` : ''; };
+  addEventListener('resize', follow);
+  function add(el, pop){
+    list.appendChild(el);
+    follow();
+    if (pop) el.animate([{ opacity: 0, transform: 'translateY(26px) scale(.85)' }, { opacity: 1, transform: 'none' }],
+      { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+  }
+  function typingBubble(){ const t = document.createElement('div'); t.className = 'typing'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<i></i><i></i><i></i>'; return t; }
+
+  let runId = 0;
+  async function play(){
+    const id = ++runId; const alive = () => id === runId;
+    replay.classList.remove('on');
+    list.replaceChildren(); list.style.transition = 'none'; follow(); list.offsetHeight; list.style.transition = ''; field.textContent = 'Write a message…';
+    for (const step of SCRIPT) {
+      if (!alive()) return;
+      const el = step.el; const txt = el.textContent.trim();
+      if (step.who === 'sys') { add(el, false); await wait(T.first); continue; }
+      if (step.who === 'bot') {
+        const dots = typingBubble(); add(dots, true);
+        await wait(Math.min(T.typeMax, T.typeMin + txt.length * T.typePerChar)); if (!alive()) return;
+        dots.remove(); add(el, true);
+        // the "Hold" button on the card gets pressed by the guest a moment later
+        const btn = el.querySelector('.add'); if (btn) { btn.classList.remove('done'); btn.textContent = 'Hold'; }
+        await wait(T.read + txt.length * 4);
+      } else {
+        // the guest's line is typed into the field first, then sent
+        if (el.classList.contains('chips')) { add(el, true); await wait(T.gap); continue; }
+        const prevCard = list.querySelector('.card .add:not(.done)');
+        for (let i = 1; i <= txt.length; i += 2) { field.textContent = txt.slice(0, i); await wait(T.meType); if (!alive()) return; }
+        field.textContent = 'Write a message…';
+        add(el, true);
+        if (prevCard) { await wait(260); prevCard.classList.add('done'); prevCard.textContent = 'Held ✓'; prevCard.animate([{ transform: 'scale(.9)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
+        await wait(T.gap);
+      }
+    }
+    if (!alive()) return;
+    if (preview) { await wait(T.hold); if (alive()) play(); }
+    else replay.classList.add('on');
+  }
+  replay.addEventListener('click', play);
+  // start when the chat is on screen (the first wait is paused until then)
+  play();
+})();
+</script>
+</body>
+</html>

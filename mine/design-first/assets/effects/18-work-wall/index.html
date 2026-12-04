@@ -1,0 +1,273 @@
+<!-- 18 · Auto-scrolling work wall — the whole background is a tilted wall of project cards; columns drift up and down for ever at different speeds, a column under the cursor slows to a crawl, and the headline sits on a soft paper-coloured clearing. Use for: design and brand studios, agencies, photographers, illustrators, galleries, marketplaces with lots of visual work. Tunables: TILT (deg), SPEEDS (px/s per column, sign = direction), COLS by width, HOVER_SLOW, card list WORK, scrim size in .clearing. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosk Studio</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --paper:#f1eee8; --ink:#121212; --soft:#4a4740; --line:rgba(18,18,18,.14);
+  --tomato:#ff5a36; --cobalt:#2b45ff; --lime:#d6f25c; --lilac:#cdbdff; --sand:#e6d3b3;
+  --sans:'Inter', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+  --tilt:-8deg;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+
+/* ---------- the wall ---------- */
+.wallwrap{position:absolute;inset:0;z-index:0;
+  -webkit-mask-image:radial-gradient(ellipse 44% 40% at 50% 52%,rgba(0,0,0,.06) 0,rgba(0,0,0,.1) 50%,#000 100%);mask-image:radial-gradient(ellipse 44% 40% at 50% 52%,rgba(0,0,0,.06) 0,rgba(0,0,0,.1) 50%,#000 100%)}
+.wall{position:absolute;left:50%;top:50%;width:max(150vw,1500px);height:max(170vh,1300px);transform:translate(-50%,-50%) rotate(var(--tilt));
+  display:flex;gap:18px;justify-content:center;z-index:0}
+.col{flex:0 0 var(--cw,250px);display:flex;flex-direction:column;gap:18px;will-change:transform}
+.card{display:block;background:#fff;border-radius:6px;padding:8px 8px 10px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px -14px rgba(0,0,0,.35);transition:transform .4s ease}
+.card img{display:block;width:100%;aspect-ratio:var(--ar,4/5);object-fit:cover;border-radius:3px;background:#ddd}
+.card figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-family:var(--mono);font-size:12px;color:#3d3a35}
+.card figcaption span:last-child{color:#77726a}
+.tile{display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:var(--ar,1/1);border-radius:6px;padding:16px;color:var(--ink)}
+.tile b{font-size:clamp(22px,1.9vw,30px);font-weight:800;line-height:.95;letter-spacing:-.035em}
+.tile small{font-family:var(--mono);font-size:12px;opacity:.92}
+.tile .mark{width:34px;height:34px}
+.t-tomato{background:var(--tomato)} .t-cobalt{background:var(--cobalt);color:#fff} .t-lime{background:var(--lime)}
+.t-lilac{background:var(--lilac)} .t-ink{background:var(--ink);color:var(--paper)} .t-sand{background:var(--sand)}
+.col.slow .card,.col.slow .tile{transform:scale(1.015)}
+.js-off .col{justify-content:center}
+.js-off .col:nth-child(even){padding-top:180px}
+
+/* ---------- clearing under the copy ---------- */
+.clearing{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(241,238,232,.92) 0, rgba(241,238,232,0) 110px),
+    linear-gradient(0deg, rgba(241,238,232,.9) 0, rgba(241,238,232,0) 120px);}
+
+/* ---------- nav ---------- */
+.nav{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,3vw,44px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.03em;background:var(--paper);border-radius:12px;padding:6px 12px 6px 8px;min-height:44px}
+.logo i{width:22px;height:22px;border-radius:5px;background:var(--ink);position:relative}
+.logo i::after{content:"";position:absolute;inset:6px 6px 6px 6px;border-radius:50%;background:var(--tomato)}
+.links{display:flex;gap:6px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(8px)}
+.links a{padding:0 16px;min-height:40px;display:inline-flex;align-items:center;border-radius:999px;font-size:14px;font-weight:500}
+.links a:first-child{background:var(--ink);color:var(--paper)}
+.links a:hover:not(:first-child){background:rgba(18,18,18,.06)}
+.nav-cta{min-height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--line)}
+.menu{display:none}
+
+/* ---------- copy ---------- */
+.copy{position:absolute;z-index:4;left:50%;top:52%;transform:translate(-50%,-50%);width:min(860px,calc(100% - 40px));text-align:center;
+  background:var(--paper);border-radius:42%;box-shadow:0 0 90px 40px var(--paper);padding:8px 0}
+.copy > *{pointer-events:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--tomato)}
+h1{font-weight:800;font-size:clamp(44px,min(6.4vw,10.4svh),100px);line-height:.92;letter-spacing:-.05em;margin:18px 0 20px}
+h1 span{color:var(--cobalt)}
+.lede{font-size:17px;line-height:1.55;color:var(--soft);max-width:31em;margin:0 auto}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+.btn{min-height:52px;padding:0 24px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.btn-main{background:var(--ink);color:var(--paper)}
+.btn-main:hover{background:#000}
+.btn-ghost{background:#fff;border:1px solid var(--line)}
+
+/* ---------- status chips ---------- */
+.chips{position:absolute;z-index:5;left:0;right:0;bottom:20px;display:flex;justify-content:space-between;padding:0 clamp(20px,3vw,44px);pointer-events:none}
+.chip{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid var(--line);font-family:var(--mono);font-size:12px;color:#2b2925}
+button.chip{cursor:pointer;font:inherit;font-family:var(--mono);font-size:12px}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:#1bb36b;box-shadow:0 0 0 4px rgba(27,179,107,.18)}
+.chip svg{width:14px;height:14px}
+.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.is-paused .spin{animation-play-state:paused}
+.js-off .chip-toggle{display:none}
+
+/* intro (JS only) */
+.js .wall{opacity:0;transition:opacity 1.2s ease}
+.js .wall.in{opacity:1}
+.js .wall:not(.in){animation:fsafe 0s 3s forwards}@keyframes fsafe{to{opacity:1}}
+
+@media (max-width:1023px){ .links{display:none} }
+@media (max-width:767px){
+  .nav{padding:14px 16px}
+  .nav-cta{display:none}
+  .menu{display:inline-flex;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;align-items:center;justify-content:center;color:var(--ink)}
+  .wall{width:max(170vw,640px);height:max(150vh,1000px);gap:12px}
+  .col{gap:12px}
+  .card{padding:5px 5px 7px;border-radius:5px}
+  .card figcaption span:last-child{display:none}
+  .tile{padding:10px}
+  .tile b{font-size:17px}
+  .tile .mark{width:22px;height:22px}
+  .clearing{background:
+    linear-gradient(180deg, rgba(241,238,232,.95) 0, rgba(241,238,232,0) 90px),
+    linear-gradient(0deg, rgba(241,238,232,.95) 0, rgba(241,238,232,0) 100px);}
+  h1{font-size:clamp(40px,11.6vw,50px);margin:14px 0 14px}
+  .copy{box-shadow:0 0 50px 30px var(--paper);border-radius:36%}
+  .wallwrap{-webkit-mask-image:radial-gradient(ellipse 70% 36% at 50% 51%,rgba(0,0,0,.06) 0,rgba(0,0,0,.1) 55%,#000 100%);mask-image:radial-gradient(ellipse 70% 36% at 50% 51%,rgba(0,0,0,.06) 0,rgba(0,0,0,.1) 55%,#000 100%)}
+  .lede{font-size:15px;max-width:21em}
+  .actions{margin-top:22px}
+  .btn{min-height:48px;padding:0 20px;font-size:14px}
+  .chips{bottom:14px;padding:0 16px}
+  .chip-count{display:none}
+  .chips{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .wall{opacity:1;transition:none}
+  .spin{animation:none}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="wallwrap"><div class="wall" id="wall" aria-hidden="true">
+    <!-- the static wall is in the HTML (shown without scripts); the script fills the columns from WORK -->
+    <div class="col"><figure class="card" style="--ar:4/5"><img src="../_shared/img/arch-1.webp" alt=""><figcaption><span>Northfold Hotel</span><span>Identity</span></figcaption></figure><div class="tile t-tomato"><small>Packaging · 2025</small><b>Mossbank Dairy</b></div><figure class="card" style="--ar:1/1"><img src="../_shared/img/film-4.webp" alt=""><figcaption><span>Casa Branca</span><span>Website</span></figcaption></figure></div>
+    <div class="col"><div class="tile t-cobalt" style="--ar:4/5"><small>Type system</small><b>Oda Records</b></div><figure class="card" style="--ar:3/4"><img src="../_shared/img/film-1.webp" alt=""><figcaption><span>Tidewater Fest</span><span>Campaign</span></figcaption></figure><figure class="card"><img src="../_shared/img/arch-3.webp" alt=""><figcaption><span>Lakeglass</span><span>Website</span></figcaption></figure></div>
+    <div class="col"><figure class="card" style="--ar:1/1"><img src="../_shared/img/film-3.webp" alt=""><figcaption><span>Fennel &amp; Fig</span><span>Menus</span></figcaption></figure><div class="tile t-lime"><small>Naming · Identity</small><b>Lumo Bikes</b></div><figure class="card"><img src="../_shared/img/fjord-2.webp" alt=""><figcaption><span>Snowfield</span><span>Booking</span></figcaption></figure></div>
+    <div class="col"><figure class="card" style="--ar:3/4"><img src="../_shared/img/film-2.webp" alt=""><figcaption><span>Motel Rialto</span><span>Signage</span></figcaption></figure><div class="tile t-ink"><small>Wayfinding</small><b>Pier 9 Cinema</b></div><figure class="card"><img src="../_shared/img/arch-2.webp" alt=""><figcaption><span>Kaya Ceramics</span><span>Retail</span></figcaption></figure></div>
+    <div class="col"><div class="tile t-lilac" style="--ar:4/5"><small>Campaign · 2024</small><b>Brightline Clinics</b></div><figure class="card"><img src="../_shared/img/film-6.webp" alt=""><figcaption><span>Halvorsen Ferries</span><span>Identity</span></figcaption></figure><figure class="card" style="--ar:1/1"><img src="../_shared/img/fjord-3.webp" alt=""><figcaption><span>Polar Night</span><span>Festival</span></figcaption></figure></div>
+    <div class="col"><figure class="card"><img src="../_shared/img/film-5.webp" alt=""><figcaption><span>Low Tide Club</span><span>Posters</span></figcaption></figure><div class="tile t-sand"><small>Editorial</small><b>Atlas Paper Co.</b></div><figure class="card" style="--ar:3/4"><img src="../_shared/img/fjord-1.webp" alt=""><figcaption><span>Fjordrail</span><span>App</span></figcaption></figure></div>
+    <div class="col"><div class="tile t-tomato" style="--ar:4/5"><small>Identity</small><b>Kettle Hall</b></div><figure class="card" style="--ar:1/1"><img src="../_shared/img/arch-1.webp" alt=""><figcaption><span>Moss House</span><span>Website</span></figcaption></figure><figure class="card"><img src="../_shared/img/film-4.webp" alt=""><figcaption><span>Rua Clara</span><span>Book</span></figcaption></figure></div>
+  </div></div>
+  <div class="clearing"></div>
+
+  <nav class="nav">
+    <a class="logo" href="#" aria-label="Kiosk Studio home"><i></i>kiosk</a>
+    <div class="links"><a href="#">Work</a><a href="#">Studio</a><a href="#">Services</a><a href="#">Journal</a></div>
+    <a class="nav-cta" href="#">hello@kiosk.studio</a>
+    <button class="menu" aria-label="Open menu"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 1h18M0 6h18M0 11h18"/></svg></button>
+  </nav>
+
+  <div class="copy">
+    <p class="eyebrow"><i></i>Brand &amp; digital studio · Rotterdam</p>
+    <h1>Work that earns <br><span>a second look.</span></h1>
+    <p class="lede">Identities, websites and campaigns for people who make things: dairies, ferries, record labels and small hotels.</p>
+    <div class="actions">
+      <a class="btn btn-main" href="#">See all work <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
+      <a class="btn btn-ghost" href="#">Start a project</a>
+    </div>
+  </div>
+
+  <div class="chips">
+    <span class="chip chip-count"><span class="dot"></span>312 projects since 2011</span>
+    <button class="chip chip-toggle" id="toggle" type="button" aria-pressed="false"><svg class="spin" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 7a5 5 0 1 1-1.5-3.6"/><path d="M12 1.5V4H9.5"/></svg><span id="toggleLabel">Auto-scroll on · pause</span></button>
+  </div>
+</section>
+
+<script>
+(() => {
+  const IMG = '../_shared/img/';
+  // p: photo card, t: colour tile. ar = aspect ratio.
+  const WORK = [
+    {p:'arch-1', n:'Northfold Hotel', k:'Identity', ar:'4/5'}, {t:'tomato', n:'Mossbank Dairy', k:'Packaging · 2025'},
+    {p:'film-4', n:'Casa Branca', k:'Website', ar:'1/1'}, {t:'cobalt', n:'Oda Records', k:'Type system', ar:'4/5'},
+    {p:'film-1', n:'Tidewater Fest', k:'Campaign', ar:'3/4'}, {p:'arch-3', n:'Lakeglass', k:'Website'},
+    {p:'film-3', n:'Fennel & Fig', k:'Menus', ar:'1/1'}, {t:'lime', n:'Lumo Bikes', k:'Naming · Identity'},
+    {p:'fjord-2', n:'Snowfield', k:'Booking'}, {p:'film-2', n:'Motel Rialto', k:'Signage', ar:'3/4'},
+    {t:'ink', n:'Pier 9 Cinema', k:'Wayfinding'}, {p:'arch-2', n:'Kaya Ceramics', k:'Retail'},
+    {t:'lilac', n:'Brightline Clinics', k:'Campaign · 2024', ar:'4/5'}, {p:'film-6', n:'Halvorsen Ferries', k:'Identity'},
+    {p:'fjord-3', n:'Polar Night', k:'Festival', ar:'1/1'}, {p:'film-5', n:'Low Tide Club', k:'Posters'},
+    {t:'sand', n:'Atlas Paper Co.', k:'Editorial'}, {p:'fjord-1', n:'Fjordrail', k:'App', ar:'3/4'},
+    {t:'tomato', n:'Kettle Hall', k:'Identity', ar:'4/5'}, {p:'arch-1', n:'Moss House', k:'Website', ar:'1/1'},
+    {t:'lime', n:'Greenroom FM', k:'Radio identity', ar:'4/5'}, {p:'film-4', n:'Rua Clara', k:'Book'}
+  ];
+  const SPEEDS = [34, -46, 40, -30, 44, -38, 36];     // px per second, + = down, − = up
+  const COLS = () => innerWidth >= 1024 ? 7 : innerWidth >= 768 ? 6 : 4;
+  const CARDS_PER_COL = 5, HOVER_SLOW = .12;
+  const MARKS = ['<circle cx="12" cy="12" r="10"/>', '<path d="M2 22 12 2l10 20z"/>', '<rect x="2" y="2" width="20" height="20" rx="3"/>', '<path d="M2 12h20M12 2v20"/>'];
+
+  const wall = document.getElementById('wall'), hero = document.getElementById('hero');
+  const toggle = document.getElementById('toggle'), toggleLabel = document.getElementById('toggleLabel');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  let cols = [], key = '';
+
+  const cardHTML = (w, i) => w.p
+    ? `<a class="card" href="#" tabindex="-1" style="--ar:${w.ar || '4/3'}"><img src="${IMG + w.p}.webp" alt="" decoding="async"><figcaption><span>${w.n}</span><span>${w.k}</span></figcaption></a>`
+    : `<a class="tile t-${w.t}" href="#" tabindex="-1" style="--ar:${w.ar || '1/1'}"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${MARKS[i % MARKS.length]}</svg><span><small>${w.k}</small><br><b>${w.n}</b></span></a>`;
+
+  function build(){
+    const n = COLS(), k = n + ':' + Math.round(innerWidth / 50);
+    if (k === key) return; key = k;
+    wall.innerHTML = '';
+    const ww = wall.offsetWidth, gap = parseFloat(getComputedStyle(wall).gap) || 18;
+    const cw = Math.floor((ww - gap * (n - 1)) / n);
+    wall.style.setProperty('--cw', cw + 'px');
+    cols = [];
+    for (let c = 0; c < n; c++){
+      const col = document.createElement('div'); col.className = 'col';
+      let set = '';
+      for (let j = 0; j < CARDS_PER_COL; j++){ const idx = (c * 3 + j * 7) % WORK.length; set += cardHTML(WORK[idx], c + j); }
+      col.innerHTML = set;
+      wall.appendChild(col);
+      cols.push({el: col, set, speed: SPEEDS[c % SPEEDS.length], f: 1, target: 1, y: 0, h: 0});
+    }
+    measure();
+    cols.forEach(cl => {
+      cl.el.addEventListener('pointerenter', () => { cl.target = HOVER_SLOW; cl.el.classList.add('slow'); });
+      cl.el.addEventListener('pointerleave', () => { cl.target = 1; cl.el.classList.remove('slow'); });
+    });
+  }
+  // one set's height; repeat the set until the column covers the wall twice over (seamless modulo)
+  function measure(){
+    const wh = wall.offsetHeight, gap = parseFloat(getComputedStyle(cols[0].el).gap) || 18;
+    cols.forEach(cl => {
+      cl.el.innerHTML = cl.set;
+      cl.h = cl.el.scrollHeight + gap;
+      const reps = Math.ceil(wh / cl.h) + 1;
+      cl.el.innerHTML = cl.set.repeat(reps + 1);
+      cl.y = Math.random() * cl.h;
+    });
+  }
+
+  // ---------- loop ----------
+  let running = !reduced, visible = true, raf = 0, last = 0, ramp = 0;
+  function tick(t){
+    raf = 0;
+    const dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t;
+    ramp = Math.min(1, ramp + dt / 1.4);                  // ease in from standstill after load
+    const e = ramp * ramp * (3 - 2 * ramp);
+    cols.forEach(cl => {
+      cl.f += (cl.target - cl.f) * Math.min(1, dt * 5);
+      cl.y = (cl.y + cl.speed * cl.f * e * dt) % cl.h; if (cl.y < 0) cl.y += cl.h;
+      cl.el.style.transform = `translate3d(0,${(cl.y - cl.h).toFixed(2)}px,0)`;
+    });
+    if (running && visible && !document.hidden) raf = requestAnimationFrame(tick);
+  }
+  const start = () => { if (!raf && running && visible && !document.hidden){ last = 0; raf = requestAnimationFrame(tick); } };
+  const paint = () => cols.forEach(cl => cl.el.style.transform = `translate3d(0,${(cl.y - cl.h).toFixed(2)}px,0)`);
+
+  function setRunning(on){
+    running = on; hero.classList.toggle('is-paused', !on);
+    toggle.setAttribute('aria-pressed', String(!on));
+    toggleLabel.textContent = on ? 'Auto-scroll on · pause' : 'Paused · play';
+    if (on) start();
+  }
+  toggle.addEventListener('click', () => setRunning(!running));
+  if (reduced) setRunning(false);
+
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; start(); }).observe(hero);
+  document.addEventListener('visibilitychange', start);
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); paint(); }, 150); });
+
+  // preview: every few seconds one column is "hovered" and slows down, to show the interaction
+  if (PREVIEW && !reduced){
+    let k = 0;
+    setInterval(() => {
+      cols.forEach(cl => { cl.target = 1; cl.el.classList.remove('slow'); });
+      const cl = cols[[1, 4, 2, 5][k++ % 4] % cols.length];
+      if (cl){ cl.target = HOVER_SLOW; cl.el.classList.add('slow'); setTimeout(() => { cl.target = 1; cl.el.classList.remove('slow'); }, 2200); }
+    }, 4000);
+  }
+
+  const go = () => { build(); paint(); wall.classList.add('in'); start(); };
+  if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).catch(() => {}).then(go); else go();
+})();
+</script>
+</body>
+</html>

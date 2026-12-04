@@ -1,0 +1,305 @@
+<!-- 09 · Tilted product UI — a real HTML dashboard sits under the headline tipped back in 3D (rotateX 32°); as the page scrolls the first 400 px it lowers flat in front of the reader, its shadow deepening. Use for: SaaS, apps, dashboards, any product whose interface is the proof. Tunables: TILT (start angle), SCALE0, RANGE (scroll px to flatten), perspective in .stage, glow colours in .glow. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadence — scheduling for physiotherapy clinics</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --bg:#F4F3F9; --panel:#FFFFFF; --ink:#16122B; --ink-2:#4B4664; --ink-3:#6E6987; --line:#E4E1EF; --soft:#F7F6FC;
+  --violet:#5233E8; --violet-2:#7C64FF; --violet-soft:#ECE8FF;
+  --mint:#167A5D; --mint-soft:#DDF4EA; --peach:#B9502B; --peach-soft:#FDE8DF; --sky:#2468B8; --sky-soft:#E1EEFC;
+  --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --p:0; /* scroll progress 0..1, set by JS */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+
+nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.025em}
+.logo svg{width:28px;height:28px}
+.links{display:flex;gap:4px;font-size:15px;color:var(--ink-2)}
+.links a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:10px}
+.links a:hover{color:var(--ink);background:rgba(22,18,43,.05)}
+.nav-r{display:flex;gap:6px;align-items:center}
+.nav-r .in{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s,box-shadow .2s,transform .2s var(--ease)}
+.btn.pri{background:var(--violet);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 20px -8px rgba(82,51,232,.6)}
+.btn.pri:hover{background:#4527D6;transform:translateY(-1px)}
+.btn.sec{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 2px 4px rgba(22,18,43,.05)}
+.btn.sec:hover{box-shadow:0 0 0 1px #CFCAE3,0 4px 10px rgba(22,18,43,.08)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+.btn svg{width:16px;height:16px}
+
+/* ---------- hero copy ---------- */
+.hero{text-align:center;padding-top:clamp(20px,5.5svh,64px)}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--panel);box-shadow:0 0 0 1px var(--line);font-size:13px;color:var(--ink-2)}
+.pill b{background:var(--violet-soft);color:var(--violet);font-weight:600;padding:3px 9px;border-radius:999px;font-size:12px}
+h1{font-weight:650;font-size:min(5.6vw,8svh,82px);line-height:1.02;letter-spacing:-.045em;margin:clamp(14px,2.6svh,26px) auto 0;max-width:13em;text-wrap:balance}
+h1 span{color:var(--violet);display:block}
+.sub{font-size:min(19px,2.6svh + 2px);line-height:1.55;color:var(--ink-2);max-width:36em;margin:clamp(12px,2.2svh,22px) auto 0;text-wrap:pretty}
+.cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:clamp(18px,3.4svh,34px)}
+.note{margin-top:14px;font-size:13px;color:var(--ink-3)}
+
+/* ---------- the tilted stage ---------- */
+.stage{position:relative;perspective:1500px;perspective-origin:50% 0;margin:clamp(34px,6svh,64px) auto 0;width:min(1180px,100%)}
+.glow{position:absolute;left:8%;right:8%;top:6%;height:70%;border-radius:50%;filter:blur(60px);z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(124,100,255,.55),rgba(124,100,255,0)),radial-gradient(40% 60% at 80% 60%,rgba(47,127,216,.35),transparent);
+  opacity:calc(1 - var(--p) * .45);transform:translateY(calc(var(--p) * 60px))}
+.screen{--tilt:32deg;--s0:.86;
+  transform-origin:50% 0;transform:rotateX(calc(var(--tilt) * (1 - var(--p)))) scale(calc(var(--s0) + (1 - var(--s0)) * var(--p)));
+  border-radius:18px;background:var(--panel);overflow:hidden;font-size:calc(min(1180px,100vw - 64px) / 82);
+  box-shadow:0 0 0 1px rgba(22,18,43,.08),0 calc(30px + 50px * var(--p)) calc(60px + 60px * var(--p)) calc(-30px - 10px * var(--p)) rgba(40,24,120,calc(.28 + .2 * var(--p))),0 2px 6px rgba(22,18,43,.06);
+  will-change:transform}
+.screen *{line-height:1.35}
+.screen{text-align:left}
+
+/* dashboard internals — sized in em so the whole UI scales as one picture */
+.app{display:grid;grid-template-columns:13.5em 1fr;min-height:46em;color:var(--ink)}
+.side{background:var(--soft);border-right:1px solid var(--line);padding:1.3em 1em;display:flex;flex-direction:column;gap:.25em}
+.side .brand{display:flex;align-items:center;gap:.6em;font-weight:700;font-size:1.05em;margin:0 .5em 1.3em}
+.side .brand i{width:1.4em;height:1.4em;border-radius:.45em;background:var(--violet)}
+.side a{display:flex;align-items:center;justify-content:space-between;padding:.55em .7em;border-radius:.6em;font-size:.95em;color:var(--ink-2)}
+.side a.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.side a b{font-size:.8em;background:var(--violet);color:#fff;border-radius:1em;padding:.05em .55em;font-weight:600}
+.side .clinic{margin-top:auto;padding:.8em;border-radius:.7em;background:var(--panel);box-shadow:0 0 0 1px var(--line);font-size:.85em}
+.side .clinic small{display:block;color:var(--ink-3);font-size:.9em}
+.body{padding:1.3em 1.6em;display:flex;flex-direction:column;gap:1.1em;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.top h2{font-size:1.45em;font-weight:650;letter-spacing:-.02em}
+.top h2 small{display:block;font-size:.55em;font-weight:500;color:var(--ink-3);letter-spacing:0}
+.seg{display:flex;background:var(--soft);border-radius:.6em;padding:.2em;box-shadow:0 0 0 1px var(--line);font-size:.85em}
+.seg span{padding:.35em .9em;border-radius:.45em;color:var(--ink-3)}
+.seg span.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.top .new{background:var(--violet);color:#fff;font-weight:600;font-size:.85em;padding:.55em 1em;border-radius:.6em}
+.top-r{display:flex;align-items:center;gap:.8em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.9em}
+.stat{border-radius:.8em;box-shadow:0 0 0 1px var(--line);padding:.9em 1em}
+.stat small{font-size:.8em;color:var(--ink-3);display:block}
+.stat b{font-size:1.75em;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:block;margin-top:.15em}
+.stat .of{font-size:.5em;color:var(--ink-3);font-weight:500}
+.stat em{font-style:normal;font-size:.78em;font-weight:600;color:var(--mint)}
+.stat .meter{height:.35em;border-radius:1em;background:var(--violet-soft);margin-top:.55em;overflow:hidden}
+.stat .meter i{display:block;height:100%;width:96%;background:var(--violet);border-radius:1em}
+.grid2{display:grid;grid-template-columns:1fr 17em;gap:1.1em;min-height:0}
+.cal{border-radius:.8em;box-shadow:0 0 0 1px var(--line);padding:.8em;display:grid;grid-template-columns:3.4em repeat(4,1fr);grid-template-rows:1.9em repeat(10,2.05em);column-gap:.5em;font-size:1em}
+.cal .h{font-size:.8em;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:.4em}
+.cal .h i{width:1.5em;height:1.5em;border-radius:50%;display:inline-block}
+.cal .t{font-family:var(--mono);font-size:.72em;color:var(--ink-3);border-top:1px solid var(--line);padding-top:.15em}
+.ap{border-radius:.5em;padding:.35em .55em;font-size:.78em;margin:.15em 0;overflow:hidden;border-left:.28em solid}
+.ap b{display:block;font-weight:600;font-size:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap span{color:var(--ink-2);font-size:.92em;white-space:nowrap}
+.ap.v{background:var(--violet-soft);border-color:var(--violet)} .ap.m{background:var(--mint-soft);border-color:var(--mint)}
+.ap.p{background:var(--peach-soft);border-color:var(--peach)} .ap.s{background:var(--sky-soft);border-color:var(--sky)}
+.ap{position:relative;z-index:1}
+.ap.f::after{content:"";position:absolute;right:.55em;top:.55em;width:.55em;height:.55em;border-radius:50%;background:var(--mint);box-shadow:0 0 0 .22em rgba(22,122,93,.18)}
+.now{grid-column:2/-1;grid-row:5;align-self:start;height:2px;background:var(--peach);position:relative;margin-top:1.1em;z-index:0}
+.now::before{content:"";position:absolute;left:-.3em;top:-.25em;width:.55em;height:.55em;border-radius:50%;background:var(--peach)}
+.right{display:flex;flex-direction:column;gap:1.1em}
+.card{border-radius:.8em;box-shadow:0 0 0 1px var(--line);padding:.9em 1em}
+.card h3{font-size:.9em;font-weight:650;display:flex;justify-content:space-between;align-items:center;margin-bottom:.6em}
+.card h3 small{font-weight:500;color:var(--ink-3);font-size:.9em}
+.wl{display:flex;align-items:center;gap:.6em;padding:.45em 0;border-top:1px solid var(--line);font-size:.85em}
+.wl:first-of-type{border-top:0}
+.wl i{width:1.9em;height:1.9em;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:.8em;font-weight:700;color:#fff}
+.wl div{flex:1;min-width:0}
+.wl small{display:block;color:var(--ink-3);font-size:.9em}
+.tag{font-size:.78em;font-weight:600;padding:.2em .6em;border-radius:1em;background:var(--mint-soft);color:#13765A;white-space:nowrap}
+.tag.w{background:var(--soft);color:var(--ink-3);box-shadow:0 0 0 1px var(--line)}
+.bars{display:flex;align-items:flex-end;gap:.45em;height:5.6em;padding-top:.3em}
+.bars i{flex:1;border-radius:.3em .3em .1em .1em;background:var(--violet-soft)}
+.bars i.on{background:var(--violet)}
+.days{display:flex;gap:.45em;font-family:var(--mono);font-size:.68em;color:var(--ink-3);margin-top:.35em}
+.days span{flex:1;text-align:center}
+
+/* ---------- after the hero: room to scroll ---------- */
+.logos{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 44px;margin:72px auto 0;color:var(--ink-3);font-weight:650;font-size:17px;letter-spacing:-.02em}
+.logos p{width:100%;text-align:center;font-weight:500;font-size:13px;letter-spacing:0;margin-bottom:4px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:56px 0 120px}
+.feat{background:var(--panel);border-radius:16px;padding:26px;box-shadow:0 0 0 1px var(--line)}
+.feat b{display:block;font-size:18px;letter-spacing:-.02em;margin-bottom:6px}
+.feat p{color:var(--ink-2);font-size:15px}
+
+@media (max-height:740px) and (min-width:768px){ .note{display:none} }
+@media (max-width:1000px){ .links{display:none} }
+@media (max-width:767px){
+  .wrap{padding:0 18px}
+  nav{height:64px}
+  .nav-r .in{display:none}
+  .hero{padding-top:22px}
+  h1{font-size:min(10.6vw,6.4svh,44px);letter-spacing:-.04em}
+  .sub{font-size:16px}
+  .cta .btn{flex:1 1 100%}
+  .note{font-size:13px}
+  .stage{perspective:900px;margin-top:36px}
+  .screen{--tilt:15deg;--s0:.92;font-size:13px;border-radius:16px}
+  .app{grid-template-columns:1fr;min-height:0}
+  .side,.right,.seg,.top .new{display:none}
+  .body{padding:14px;gap:12px}
+  .top h2{font-size:18px}
+  .top h2 small{font-size:12px}
+  .stat .of{font-size:12px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:10px 12px}
+  .stat small{font-size:12px}
+  .stat b{font-size:22px}
+  .stat em{font-size:12px}
+  .grid2{grid-template-columns:1fr}
+  .cal{grid-template-columns:44px 1fr 1fr;grid-template-rows:26px repeat(10,30px);padding:8px}
+  .cal .c3,.cal .c4{display:none}
+  .cal .t,.cal .h{font-size:12px}
+  .ap{font-size:12px}
+  .ap span{display:none}
+  .now{grid-column:2/-1}
+  .logos{gap:10px 26px;font-size:15px;margin-top:48px}
+  .feats{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){ :root{--p:1!important} .screen{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Cadence home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#5233E8"/><path d="M7 17c2.2 0 2.6-6 4.8-6s2.6 6 4.6 6 2.4-4 4.6-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Cadence
+    </a>
+    <div class="links"><a href="#">Product</a><a href="#">For clinics</a><a href="#">Pricing</a><a href="#">Stories</a></div>
+    <div class="nav-r"><a class="in" href="#">Sign in</a><a class="btn sec sm" href="#">Book a demo</a></div>
+  </nav>
+
+  <header class="hero">
+    <span class="pill"><b>New</b> Waitlist autofill for group classes</span>
+    <h1>Fewer empty slots. <span>More people moving again.</span></h1>
+    <p class="sub">Cadence fills cancellations from your waitlist, sends the exercise plan after every session and keeps each physio's day on one calm screen.</p>
+    <div class="cta">
+      <a class="btn pri" href="#">Try Cadence free <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn sec" href="#">See a clinic's day</a>
+    </div>
+    <p class="note">14 days free · no card · moves your bookings over for you</p>
+
+    <div class="stage" id="stage">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="screen" id="screen" role="img" aria-label="Cadence dashboard: Thursday's schedule for four physiotherapists, 46 of 48 slots booked, 7 filled from the waitlist.">
+        <div class="app" aria-hidden="true">
+          <aside class="side">
+            <div class="brand"><i></i>Cadence</div>
+            <a class="on">Today</a><a>Calendar</a><a>Patients</a><a>Waitlist <b>7</b></a><a>Exercise plans</a><a>Reports</a><a>Settings</a>
+            <div class="clinic">Harbourside Physio<small>4 rooms · 6 staff</small></div>
+          </aside>
+          <div class="body">
+            <div class="top">
+              <h2><small>Thursday</small>12 March</h2>
+              <div class="top-r"><div class="seg"><span class="on">Day</span><span>Week</span><span>Month</span></div><span class="new">+ New booking</span></div>
+            </div>
+            <div class="stats">
+              <div class="stat"><small>Booked today</small><b>46<span class="of"> / 48</span></b><div class="meter"><i></i></div></div>
+              <div class="stat"><small>Filled from waitlist</small><b>7</b><em>+3 vs last Thu</em></div>
+              <div class="stat"><small>No-shows</small><b>1</b><em>−2 with reminders</em></div>
+              <div class="stat"><small>Plans sent</small><b>39</b><em>all within 10 min</em></div>
+            </div>
+            <div class="grid2">
+              <div class="cal">
+                <span></span>
+                <span class="h"><i style="background:#5233E8"></i>Maya R.</span>
+                <span class="h"><i style="background:#167A5D"></i>Tom E.</span>
+                <span class="h c3"><i style="background:#B9502B"></i>Priya S.</span>
+                <span class="h c4"><i style="background:#2468B8"></i>Leon K.</span>
+                <span class="t" style="grid-row:2">08:00</span><span class="t" style="grid-row:4">09:00</span><span class="t" style="grid-row:6">10:00</span><span class="t" style="grid-row:8">11:00</span><span class="t" style="grid-row:10">12:00</span>
+                <div class="ap v" style="grid-column:2;grid-row:2/4"><b>Ana Duarte</b><span>Knee rehab · 45m</span></div>
+                <div class="ap v f" style="grid-column:2;grid-row:4/6"><b>Ben Okafor</b><span>Shoulder · 45m</span></div>
+                <div class="ap v" style="grid-column:2;grid-row:7/9"><b>Clara Wynn</b><span>Post-op ACL · 60m</span></div>
+                <div class="ap v" style="grid-column:2;grid-row:9/11"><b>Dev Patel</b><span>Running gait</span></div>
+                <div class="ap m" style="grid-column:3;grid-row:2/3"><b>Group: Pilates</b></div>
+                <div class="ap m" style="grid-column:3;grid-row:3/6"><b>Ellis Hart</b><span>Lower back · 60m</span></div>
+                <div class="ap m f" style="grid-column:3;grid-row:6/8"><b>Fay Nguyen</b><span>Ankle · 45m</span></div>
+                <div class="ap m" style="grid-column:3;grid-row:9/12"><b>Gus Romano</b><span>Hip · 60m</span></div>
+                <div class="ap p c3" style="grid-column:4;grid-row:2/4"><b>Hana Ito</b><span>Neck · 45m</span></div>
+                <div class="ap p c3" style="grid-column:4;grid-row:5/7"><b>Ivo Brandt</b><span>Tennis elbow</span></div>
+                <div class="ap p c3" style="grid-column:4;grid-row:8/10"><b>Jo Kemp</b><span>Pregnancy · 45m</span></div>
+                <div class="ap s c4" style="grid-column:5;grid-row:3/5"><b>Kai Moreau</b><span>Sports massage</span></div>
+                <div class="ap s f c4" style="grid-column:5;grid-row:6/8"><b>Lena Fox</b><span>Knee · 45m</span></div>
+                <div class="ap s c4" style="grid-column:5;grid-row:8/11"><b>Max Ortiz</b><span>Return to run</span></div>
+                <div class="now"></div>
+              </div>
+              <div class="right">
+                <div class="card">
+                  <h3>Waitlist <small>auto-fill on</small></h3>
+                  <div class="wl"><i style="background:#167A5D">NS</i><div>Nora Silva<small>any morning · knee</small></div><span class="tag">Booked 09:00</span></div>
+                  <div class="wl"><i style="background:#B9502B">OB</i><div>Omar Bell<small>after 16:00</small></div><span class="tag">Booked 10:30</span></div>
+                  <div class="wl"><i style="background:#2468B8">PL</i><div>Pia Lund<small>Tom only</small></div><span class="tag w">Waiting</span></div>
+                  <div class="wl"><i style="background:#5233E8">RQ</i><div>Rui Quintas<small>Fri or Sat</small></div><span class="tag w">Waiting</span></div>
+                </div>
+                <div class="card">
+                  <h3>Bookings this week <small>212</small></h3>
+                  <div class="bars"><i style="height:62%"></i><i style="height:78%"></i><i style="height:70%"></i><i class="on" style="height:96%"></i><i style="height:84%"></i><i style="height:40%"></i><i style="height:18%"></i></div>
+                  <div class="days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="logos" aria-label="Clinics using Cadence">
+    <p>Running the day at 640 clinics</p>
+    <span>Northbank Physio</span><span>Kinetic Lab</span><span>Moor &amp; Mend</span><span>Stride Clinic</span><span>Hollow Lane Rehab</span>
+  </section>
+  <section class="feats">
+    <div class="feat"><b>Cancellations refill themselves</b><p>A slot opens, the right person on the waitlist gets a text and books it in two taps.</p></div>
+    <div class="feat"><b>Plans leave with the patient</b><p>Exercises, sets and a short video arrive before they reach the car park.</p></div>
+    <div class="feat"><b>One calm screen per physio</b><p>Notes, history and the next three patients, without tab juggling between sessions.</p></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement, screen = document.getElementById('screen');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = /[?&]preview\b/.test(location.search);
+  if (reduced) return; // CSS sets --p:1, the UI lies flat
+
+  const RANGE = 400;                       // px of scroll that take the screen from tilted to flat
+  const smooth = (x) => x * x * (3 - 2 * x);
+  let target = 0, cur = 0, raf = 0;
+  const read = () => { target = Math.min(1, Math.max(0, scrollY / RANGE)); if (!raf) raf = requestAnimationFrame(tick); };
+  function tick(){
+    cur += (target - cur) * 0.14;          // a little lag reads as weight
+    if (Math.abs(target - cur) < 0.001) cur = target;
+    root.style.setProperty('--p', smooth(cur).toFixed(4));
+    raf = cur !== target ? requestAnimationFrame(tick) : 0;
+  }
+  addEventListener('scroll', read, { passive: true });
+  read();
+
+  // entrance: the screen rises into its tilted pose once (transform lives on the stage, so the tilt stays CSS-driven)
+  document.getElementById('stage').animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 1100, delay: 150, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' });
+
+  // ?preview: the gallery iframe cannot scroll, so scroll the page by script: down, hold flat, back up, hold tilted
+  if (preview) {
+    const CYCLE = 7000;
+    let t0 = performance.now(), last = t0, acc = 0;
+    const loop = (now) => {
+      if (!document.hidden) acc += Math.min(64, now - last); last = now;
+      const k = (acc % CYCLE) / CYCLE;     // 0–.15 hold tilted, .15–.45 down, .45–.7 hold flat, .7–.9 up, .9–1 hold
+      const seg = k < .15 ? 0 : k < .45 ? (k - .15) / .3 : k < .7 ? 1 : k < .9 ? 1 - (k - .7) / .2 : 0;
+      const y = smooth(seg) * RANGE;
+      scrollTo(0, y);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

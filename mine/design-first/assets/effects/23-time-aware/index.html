@@ -1,0 +1,289 @@
+<!-- 23 · Time-aware hero — the first screen follows the venue's clock: the sky, sun or moon, stars, the city's lit windows and the terrace lights all come from the current hour, and the greeting, the "what's on now" line and a day timeline change with it. Use for: cafés, bars, restaurants, hotels, spas, shops and services with opening hours or a day rhythm. Tunables: SKY keyframes (hour → colours), GREETINGS, SERVICES (timeline), TZ (venue time zone), text colour picked by contrast, preview speed DAY_MS, ?time=HH:MM to pin a time. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Altana Rooftop</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  /* static fallback = early evening; the script rewrites all of these from the clock */
+  --sky-top:#2c2d6b; --sky-mid:#8a4a7e; --sky-bot:#e0795a; --far:#4d3a5c; --near:#241a34; --win:#3a2c48; --lit:#ffd27a;
+  --fg:#fbf6ee; --fg-soft:rgba(251,246,238,.82); --fg-inv:#17142a; --night:0;
+  --mono:'JetBrains Mono', ui-monospace, monospace; --sans:'Inter', system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#17142a;font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;isolation:isolate;color:var(--fg);background-color:var(--sky-top)}
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 58%,var(--sky-bot) 86%)}
+.stars{position:absolute;inset:0 0 30% 0;width:100%;height:70%;opacity:var(--night)}
+.stars circle{fill:#fff}
+.body{position:absolute;left:0;top:0;width:var(--d,86px);height:var(--d,86px);margin:calc(var(--d,86px) / -2) 0 0 calc(var(--d,86px) / -2);border-radius:50%;will-change:transform}
+.sun{background:radial-gradient(circle,#fff7d6 0,#ffd98a 45%,#ffb25c 70%,rgba(255,178,92,0) 72%);box-shadow:0 0 120px 40px rgba(255,200,120,.35);transform:translate(78vw,62svh)}
+.moon{--d:56px;background:radial-gradient(circle at 38% 38%,#fffbea 0,#ece6cf 60%,#d8d0b5 100%);box-shadow:0 0 60px 14px rgba(240,236,214,.22);opacity:0}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 70% 60%,rgba(0,0,0,.08) 0 10%,transparent 11%),radial-gradient(circle at 40% 70%,rgba(0,0,0,.06) 0 7%,transparent 8%)}
+
+.city{position:absolute;left:0;right:0;bottom:calc(clamp(92px,13svh,128px) - 4px);width:100%;height:min(34svh,40vw);display:block}
+.city .far{fill:var(--far)} .city .near{fill:var(--near)}
+.city .wins rect{fill:var(--win);transition:fill .5s}
+.city .wins rect.on{fill:var(--lit)}
+.city .wins rect.clock{fill:#f3e6c4}
+
+/* terrace foreground */
+.terrace{position:absolute;left:0;right:0;bottom:0;height:clamp(92px,13svh,128px);background:#0f0d1a;z-index:3}
+.terrace::before{content:"";position:absolute;left:0;right:0;top:-6px;height:6px;background:#1c1828}
+.lights{--lh:clamp(110px,16svh,170px);--post:22svh;position:absolute;left:0;right:0;width:100%;height:var(--lh);z-index:2;overflow:visible;
+  bottom:calc(clamp(92px,13svh,128px) + var(--post) - var(--lh) * .7)}
+.lights path{fill:none;stroke:#0f0d1a;stroke-width:1.4}
+.lights circle{fill:#fff1c9;opacity:calc(.25 + var(--night) * .75)}
+.lights .glow{fill:#ffcf6e;opacity:calc(var(--night) * .45);filter:blur(5px)}
+.post{position:absolute;bottom:0;width:8px;background:#0f0d1a;z-index:3;height:calc(clamp(92px,13svh,128px) + 22svh)}
+.narrow{display:none}
+.post.l{left:clamp(14px,3vw,44px)} .post.r{right:clamp(14px,3vw,44px)}
+
+/* nav */
+.nav{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,4vw,56px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:600;font-size:20px;letter-spacing:-.02em}
+.logo svg{width:26px;height:26px}
+.links{display:flex;gap:28px;font-size:14px;color:var(--fg-soft)}
+.links a{padding:12px 0} .links a:hover{color:var(--fg)}
+.clock{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fg) 35%,transparent);font-family:var(--mono);font-size:13px;background:color-mix(in srgb,var(--fg-inv) 18%,transparent)}
+.clock .dot{width:8px;height:8px;border-radius:50%;background:#3fd17f;box-shadow:0 0 0 4px rgba(63,209,127,.2)}
+.clock.closed .dot{background:#ff7a59;box-shadow:0 0 0 4px rgba(255,122,89,.2)}
+.menu{display:none}
+
+/* copy */
+.copy{position:absolute;z-index:5;left:clamp(20px,4vw,56px);top:clamp(96px,17svh,180px);max-width:min(680px,calc(100% - 40px));transition:color .6s}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-soft)}
+h1{font-family:var(--mono);font-weight:600;font-size:clamp(44px,min(6.6vw,10.6svh),112px);line-height:.98;letter-spacing:-.055em;margin:16px 0 18px}
+.now{font-size:18px;line-height:1.5;color:var(--fg-soft);max-width:28em;min-height:3em}
+.actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{min-height:52px;padding:0 24px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;transition:background-color .6s,color .6s,border-color .6s}
+.btn-main{background:var(--fg);color:var(--fg-inv)}
+.btn-ghost{border:1px solid color-mix(in srgb,var(--fg) 45%,transparent)}
+.swap{display:inline-block;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.swap.out{opacity:0;transform:translateY(10px)}
+
+/* day timeline on the parapet */
+.day{position:absolute;z-index:5;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:clamp(18px,3svh,30px);color:#efe8da}
+.day-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:#bfb6a6;margin-bottom:10px}
+.day-head b{color:#efe8da;font-weight:600}
+.track{position:relative;height:8px;border-radius:99px;background:#2a2638}
+.seg{position:absolute;top:0;bottom:0;border-radius:99px;background:#5b5470}
+.seg.cur{background:#ffcf6e}
+.marker{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.18);left:var(--x,80%)}
+.ticks{position:relative;height:16px;margin-top:10px;font-family:var(--mono);font-size:12px;color:#bfb6a6}
+.ticks span{position:absolute;top:0;white-space:nowrap}
+.ticks span b{color:#efe8da;font-weight:600;margin-right:6px}
+
+@media (max-width:1100px){ .links{display:none} }
+@media (max-width:767px){
+  .nav{padding:12px 16px}
+  .logo{font-size:18px}
+  .clock{font-size:12px;padding:0 12px}
+  .clock .where{display:none}
+  .copy{top:88px;left:20px}
+  h1{font-size:clamp(40px,12vw,52px);margin:12px 0 12px}
+  .now{font-size:15px}
+  .actions{margin-top:18px}
+  .btn{min-height:48px;padding:0 20px;font-size:14px}
+  .city{height:30svh}
+  .ticks{display:none}
+  .day{left:20px;right:20px;bottom:18px}
+  .post{width:6px;height:calc(clamp(92px,13svh,128px) + 12svh)}
+  .lights{--lh:70px;--post:12svh}
+  .wide{display:none} .narrow{display:inline}
+}
+@media (min-width:768px) and (max-height:700px){ .copy{top:84px} .now{font-size:16px;min-height:0} .actions{margin-top:18px} .ticks{display:none} }
+@media (prefers-reduced-motion:reduce){ .city .wins rect,.swap,.btn,.copy{transition:none} }
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="sky"></div>
+  <svg class="stars" id="stars" aria-hidden="true"></svg>
+  <div class="body sun" id="sun" aria-hidden="true"></div>
+  <div class="body moon" id="moon" aria-hidden="true"></div>
+  <svg class="city" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="far" d="M0 420V211h109V420zM108 420V300h107V420zM205 420V271h87V420zM295 420V243h74V420zM370 420V218h58V420zM424 420V254h67V420zM481 420V231h64V420zM549 420V307h107V420zM649 420V220h55V420zM709 420V308h76V420zM791 420V217h90V420zM884 420V212h72V420zM947 420V210h63V420zM1001 420V263h87V420zM1083 420V283h89V420zM1173 420V213h86V420zM1260 420V274h86V420zM1346 420V300h86V420zM1437 420V219h61V420zM1503 420V253h87V420zM1585 420V288h61V420z"/><path class="near" d="M0 420V246h89V420zM89 420V270h49V420zM144 420V326h77V420zM167 326v-14h3V326zM221 420V253h74V420zM303 420V270h120V420zM317 270A46.0 46.0 0 0 1 409 270zM360.0 198.0h6v28h-6zM426 420V343h102V420zM534 420V297h48V420zM584 420V303h78V420zM607 303v-17h3V303zM664 420V285h93V420zM763 420V254h66V420zM837 420V120h44V420zM833 120h52v8h-52zM843 120L859.0 74L875 120zM888 420V350h99V420zM988 420V275h94V420zM1090 420V342h55V420zM1149 420V245h53V420zM1203 420V360h90V420zM1233 360V160h8V360zM1163 158h200v7h-200zM1237 130L1163 158h6L1237 138zM1237 130L1363 158h-6L1237 138zM1323 165h2v70h-2zM1295 420V244h57V420zM1312 244v-10h3V244zM1352 420V268h68V420zM1421 420V243h85V420zM1512 420V323h75V420zM1534 323v-18h3V323zM1587 420V346h94V420z"/><g class="wins"><rect x="24" y="260" width="8" height="11" data-on="19.3" data-off="25.17"/><rect x="40" y="260" width="8" height="11" data-on="20.68" data-off="23.2"/><rect x="24" y="282" width="8" height="11" data-on="21.57" data-off="22.59"/><rect x="56" y="282" width="8" height="11" data-on="6.48" data-off="8.28"/><rect x="24" y="304" width="8" height="11" data-on="20.23" data-off="26.35"/><rect x="56" y="304" width="8" height="11" data-on="20.26" data-off="26.2"/><rect x="8" y="326" width="8" height="11" data-on="18.85" data-off="24.62"/><rect x="24" y="326" width="8" height="11" data-on="21.6" data-off="25.04"/><rect x="56" y="326" width="8" height="11" data-on="20.21" data-off="26.28"/><rect x="24" y="348" width="8" height="11" data-on="20.71" data-off="24.9"/><rect x="40" y="348" width="8" height="11" data-on="6.0" data-off="7.62"/><rect x="56" y="348" width="8" height="11" data-on="17.94" data-off="24.44"/><rect x="24" y="370" width="8" height="11" data-on="21.49" data-off="25.62"/><rect x="40" y="370" width="8" height="11" data-on="6.33" data-off="7.52"/><rect x="56" y="370" width="8" height="11" data-on="21.74" data-off="24.2"/><rect x="97" y="284" width="8" height="11" data-on="18.63" data-off="22.87"/><rect x="97" y="350" width="8" height="11" data-on="20.51" data-off="23.52"/><rect x="113" y="372" width="8" height="11" data-on="21.69" data-off="25.25"/><rect x="152" y="340" width="8" height="11" data-on="21.73" data-off="23.09"/><rect x="168" y="340" width="8" height="11" data-on="20.73" data-off="25.43"/><rect x="152" y="362" width="8" height="11" data-on="19.88" data-off="24.85"/><rect x="168" y="362" width="8" height="11" data-on="17.82" data-off="24.0"/><rect x="184" y="362" width="8" height="11" data-on="5.74" data-off="7.36"/><rect x="200" y="362" width="8" height="11" data-on="19.43" data-off="25.96"/><rect x="152" y="384" width="8" height="11" data-on="18.02" data-off="25.18"/><rect x="184" y="384" width="8" height="11" data-on="20.0" data-off="25.49"/><rect x="200" y="384" width="8" height="11" data-on="20.68" data-off="24.98"/><rect x="245" y="289" width="8" height="11" data-on="20.8" data-off="26.1"/><rect x="261" y="311" width="8" height="11" data-on="18.79" data-off="24.52"/><rect x="229" y="333" width="8" height="11" data-on="20.9" data-off="25.42"/><rect x="245" y="333" width="8" height="11" data-on="21.06" data-off="24.66"/><rect x="245" y="355" width="8" height="11" data-on="17.78" data-off="24.41"/><rect x="229" y="377" width="8" height="11" data-on="21.44" data-off="25.89"/><rect x="261" y="377" width="8" height="11" data-on="18.56" data-off="26.04"/><rect x="311" y="284" width="8" height="11" data-on="18.4" data-off="22.65"/><rect x="327" y="284" width="8" height="11" data-on="20.02" data-off="22.94"/><rect x="359" y="284" width="8" height="11" data-on="20.07" data-off="25.53"/><rect x="391" y="284" width="8" height="11" data-on="18.67" data-off="24.59"/><rect x="375" y="306" width="8" height="11" data-on="20.17" data-off="24.24"/><rect x="391" y="306" width="8" height="11" data-on="18.09" data-off="23.32"/><rect x="311" y="328" width="8" height="11" data-on="17.61" data-off="24.13"/><rect x="359" y="328" width="8" height="11" data-on="21.24" data-off="23.22"/><rect x="391" y="328" width="8" height="11" data-on="18.55" data-off="23.46"/><rect x="359" y="350" width="8" height="11" data-on="5.81" data-off="7.47"/><rect x="375" y="350" width="8" height="11" data-on="21.43" data-off="22.67"/><rect x="343" y="372" width="8" height="11" data-on="6.05" data-off="8.23"/><rect x="359" y="372" width="8" height="11" data-on="17.71" data-off="24.15"/><rect x="375" y="372" width="8" height="11" data-on="6.64" data-off="7.58"/><rect x="434" y="357" width="8" height="11" data-on="5.83" data-off="7.32"/><rect x="498" y="357" width="8" height="11" data-on="6.62" data-off="7.94"/><rect x="434" y="379" width="8" height="11" data-on="19.69" data-off="24.53"/><rect x="450" y="379" width="8" height="11" data-on="17.79" data-off="22.68"/><rect x="466" y="379" width="8" height="11" data-on="17.63" data-off="24.52"/><rect x="498" y="379" width="8" height="11" data-on="21.17" data-off="22.5"/><rect x="558" y="333" width="8" height="11" data-on="6.5" data-off="8.54"/><rect x="558" y="355" width="8" height="11" data-on="19.9" data-off="25.16"/><rect x="608" y="317" width="8" height="11" data-on="21.14" data-off="25.78"/><rect x="640" y="317" width="8" height="11" data-on="17.97" data-off="25.68"/><rect x="592" y="339" width="8" height="11" data-on="20.54" data-off="23.76"/><rect x="624" y="339" width="8" height="11" data-on="20.22" data-off="23.75"/><rect x="608" y="361" width="8" height="11" data-on="18.54" data-off="23.46"/><rect x="624" y="361" width="8" height="11" data-on="17.83" data-off="25.98"/><rect x="640" y="361" width="8" height="11" data-on="20.0" data-off="25.26"/><rect x="592" y="383" width="8" height="11" data-on="18.52" data-off="22.87"/><rect x="688" y="299" width="8" height="11" data-on="5.71" data-off="7.99"/><rect x="704" y="299" width="8" height="11" data-on="17.82" data-off="23.57"/><rect x="672" y="321" width="8" height="11" data-on="18.0" data-off="25.72"/><rect x="720" y="321" width="8" height="11" data-on="17.73" data-off="25.73"/><rect x="736" y="321" width="8" height="11" data-on="20.66" data-off="22.74"/><rect x="688" y="343" width="8" height="11" data-on="21.52" data-off="23.54"/><rect x="720" y="343" width="8" height="11" data-on="19.03" data-off="25.94"/><rect x="672" y="387" width="8" height="11" data-on="18.26" data-off="26.11"/><rect x="688" y="387" width="8" height="11" data-on="21.62" data-off="26.39"/><rect x="704" y="387" width="8" height="11" data-on="20.66" data-off="22.6"/><rect x="736" y="387" width="8" height="11" data-on="19.85" data-off="23.43"/><rect x="771" y="268" width="8" height="11" data-on="19.1" data-off="24.34"/><rect x="803" y="268" width="8" height="11" data-on="20.04" data-off="24.72"/><rect x="771" y="290" width="8" height="11" data-on="18.39" data-off="25.71"/><rect x="787" y="312" width="8" height="11" data-on="21.02" data-off="24.3"/><rect x="803" y="334" width="8" height="11" data-on="17.91" data-off="24.33"/><rect x="771" y="356" width="8" height="11" data-on="21.59" data-off="26.08"/><rect x="771" y="378" width="8" height="11" data-on="20.78" data-off="25.92"/><rect x="787" y="378" width="8" height="11" data-on="20.46" data-off="23.82"/><rect class="clock" x="850" y="146" width="18" height="18" rx="9"/><rect x="845" y="134" width="8" height="11" data-on="17.67" data-off="24.77"/><rect x="861" y="134" width="8" height="11" data-on="21.31" data-off="24.98"/><rect x="845" y="156" width="8" height="11" data-on="18.3" data-off="22.64"/><rect x="845" y="178" width="8" height="11" data-on="20.89" data-off="23.99"/><rect x="861" y="178" width="8" height="11" data-on="19.94" data-off="23.28"/><rect x="861" y="200" width="8" height="11" data-on="19.04" data-off="23.78"/><rect x="861" y="222" width="8" height="11" data-on="18.64" data-off="23.83"/><rect x="845" y="244" width="8" height="11" data-on="21.56" data-off="23.1"/><rect x="845" y="266" width="8" height="11" data-on="18.75" data-off="23.76"/><rect x="861" y="266" width="8" height="11" data-on="21.05" data-off="23.22"/><rect x="845" y="288" width="8" height="11" data-on="19.41" data-off="24.79"/><rect x="861" y="288" width="8" height="11" data-on="20.13" data-off="23.22"/><rect x="861" y="332" width="8" height="11" data-on="19.29" data-off="25.64"/><rect x="845" y="354" width="8" height="11" data-on="19.31" data-off="26.45"/><rect x="861" y="354" width="8" height="11" data-on="17.66" data-off="22.99"/><rect x="896" y="364" width="8" height="11" data-on="5.96" data-off="8.07"/><rect x="912" y="364" width="8" height="11" data-on="17.69" data-off="24.23"/><rect x="928" y="364" width="8" height="11" data-on="20.66" data-off="24.06"/><rect x="944" y="364" width="8" height="11" data-on="19.99" data-off="25.74"/><rect x="944" y="386" width="8" height="11" data-on="19.2" data-off="25.3"/><rect x="960" y="386" width="8" height="11" data-on="20.51" data-off="23.1"/><rect x="996" y="289" width="8" height="11" data-on="6.5" data-off="7.4"/><rect x="1044" y="289" width="8" height="11" data-on="19.09" data-off="22.58"/><rect x="1028" y="311" width="8" height="11" data-on="20.23" data-off="22.81"/><rect x="1044" y="311" width="8" height="11" data-on="21.78" data-off="25.5"/><rect x="1060" y="311" width="8" height="11" data-on="20.55" data-off="22.59"/><rect x="996" y="333" width="8" height="11" data-on="18.59" data-off="22.59"/><rect x="1060" y="333" width="8" height="11" data-on="20.08" data-off="23.95"/><rect x="1012" y="355" width="8" height="11" data-on="5.88" data-off="8.39"/><rect x="1060" y="355" width="8" height="11" data-on="19.66" data-off="25.45"/><rect x="996" y="377" width="8" height="11" data-on="20.4" data-off="23.94"/><rect x="1028" y="377" width="8" height="11" data-on="17.94" data-off="24.15"/><rect x="1098" y="378" width="8" height="11" data-on="20.47" data-off="23.91"/><rect x="1157" y="281" width="8" height="11" data-on="20.78" data-off="25.39"/><rect x="1173" y="281" width="8" height="11" data-on="20.46" data-off="25.12"/><rect x="1173" y="303" width="8" height="11" data-on="19.75" data-off="26.22"/><rect x="1157" y="325" width="8" height="11" data-on="18.48" data-off="24.81"/><rect x="1173" y="325" width="8" height="11" data-on="20.19" data-off="23.8"/><rect x="1157" y="347" width="8" height="11" data-on="19.04" data-off="25.66"/><rect x="1157" y="369" width="8" height="11" data-on="19.17" data-off="24.86"/><rect x="1303" y="280" width="8" height="11" data-on="19.18" data-off="24.26"/><rect x="1319" y="302" width="8" height="11" data-on="19.73" data-off="23.14"/><rect x="1303" y="324" width="8" height="11" data-on="19.77" data-off="24.6"/><rect x="1303" y="346" width="8" height="11" data-on="21.24" data-off="25.12"/><rect x="1319" y="346" width="8" height="11" data-on="19.71" data-off="24.11"/><rect x="1303" y="368" width="8" height="11" data-on="5.86" data-off="7.27"/><rect x="1319" y="368" width="8" height="11" data-on="17.81" data-off="23.94"/><rect x="1360" y="282" width="8" height="11" data-on="19.52" data-off="23.3"/><rect x="1392" y="282" width="8" height="11" data-on="19.48" data-off="23.66"/><rect x="1376" y="304" width="8" height="11" data-on="5.62" data-off="7.83"/><rect x="1392" y="304" width="8" height="11" data-on="21.36" data-off="25.03"/><rect x="1360" y="348" width="8" height="11" data-on="21.69" data-off="25.22"/><rect x="1360" y="370" width="8" height="11" data-on="21.14" data-off="22.66"/><rect x="1376" y="370" width="8" height="11" data-on="20.92" data-off="24.06"/><rect x="1429" y="257" width="8" height="11" data-on="17.9" data-off="26.25"/><rect x="1461" y="257" width="8" height="11" data-on="19.33" data-off="25.82"/><rect x="1477" y="257" width="8" height="11" data-on="19.53" data-off="23.24"/><rect x="1429" y="301" width="8" height="11" data-on="5.62" data-off="7.62"/><rect x="1461" y="323" width="8" height="11" data-on="17.79" data-off="24.38"/><rect x="1477" y="323" width="8" height="11" data-on="17.68" data-off="24.36"/><rect x="1429" y="345" width="8" height="11" data-on="18.57" data-off="24.66"/><rect x="1445" y="345" width="8" height="11" data-on="17.83" data-off="26.22"/><rect x="1461" y="345" width="8" height="11" data-on="18.59" data-off="25.14"/><rect x="1445" y="367" width="8" height="11" data-on="18.64" data-off="24.65"/><rect x="1461" y="367" width="8" height="11" data-on="5.88" data-off="8.58"/><rect x="1477" y="367" width="8" height="11" data-on="20.83" data-off="23.83"/><rect x="1536" y="337" width="8" height="11" data-on="18.98" data-off="25.9"/><rect x="1536" y="359" width="8" height="11" data-on="21.36" data-off="24.31"/><rect x="1552" y="359" width="8" height="11" data-on="18.17" data-off="24.08"/><rect x="1536" y="381" width="8" height="11" data-on="20.88" data-off="25.96"/><rect x="1552" y="381" width="8" height="11" data-on="5.76" data-off="7.3"/><rect x="1595" y="360" width="8" height="11" data-on="18.87" data-off="24.22"/><rect x="1627" y="360" width="8" height="11" data-on="20.34" data-off="25.54"/><rect x="1659" y="360" width="8" height="11" data-on="18.95" data-off="24.15"/><rect x="1611" y="382" width="8" height="11" data-on="17.68" data-off="23.6"/><rect x="1627" y="382" width="8" height="11" data-on="17.81" data-off="24.52"/><rect x="1643" y="382" width="8" height="11" data-on="20.8" data-off="22.65"/><rect x="1659" y="382" width="8" height="11" data-on="20.64" data-off="24.35"/></g></svg>
+  <svg class="lights" id="lights" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <div class="post l" aria-hidden="true"></div><div class="post r" aria-hidden="true"></div>
+  <div class="terrace" aria-hidden="true"></div>
+
+  <nav class="nav">
+    <a class="logo" href="#" aria-label="Altana home"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 17a10 10 0 0 1 20 0z" fill="#ffcf6e"/><path d="M1 20h24" stroke="currentColor" stroke-width="2"/></svg>altana</a>
+    <div class="links"><a href="#">Coffee</a><a href="#">Kitchen</a><a href="#">Bar</a><a href="#">Private roof</a></div>
+    <span class="clock" id="clock"><span class="dot"></span><span class="where">Trieste ·</span><span id="clockTime">19:40</span><span id="clockState">open</span></span>
+  </nav>
+
+  <div class="copy">
+    <p class="eyebrow"><span class="wide">Rooftop café &amp; bar · six floors above the harbour</span><span class="narrow">Rooftop café &amp; bar · Trieste</span></p>
+    <h1><span class="swap" id="greet">Good evening.</span></h1>
+    <p class="now"><span class="swap" id="nowLine">Aperitivo while the sun goes into the sea. The bar is open until 01:30.</span></p>
+    <div class="actions">
+      <a class="btn btn-main" href="#">Book the roof <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
+      <a class="btn btn-ghost" href="#" id="menuLink">Tonight's menu</a>
+    </div>
+  </div>
+
+  <div class="day" aria-label="Opening hours today">
+    <div class="day-head"><span id="dayNow"><b>Aperitivo</b> until 21:00</span><span>00 ── 24</span></div>
+    <div class="track" id="track"><span class="seg" style="left:31.25%;width:18.75%"></span><span class="seg" style="left:50%;width:12.5%"></span><span class="seg cur" style="left:75%;width:12.5%"></span><span class="seg" style="left:87.5%;width:12.5%"></span><span class="seg" style="left:0;width:6.25%"></span><span class="marker" id="marker" style="--x:81.9%"></span></div>
+    <div class="ticks"><span style="left:31.25%"><b>07:30</b>Coffee</span><span style="left:50%"><b>12:00</b>Kitchen</span><span style="left:75%"><b>18:00</b>Aperitivo</span><span style="left:87.5%"><b>21:00</b>Bar</span></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const TZ = 'Europe/Rome';
+  // hour → [sky top, sky mid, sky bottom, far city, near city, unlit window]
+  const SKY = [
+    [0,    '#060a1c', '#0e1433', '#1b1f48', '#141a3a', '#0a0d22', '#141833'],
+    [4.6,  '#0a1030', '#1b2150', '#3a3266', '#1d2046', '#0d0f27', '#1a1c38'],
+    [6.1,  '#3a4a86', '#c48a8f', '#f7b98a', '#6b6a8e', '#2d2c48', '#3e3d5c'],
+    [7.6,  '#7fb3e3', '#c9dcef', '#f6e3c8', '#9aa9bf', '#4a5266', '#66708a'],
+    [12,   '#4a9be3', '#93c6ef', '#d8ebf8', '#a7b8cc', '#56627a', '#76839c'],
+    [16.6, '#5f9fdc', '#a6c9e8', '#f1dfba', '#a2aec0', '#535c72', '#717b92'],
+    [18.6, '#4a5e9e', '#d78a6a', '#f7c07a', '#8c7187', '#3a304a', '#54465f'],
+    [19.7, '#2c2d6b', '#8a4a7e', '#e0795a', '#4d3a5c', '#241a34', '#3a2c48'],
+    [21.1, '#111640', '#2b2558', '#4a3466', '#1d1d40', '#10102a', '#1e1c3a'],
+    [24,   '#060a1c', '#0e1433', '#1b1f48', '#141a3a', '#0a0d22', '#141833']
+  ];
+  const GREETINGS = [
+    [5,  'Good morning.',   'Espresso on the roof from 07:30, cornetti until they run out.', 'Breakfast menu'],
+    [11.5,'Good afternoon.', 'Lunch until 15:00, then granita and long shadows over the harbour.', 'Lunch menu'],
+    [17.5,'Good evening.',  'Aperitivo while the sun goes into the sea. The bar is open until 01:30.', "Tonight's menu"],
+    [21.5,'Good night.',    'Last orders at 01:30. Half the city is lit up below you.', 'Bar list']
+  ];
+  const SERVICES = [[7.5, 12, 'Coffee & cornetti'], [12, 15, 'Kitchen'], [18, 21, 'Aperitivo'], [21, 25.5, 'Bar']];
+  const DAY_MS = 16000;
+
+  const root = document.getElementById('hero'), st = root.style;
+  const $ = id => document.getElementById(id);
+  const sun = $('sun'), moon = $('moon'), greet = $('greet'), nowLine = $('nowLine'), menuLink = $('menuLink');
+  const clockTime = $('clockTime'), clockState = $('clockState'), clockEl = $('clock'), marker = $('marker'), dayNow = $('dayNow'), track = $('track');
+  const wins = [...document.querySelectorAll('.city .wins rect:not(.clock)')].map(r => ({r, on:+r.dataset.on, off:+r.dataset.off, lit:false}));
+  const params = new URLSearchParams(location.search);
+  const PREVIEW = params.has('preview');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- colour helpers ----------
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  // ---------- stars and string lights (built once) ----------
+  (function build(){
+    const s = $('stars'); let html = '';
+    for (let i = 0; i < 90; i++){ const x = (i * 97.13) % 100, y = (i * 53.7 + (i * i) % 17) % 100, r = .5 + (i % 5) * .25; html += `<circle cx="${x}%" cy="${y}%" r="${r}" opacity="${.35 + (i % 7) / 10}"/>`; }
+    s.innerHTML = html;
+    const L = $('lights'); L.setAttribute('viewBox', '0 0 1000 100');
+    let d = '', bulbs = '';
+    // two swags between the posts
+    [[30, 500], [500, 970]].forEach(([a, b]) => {
+      d += `M${a} 30 Q${(a + b) / 2} 92 ${b} 30 `;
+      for (let k = 1; k < 12; k++){ const t = k / 12, x = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * ((a + b) / 2) + t * t * b, y = (1 - t) * (1 - t) * 30 + 2 * (1 - t) * t * 92 + t * t * 30; bulbs += `<circle class="glow" cx="${x}" cy="${y + 3}" r="6"/><circle cx="${x}" cy="${y + 3}" r="2.4"/>`; }
+    });
+    L.innerHTML = `<path d="${d}"/>${bulbs}`;
+  })();
+
+
+  // ---------- render one moment ----------
+  let lastGreet = -1;
+  function render(hour, minute){
+    const h = (hour + minute / 60) % 24;
+    // sky
+    let i = 0; while (i < SKY.length - 1 && SKY[i + 1][0] <= h) i++;
+    const a = SKY[i], b = SKY[Math.min(i + 1, SKY.length - 1)], t = b[0] === a[0] ? 0 : (h - a[0]) / (b[0] - a[0]);
+    const c = [1, 2, 3, 4, 5, 6].map(k => mix(a[k], b[k], t));
+    st.setProperty('--sky-top', c[0]); st.setProperty('--sky-mid', c[1]); st.setProperty('--sky-bot', c[2]);
+    st.setProperty('--far', c[3]); st.setProperty('--near', c[4]); st.setProperty('--win', c[5]);
+    // text colour from the sky behind the copy (top → mid at ~35 % height)
+    // pick the text colour with the better worst-case contrast over the sky behind the copy (top → 45 % of the way to mid)
+    const cr = (l1, l2) => (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+    const bgL = [lum(c[0]), lum(mix(c[0], c[1], .45))];
+    const dark = Math.min(...bgL.map(l => cr(l, lum('#14182b')))) > Math.min(...bgL.map(l => cr(l, lum('#fbf6ee'))));
+    st.setProperty('--fg', dark ? '#14182b' : '#fbf6ee');
+    st.setProperty('--fg-soft', dark ? 'rgba(20,24,43,.9)' : 'rgba(251,246,238,.9)');
+    st.setProperty('--fg-inv', dark ? '#f7f3ea' : '#17142a');
+    st.setProperty('--night', Math.min(1, Math.max(0, h < 12 ? 1 - smooth(5.2, 6.6, h) : smooth(19.4, 21, h))).toFixed(3));
+
+    // sun 06:00–19:30, moon 19:30–06:00, both on an arc over the city
+    // desktop: the arc runs over the right part of the view, clear of the copy; phone: a low arc under the copy
+    const W = root.clientWidth, H = root.clientHeight, narrow = W < 768;
+    const horizon = H * (narrow ? .75 : .72), lift = H * (narrow ? .2 : .56), x0 = narrow ? .1 : .44, x1 = narrow ? .9 : .96;
+    const arc = (f) => [W * (x0 + (x1 - x0) * f), horizon - Math.sin(Math.PI * f) * lift];
+    const sf = (h - 6) / 13.5;
+    if (sf > -.03 && sf < 1.03){ const [x, y] = arc(sf); sun.style.transform = `translate(${x}px,${y}px)`; sun.style.opacity = Math.min(1, Math.sin(Math.PI * Math.min(1, Math.max(0, sf))) * 4 + .15); }
+    else sun.style.opacity = 0;
+    const mh = h >= 19.5 ? h - 19.5 : h + 4.5, mf = mh / 10.5;
+    if (mf >= 0 && mf <= 1){ const [x, y] = arc(1 - mf); moon.style.transform = `translate(${x}px,${y - H * .06}px)`; moon.style.opacity = Math.min(1, Math.sin(Math.PI * mf) * 3); }
+    else moon.style.opacity = 0;
+
+    // windows: each has its own on / off time
+    const hh = h < 5 ? h + 24 : h;
+    for (const w of wins){ const on = (hh >= w.on && hh < w.off); if (on !== w.lit){ w.lit = on; w.r.classList.toggle('on', on); } }
+
+    // greeting and the "now" line
+    let g = GREETINGS.length - 1; for (let k = 0; k < GREETINGS.length; k++) if (h >= GREETINGS[k][0]) g = k;
+    if (h < GREETINGS[0][0]) g = GREETINGS.length - 1;
+    if (g !== lastGreet){
+      const first = lastGreet < 0; lastGreet = g;
+      const swapText = () => { greet.textContent = GREETINGS[g][1]; nowLine.textContent = GREETINGS[g][2]; menuLink.textContent = GREETINGS[g][3]; };
+      if (first || reduced) swapText();
+      else { greet.classList.add('out'); nowLine.classList.add('out'); setTimeout(() => { swapText(); greet.classList.remove('out'); nowLine.classList.remove('out'); }, 360); }
+    }
+
+    // clock, open/closed, timeline
+    clockTime.textContent = String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+    const s = SERVICES.findIndex(([o, e]) => (hh >= o && hh < e));
+    const open = s >= 0;
+    clockState.textContent = open ? 'open' : 'closed';
+    clockEl.classList.toggle('closed', !open);
+    const fmt = v => { v %= 24; const H2 = Math.floor(v), M2 = Math.round((v - H2) * 60); return String(H2).padStart(2, '0') + ':' + String(M2).padStart(2, '0'); };
+    if (open) dayNow.innerHTML = `<b>${SERVICES[s][2]}</b> until ${fmt(SERVICES[s][1])}`;
+    else { const next = SERVICES.find(([o]) => o > hh) || SERVICES[0]; dayNow.innerHTML = `<b>Closed</b> · ${next[2].toLowerCase()} from ${fmt(next[0])}`; }
+    const segs = track.querySelectorAll('.seg');
+    const curName = open ? SERVICES[s][2] : '';
+    segs.forEach((el, k) => el.classList.toggle('cur', open && (k === s || (k === 4 && curName === 'Bar' && h < 5))));
+    marker.style.setProperty('--x', (h / 24 * 100).toFixed(2) + '%');
+  }
+
+  // ---------- time source ----------
+  function venueTime(){
+    try {
+      const p = new Intl.DateTimeFormat('en-GB', {timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false}).formatToParts(new Date());
+      return [+p.find(x => x.type === 'hour').value % 24, +p.find(x => x.type === 'minute').value];
+    } catch { const d = new Date(); return [d.getHours(), d.getMinutes()]; }
+  }
+  const pinned = (params.get('time') || '').match(/^(\d{1,2}):?(\d{2})?$/);
+
+
+  if (PREVIEW && !reduced){
+    // the whole day in DAY_MS, starting at dawn, paused when hidden
+    let t0 = 0, raf = 0;
+    const tick = now => {
+      if (!t0) t0 = now;
+      const day = ((now - t0) % DAY_MS) / DAY_MS, h = (5.5 + day * 24) % 24, H2 = Math.floor(h), M2 = Math.floor((h - H2) * 60);
+      render(H2, M2);
+      raf = requestAnimationFrame(tick);
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else { t0 = 0; raf = requestAnimationFrame(tick); } });
+    raf = requestAnimationFrame(tick);
+  } else if (pinned){
+    render(+pinned[1] % 24, +(pinned[2] || 0));
+  } else {
+    const run = () => { const [H2, M2] = venueTime(); render(H2, M2); };
+    run();
+    setInterval(() => { if (!document.hidden) run(); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
+  }
+})();
+</script>
+</body>
+</html>

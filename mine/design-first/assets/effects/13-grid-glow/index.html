@@ -1,0 +1,207 @@
+<!-- 13 · Interactive grid background — a dark first screen tiled with small square cells; cells under the cursor light up in the accent colour and fade out behind it like a comet trail, the brightest getting a thin outline. Use for: developer tools, infrastructure, APIs, security and other technical products. Tunables: CELL / GAP (px), R (glow radius), FADE (trail decay per second), TRAIL (points kept), --accent, vignette strength in .vignette. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferrous — edge functions that boot in 4 ms</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --bg:#0B0C0E; --ink:#F2F0EC; --ink-2:#B9B5AD; --ink-3:#8F8B84; --line:rgba(255,255,255,.1);
+  --accent:#FF6B2C; --accent-2:#FFB089;
+  --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;isolation:isolate;
+  /* the dim base grid is CSS, so it is there without scripts; the canvas only paints lit cells on top, on the same 44px pitch */
+  background-color:var(--bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Crect x='2' y='2' width='40' height='40' rx='3' fill='%23ffffff' fill-opacity='.035'/%3E%3C/svg%3E");
+  background-size:44px 44px;background-position:0 0}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.vignette{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(52% 46% at 50% 48%,rgba(11,12,14,.92) 0%,rgba(11,12,14,.72) 45%,rgba(11,12,14,0) 100%),
+             linear-gradient(180deg,rgba(11,12,14,.85) 0,rgba(11,12,14,0) 120px),linear-gradient(0deg,rgba(11,12,14,.9) 0,rgba(11,12,14,0) 140px)}
+
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px;padding:0 clamp(18px,3vw,44px);max-width:1600px;width:100%;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:600;font-size:18px;letter-spacing:-.02em}
+.logo svg{width:24px;height:24px}
+.links{display:flex;gap:4px;font-size:15px;color:var(--ink-2)}
+.links a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;transition:color .2s,background .2s}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.nav-r{display:flex;align-items:center;gap:6px}
+.nav-r .in{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.btn.light{background:var(--ink);color:#0B0C0E}
+.btn.light:hover{background:#fff;transform:translateY(-1px)}
+.btn.sm{min-height:44px;padding:0 16px;font-size:14px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.btn.sm:hover{background:rgba(255,255,255,.14)}
+.btn svg{width:16px;height:16px}
+.term{font-family:var(--mono);font-weight:400;font-size:14px;border:1px solid rgba(255,255,255,.18);background:rgba(11,12,14,.7);color:var(--ink);gap:14px;padding:0 14px 0 18px}
+.term:hover{border-color:rgba(255,255,255,.4)}
+.term .d{color:var(--accent)}
+.term .cp{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--ink-2)}
+.term.ok .cp{color:#7FD99A}
+
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(8px,3svh,40px) 20px;pointer-events:none}
+.center a,.center button{pointer-events:auto}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--ink-2);border:1px solid var(--line);background:rgba(11,12,14,.7);border-radius:999px;padding:6px 14px 6px 8px}
+.tag b{font-weight:600;color:#0B0C0E;background:var(--accent);border-radius:999px;padding:1px 8px}
+h1{font-family:var(--mono);font-weight:600;font-size:min(6vw,9.4svh,92px);line-height:1.02;letter-spacing:-.055em;max-width:12em;margin-top:clamp(16px,3svh,30px);text-wrap:balance}
+h1 span{color:var(--accent)}
+.lede{font-size:min(19px,2.4svh + 3px);color:var(--ink-2);max-width:34em;margin-top:clamp(14px,2.6svh,24px);text-wrap:pretty}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:clamp(20px,4svh,38px)}
+.hint{margin-top:18px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);max-width:1600px;width:100%;margin:0 auto;padding:0 clamp(18px,3vw,44px) clamp(16px,3svh,28px)}
+.metrics div{border-top:1px solid var(--line);padding:14px 4px 0;font-family:var(--mono)}
+.metrics small{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.metrics small i{width:6px;height:6px;border-radius:50%;background:#7FD99A}
+.metrics b{display:block;font-size:min(22px,3svh);font-weight:400;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--ink)}
+.metrics b em{font-style:normal;color:var(--ink-3);font-size:.7em;margin-left:4px}
+
+@media (max-height:720px) and (min-width:768px){ .hint{display:none} }
+@media (max-width:1000px){ .links{display:none} }
+@media (max-width:767px){
+  nav{height:64px}
+  .nav-r .in{display:none}
+  h1{font-size:min(11vw,7svh,46px);letter-spacing:-.05em}
+  .lede{font-size:16px}
+  .cta{width:100%}
+  .cta .btn{flex:1 1 100%}
+  .hint{display:none}
+  .metrics{grid-template-columns:1fr 1fr;row-gap:14px}
+  .metrics b{font-size:18px}
+  .vignette{background:radial-gradient(90% 46% at 50% 46%,rgba(11,12,14,.9) 0%,rgba(11,12,14,.6) 55%,rgba(11,12,14,0) 100%),linear-gradient(0deg,rgba(11,12,14,.92) 0,rgba(11,12,14,0) 200px)}
+}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Ferrous home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="#FF6B2C"/><rect x="13" y="1" width="10" height="10" rx="2" fill="#F2F0EC" opacity=".22"/><rect x="1" y="13" width="10" height="10" rx="2" fill="#F2F0EC" opacity=".22"/><rect x="13" y="13" width="10" height="10" rx="2" fill="#F2F0EC" opacity=".55"/></svg>
+      ferrous
+    </a>
+    <div class="links"><a href="#">Docs</a><a href="#">Pricing</a><a href="#">Network</a><a href="#">Changelog</a></div>
+    <div class="nav-r"><a class="in" href="#">Log in</a><a class="btn sm" href="#">Dashboard</a></div>
+  </nav>
+
+  <div class="center">
+    <span class="tag"><b>v3</b>WebSockets at the edge are live</span>
+    <h1>Functions that boot <span>before you blink.</span></h1>
+    <p class="lede">Ferrous runs your TypeScript and Rust in 310 cities, with cold starts under 5 ms and no regions to pick.</p>
+    <div class="cta">
+      <a class="btn light" href="#">Start deploying <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <button class="btn term" id="copy" type="button" aria-label="Copy the install command: npx ferrous init"><span><span class="d">$</span> npx ferrous init</span><span class="cp" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><rect x="4.5" y="4.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 2.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span></button>
+    </div>
+    <p class="hint">Free for 3 million requests a month</p>
+  </div>
+
+  <div class="metrics" aria-label="Live network numbers">
+    <div><small><i></i>Cold start p50</small><b id="m1">4.1<em>ms</em></b></div>
+    <div><small><i></i>Uptime, 90 days</small><b>99.995<em>%</em></b></div>
+    <div><small><i></i>Requests today</small><b id="m3">2,841,306,112</b></div>
+    <div><small><i></i>Cities</small><b>310<em>PoPs</em></b></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const hero = document.getElementById('hero'), cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = /[?&]preview\b/.test(location.search);
+
+  // copy button works with or without motion
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', () => { (navigator.clipboard ? navigator.clipboard.writeText('npx ferrous init') : Promise.reject()).catch(() => {}).finally(() => {
+    copy.classList.add('ok'); setTimeout(() => copy.classList.remove('ok'), 1400); }); });
+
+  if (reduced) return; // dim CSS grid only, no glow, no ticking numbers
+
+  const CELL = 44, GAP = 4, R = 74, FADE = 3.0, TRAIL = 25;   // px, px, px, 1/s, points
+  const ACC = [255, 92, 30], HOT = [255, 178, 128];
+  let W = 0, H = 0, dpr = 1, cols = 0, rows = 0;
+  function size(){
+    const r = hero.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / CELL); rows = Math.ceil(H / CELL); wake();
+  }
+
+  // the trail: last N pointer positions with their timestamps (seconds)
+  const trail = [];
+  const push = (x, y) => { trail.push({ x, y, t: performance.now() / 1000 }); if (trail.length > TRAIL) trail.shift(); wake(); };
+  const local = (e) => { const r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let fake = false; // true while the intro sweep or the preview path drives the trail
+  hero.addEventListener('pointermove', (e) => { if (fake && !preview) fake = false; if (!fake) push(...local(e)); }, { passive: true });
+  hero.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) { fake = false; push(...local(t)); } }, { passive: true });
+  hero.addEventListener('pointerdown', (e) => { fake = false; push(...local(e)); }, { passive: true });
+
+  // draw only cells near the trail; stop the loop once every point has faded
+  let raf = 0, visible = true, onScreen = true;
+  const wake = () => { if (!raf && visible && onScreen) raf = requestAnimationFrame(draw); };
+  function draw(){
+    raf = 0;
+    const now = performance.now() / 1000;
+    if (fake) drive(now);
+    ctx.clearRect(0, 0, W, H);
+    // drop points older than the moment their weight falls under 1%
+    while (trail.length && Math.exp(-(now - trail[0].t) * FADE) < 0.01) trail.shift();
+    if (!trail.length) { if (fake) wake(); return; }
+    const pts = trail.map((p) => ({ x: p.x, y: p.y, w: Math.exp(-(now - p.t) * FADE) }));
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of pts) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
+    const reach = R * 2.6;
+    const c0 = Math.max(0, Math.floor((minX - reach) / CELL)), c1 = Math.min(cols - 1, Math.floor((maxX + reach) / CELL));
+    const r0 = Math.max(0, Math.floor((minY - reach) / CELL)), r1 = Math.min(rows - 1, Math.floor((maxY + reach) / CELL));
+    const k = 1 / (2 * R * R), s = CELL - GAP;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const cx = c * CELL + CELL / 2, cy = r * CELL + CELL / 2;
+      let v = 0;
+      for (const p of pts) { const dx = cx - p.x, dy = cy - p.y; const e = Math.exp(-(dx * dx + dy * dy) * k) * p.w; if (e > v) v = e; }
+      if (v < 0.02) continue;
+      // alpha up to .65; hue warms from deep ember to a hot peach in the core
+      const a = Math.min(0.65, v * 0.75), h = v * v;
+      ctx.fillStyle = `rgba(${Math.round(ACC[0])},${Math.round(ACC[1] + (HOT[1] - ACC[1]) * h)},${Math.round(ACC[2] + (HOT[2] - ACC[2]) * h)},${a.toFixed(3)})`;
+      rr(c * CELL + GAP / 2, r * CELL + GAP / 2, s, s, 3); ctx.fill();
+      if (v > 0.72) { ctx.strokeStyle = `rgba(255,214,190,${((v - .72) * 2.4).toFixed(3)})`; ctx.lineWidth = 1; rr(c * CELL + GAP / 2 + .5, r * CELL + GAP / 2 + .5, s - 1, s - 1, 3); ctx.stroke(); }
+    }
+    wake();
+  }
+  function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  // a fake cursor: a once-off sweep on load (so visitors see the grid is alive) and the looping path for ?preview
+  let t0 = performance.now() / 1000, lastPush = 0;
+  function drive(now){
+    const t = now - t0;
+    if (!preview && t > 2.2) { fake = false; return; }
+    if (now - lastPush < 1 / 45) return; lastPush = now;
+    let x, y;
+    if (preview) { x = W * (.5 + .42 * Math.sin(t * .9)); y = H * (.5 + .36 * Math.sin(t * 1.55 + .6)); }
+    else { const k = t / 2.2, e = k * k * (3 - 2 * k); x = W * (.08 + .84 * e); y = H * (.72 - .5 * Math.sin(e * Math.PI) * .9); }
+    push(x, y);
+  }
+
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible) wake(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; if (onScreen) wake(); }).observe(hero);
+  addEventListener('resize', size);
+  size();
+  fake = true; t0 = performance.now() / 1000; wake();
+
+  // the requests counter keeps ticking (a few updates per second, never more than ~6)
+  const m3 = document.getElementById('m3'); let req = 2841306112;
+  setInterval(() => { if (document.hidden || !onScreen) return; req += 3800 + Math.floor(Math.random() * 1400); m3.textContent = req.toLocaleString('en-US'); }, 180);
+})();
+</script>
+</body>
+</html>

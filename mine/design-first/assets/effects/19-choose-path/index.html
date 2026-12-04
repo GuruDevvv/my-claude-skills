@@ -1,0 +1,278 @@
+<!-- 19 · Choose-your-path hero — the first screen asks one question and splits on a slanted seam into two answers; pick one and its half sweeps over the whole screen, then a headline, perks and a booking bar written for that choice rise line by line. The choice is remembered for the next visit. Use for: two audiences or two products with different next steps (B2B/B2C, buy/rent, north/south), travel, schools, services with two tracks. Tunables: SEAM (top/bottom % at rest and on hover), --sweep duration/easing, PATHS copy, line stagger (--d), STORE_KEY, PREVIEW_LOOP. -->
+<!doctype html>
+<html lang="en" class="js-off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vela Night Trains</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --night:#0a0f1e; --ink:#f3f1ea; --soft:#c4c8d4; --lamp:#ffc94d; --lamp-ink:#1a1405; --glass:rgba(10,15,30,.72); --line:rgba(243,241,234,.22);
+  --cond:'Anton', Impact, sans-serif; --sans:'Inter', system-ui, sans-serif; --mono:'JetBrains Mono', ui-monospace, monospace;
+  --sweep:.9s; --ease:cubic-bezier(.76,0,.24,1);
+  /* seam: x at the top and at the bottom, in % of the width */
+  --t:55%; --b:45%;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:580px;overflow:hidden;isolation:isolate}
+.hero.lean-north{--t:59%;--b:49%}
+.hero.lean-south{--t:51%;--b:41%}
+
+/* ---------- the two panels ---------- */
+.panel{position:absolute;inset:0;transition:clip-path var(--sweep) var(--ease)}
+.panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s var(--ease),filter .6s ease}
+.panel::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,rgba(6,9,20,.9) 0,rgba(6,9,20,.55) 30%,rgba(6,9,20,0) 58%),linear-gradient(180deg,rgba(6,9,20,.8) 0,rgba(6,9,20,0) 30%)}
+.north{clip-path:polygon(0 0,var(--t) 0,var(--b) 100%,0 100%)}
+.north img{object-position:30% 50%}
+.south{clip-path:polygon(var(--t) 0,100% 0,100% 100%,var(--b) 100%)}
+.south img{object-position:70% 50%;filter:brightness(.8)}
+.lean-north .north img,.lean-south .south img{transform:scale(1.015)}
+.lean-north .south img,.lean-south .north img{filter:brightness(.55) saturate(.7)}
+
+/* chosen states: the picked panel sweeps over the screen, the other is pushed out the far side */
+.is-north .north{clip-path:polygon(0 0,130% 0,120% 100%,0 100%)}
+.is-north .south{clip-path:polygon(130% 0,100% 0,100% 100%,120% 100%)}
+.is-south .south{clip-path:polygon(-30% 0,100% 0,100% 100%,-20% 100%)}
+.is-south .north{clip-path:polygon(0 0,-20% 0,-30% 100%,0 100%)}
+.is-north .north img,.is-south .south img{transform:scale(1)}
+.chosen .panel::after{background:linear-gradient(90deg,rgba(6,9,20,.86) 0,rgba(6,9,20,.6) 40%,rgba(6,9,20,0) 72%),linear-gradient(0deg,rgba(6,9,20,.75) 0,rgba(6,9,20,0) 40%)}
+
+/* the seam line: a 2px sliver clipped with the same variables, so it moves in step with the panels */
+.seam{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--lamp);
+  clip-path:polygon(calc(var(--t) - 1px) 0,calc(var(--t) + 1px) 0,calc(var(--b) + 1px) 100%,calc(var(--b) - 1px) 100%);
+  transition:clip-path var(--sweep) var(--ease),opacity .3s}
+.chosen .seam{opacity:0}
+
+/* ---------- start state ---------- */
+.ask{position:absolute;z-index:4;left:50%;top:clamp(84px,13svh,128px);transform:translateX(-50%);text-align:center;width:min(720px,calc(100% - 40px));transition:opacity .35s ease,transform .5s var(--ease)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);display:inline-flex;gap:10px;align-items:center}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:0 0 10px var(--lamp)}
+h1{font-weight:700;font-size:clamp(34px,min(4.4vw,7.4svh),64px);line-height:1;letter-spacing:-.03em;margin-top:14px;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.or{position:absolute;z-index:4;left:calc(var(--t) - (var(--t) - var(--b)) * .56);top:56%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--lamp);color:var(--lamp-ink);
+  display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:600;transition:opacity .3s,transform .5s var(--ease),left var(--sweep) var(--ease)}
+.ask::before{content:"";position:absolute;z-index:-1;inset:-70px -140px -60px;background:radial-gradient(closest-side,rgba(6,9,20,.62),rgba(6,9,20,0));pointer-events:none}
+.chosen .ask{opacity:0;transform:translate(-50%,-16px);pointer-events:none}
+.chosen .or{opacity:0;transform:scale(.4)}
+
+.door{position:absolute;z-index:3;bottom:clamp(28px,6svh,64px);display:flex;flex-direction:column;gap:12px;transition:opacity .3s ease}
+.door.n{left:clamp(24px,4vw,64px);align-items:flex-start}
+.door.s{right:clamp(24px,4vw,64px);align-items:flex-end;text-align:right}
+.word{font-family:var(--cond);font-size:clamp(84px,min(12vw,21svh),220px);line-height:.86;letter-spacing:.005em;text-transform:uppercase}
+.route{font-family:var(--mono);font-size:13px;color:var(--soft);display:flex;gap:12px;flex-wrap:wrap}
+.door.s .route{justify-content:flex-end}
+.route b{color:var(--ink);font-weight:600}
+.pick{min-height:52px;padding:0 24px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;border:0;cursor:pointer;
+  background:var(--ink);color:var(--night);transition:background .2s,transform .2s}
+.pick:hover{background:var(--lamp)}
+.chosen .door{opacity:0;pointer-events:none}
+
+/* ---------- chosen state ---------- */
+.result{position:absolute;z-index:5;left:clamp(24px,4vw,64px);top:clamp(76px,11svh,120px);bottom:clamp(20px,4svh,40px);width:min(720px,calc(100% - 48px));
+  display:flex;flex-direction:column;visibility:hidden}
+.is-north .result.n,.is-south .result.s{visibility:visible}
+.change{align-self:flex-start;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(10,15,30,.4);display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.change:hover{border-color:var(--ink)}
+.ln{display:block;overflow:hidden}
+.ln > span{display:block;transform:translateY(110%);transition:transform .8s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.is-north .result.n .ln > span,.is-south .result.s .ln > span{transform:none}
+.result h2{font-family:var(--cond);font-weight:400;font-size:clamp(56px,min(7.4vw,12.4svh),124px);line-height:.92;text-transform:uppercase;margin-top:auto;letter-spacing:.004em}
+.result h2 em{font-style:normal;color:var(--lamp)}
+.result p{font-size:17px;line-height:1.55;color:var(--soft);max-width:30em;margin-top:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chips span{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,15,30,.45);display:inline-flex;align-items:center;font-size:13px}
+.book{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:4px;padding:6px;border-radius:18px;background:rgba(243,241,234,.96);color:#141823;width:min(760px,100%)}
+.field{min-height:56px;padding:9px 14px;border-radius:12px;border:0;background:none;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.field:hover{background:#e7e5de}
+.field small{font-family:var(--mono);font-size:12px;color:#4d5263;letter-spacing:.04em}
+.field b{font-size:15px;font-weight:600;margin-top:2px;white-space:nowrap}
+.go{min-height:56px;padding:0 22px;border-radius:12px;background:var(--night);color:var(--ink);border:0;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.go:hover{background:#1b2440}
+.fade{opacity:0;transform:translateY(12px);transition:opacity .6s ease var(--d,0s),transform .7s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.is-north .result.n .fade,.is-south .result.s .fade{opacity:1;transform:none}
+
+/* ---------- nav ---------- */
+.nav{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(24px,4vw,64px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--cond);font-size:26px;letter-spacing:.08em}
+.logo svg{width:22px;height:22px}
+.links{display:flex;gap:30px;font-size:14px;color:var(--soft)}
+.links a{padding:12px 0} .links a:hover{color:var(--ink)}
+.nav-cta{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;font-size:14px;font-weight:500}
+.menu{display:none}
+
+/* no-JS failsafe for the result lines is not needed: results are hidden until a choice, which needs JS */
+.js-off .or{display:none}
+.narrow{display:none}
+@media (max-width:767px){.wide{display:none}.narrow{display:inline}}
+
+@media (max-width:1100px){ .links{gap:20px} .links a:nth-child(4){display:none} }
+@media (max-width:767px){
+  :root{--t:57%;--b:43%}
+  .hero.lean-north{--t:61%;--b:47%} .hero.lean-south{--t:53%;--b:39%}
+  .nav{padding:12px 16px}
+  .links,.nav-cta{display:none}
+  .menu{display:inline-flex;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;align-items:center;justify-content:center}
+  /* on phones the seam runs across: --t / --b become the y of the seam at the left and right edge */
+  .north{clip-path:polygon(0 0,100% 0,100% var(--b),0 var(--t))}
+  .south{clip-path:polygon(0 var(--t),100% var(--b),100% 100%,0 100%)}
+  .is-north .north{clip-path:polygon(0 0,100% 0,100% 130%,0 120%)}
+  .is-north .south{clip-path:polygon(0 130%,100% 120%,100% 100%,0 100%)}
+  .is-south .south{clip-path:polygon(0 -20%,100% -30%,100% 100%,0 100%)}
+  .is-south .north{clip-path:polygon(0 0,100% 0,100% -30%,0 -20%)}
+  .seam{clip-path:polygon(0 calc(var(--t) - 1px),100% calc(var(--b) - 1px),100% calc(var(--b) + 1px),0 calc(var(--t) + 1px))}
+  .north img{object-position:66% 50%} .south img{object-position:57% 50%}
+  .panel::after{background:linear-gradient(180deg,rgba(6,9,20,.85) 0,rgba(6,9,20,.2) 22%,rgba(6,9,20,.2) 30%,rgba(6,9,20,.75) 46%,rgba(6,9,20,.2) 62%,rgba(6,9,20,.85) 100%)}
+  .chosen .panel::after{background:linear-gradient(0deg,rgba(6,9,20,.95) 0,rgba(6,9,20,.75) 55%,rgba(6,9,20,.35) 80%,rgba(6,9,20,.6) 100%)}
+  .ask{top:70px}
+  h1{font-size:30px;margin-top:8px}
+  .or{top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;left:auto;right:20px}
+  .door{gap:8px}
+  .door.n{top:calc(146px + 2.5svh);bottom:auto;left:20px}
+  .or{left:auto}
+  .door.s{bottom:22px;right:20px}
+  .word{font-size:clamp(64px,min(20vw,11svh),88px)}
+  .route{font-size:12px}
+  .pick{min-height:48px;padding:0 20px;font-size:14px}
+  .result{left:16px;right:16px;width:auto;top:70px;bottom:16px}
+  .result h2{font-size:clamp(44px,min(13vw,8svh),56px)}
+  .result p{font-size:15px;margin-top:10px}
+  .chips{margin-top:12px} .chips span{font-size:12px;min-height:32px;padding:0 12px}
+  .book{grid-template-columns:1fr 1fr;margin-top:14px}
+  .field{min-height:50px;padding:6px 12px}
+  .field.from{grid-column:1 / -1}
+  .go{grid-column:1 / -1;justify-content:center;min-height:50px}
+}
+@media (max-width:767px) and (max-height:720px){ .result p{display:none} }
+@media (min-width:768px) and (max-height:700px){ .result p{display:none} .chips{margin-top:12px} .book{margin-top:14px} }
+@media (prefers-reduced-motion:reduce){
+  .panel,.panel img,.ask,.or,.door,.seam,.ln > span,.fade{transition:none!important}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="panel north" data-way="north"><img src="../_shared/img/fjord-1.webp" alt="" decoding="async"></div>
+  <div class="panel south" data-way="south"><img src="../_shared/img/film-4.webp" alt="" decoding="async"></div>
+  <div class="seam" aria-hidden="true"></div>
+
+  <nav class="nav">
+    <a class="logo" href="#" aria-label="Vela Night Trains home"><svg viewBox="0 0 24 24" fill="#ffc94d" aria-hidden="true"><path d="M15.5 2.5A10 10 0 1 0 21.5 17 8 8 0 0 1 15.5 2.5z"/></svg>VELA</a>
+    <div class="links"><a href="#">Routes</a><a href="#">Sleeper cabins</a><a href="#">Interrail</a><a href="#">Groups</a></div>
+    <a class="nav-cta" href="#">My trips</a>
+    <button class="menu" aria-label="Open menu"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 1h18M0 6h18M0 11h18"/></svg></button>
+  </nav>
+
+  <div class="ask">
+    <p class="eyebrow"><i></i><span class="wide">Two sleepers leave Copenhagen at 21:10</span><span class="narrow">Sleepers leave at 21:10</span></p>
+    <h1>Which way tonight?</h1>
+  </div>
+  <div class="or" aria-hidden="true">or</div>
+
+  <div class="door n">
+    <span class="word">North</span>
+    <span class="route"><b>Fjords</b> Copenhagen → Åndalsnes · 11 h 40</span>
+    <a class="pick" href="#north" data-pick="north">Take me north <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
+  </div>
+  <div class="door s">
+    <span class="word">South</span>
+    <span class="route"><b>White coast</b> Copenhagen → Cassis · 15 h 05</span>
+    <a class="pick" href="#south" data-pick="south">Take me south <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 7h11M8 3l4 4-4 4"/></svg></a>
+  </div>
+
+  <div class="result n" id="north" aria-live="polite">
+    <button class="change fade" type="button" data-change><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 7H2M6 3 2 7l4 4"/></svg>Change direction</button>
+    <h2><span class="ln"><span style="--d:.42s">North it is.</span></span><span class="ln"><span style="--d:.5s"><em>Fjords by breakfast.</em></span></span></h2>
+    <p class="fade" style="--d:.62s">Fall asleep in Copenhagen, wake to the Romsdal mountains. Cabins for one to four, a dining car until midnight and a sauna car on Fridays.</p>
+    <div class="chips fade" style="--d:.7s"><span>Window berths</span><span>Sauna car · Fri</span><span>Arrive 08:50</span></div>
+    <div class="book fade" style="--d:.78s">
+      <button class="field from" type="button"><small>From</small><b>Copenhagen H</b></button>
+      <button class="field" type="button"><small>Night</small><b>Fri 12 Dec</b></button>
+      <button class="field" type="button"><small>Cabin</small><b>2 berths</b></button>
+      <a class="go" href="#">Show 4 sleepers →</a>
+    </div>
+  </div>
+  <div class="result s" id="south" aria-live="polite">
+    <button class="change fade" type="button" data-change><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 7H2M6 3 2 7l4 4"/></svg>Change direction</button>
+    <h2><span class="ln"><span style="--d:.42s">South it is.</span></span><span class="ln"><span style="--d:.5s"><em>Sea by sunrise.</em></span></span></h2>
+    <p class="fade" style="--d:.62s">Board after dinner, cross three countries in your sleep, step out into whitewashed streets and warm stone. Bikes ride free in the luggage car.</p>
+    <div class="chips fade" style="--d:.7s"><span>Bike carriage</span><span>Breakfast on board</span><span>Arrive 12:15</span></div>
+    <div class="book fade" style="--d:.78s">
+      <button class="field from" type="button"><small>From</small><b>Copenhagen H</b></button>
+      <button class="field" type="button"><small>Night</small><b>Sat 13 Dec</b></button>
+      <button class="field" type="button"><small>Cabin</small><b>2 berths</b></button>
+      <a class="go" href="#">Show 6 sleepers →</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const STORE_KEY = 'vela-way';
+  const hero = document.getElementById('hero');
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = matchMedia('(max-width: 767px)');
+  let way = null;
+
+  const store = { get(){ try { return localStorage.getItem(STORE_KEY); } catch { return null; } },
+                  set(v){ try { v ? localStorage.setItem(STORE_KEY, v) : localStorage.removeItem(STORE_KEY); } catch {} } };
+
+  function lean(side){ if (way) return; hero.classList.toggle('lean-north', side === 'north'); hero.classList.toggle('lean-south', side === 'south'); }
+  function choose(side, instant){
+    way = side;
+    hero.classList.remove('lean-north', 'lean-south');
+    if (instant) hero.classList.add('no-anim');
+    hero.classList.toggle('chosen', !!side);
+    hero.classList.toggle('is-north', side === 'north');
+    hero.classList.toggle('is-south', side === 'south');
+    if (!PREVIEW) store.set(side);
+   
+    if (instant) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.remove('no-anim')));
+    if (side && !instant && !PREVIEW){ const b = hero.querySelector(`.result.${side[0]} [data-change]`); setTimeout(() => b.focus({preventScroll:true}), 900); }
+  }
+
+  hero.querySelectorAll('[data-pick]').forEach(a => {
+    const side = a.dataset.pick;
+    a.addEventListener('click', e => { e.preventDefault(); choose(side); });
+    a.addEventListener('pointerenter', () => lean(side));
+    a.addEventListener('focus', () => lean(side));
+  });
+  hero.querySelectorAll('.panel').forEach(p => {
+    p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') lean(p.dataset.way); });
+  });
+  hero.addEventListener('pointerleave', () => lean(null));
+  hero.querySelectorAll('[data-change]').forEach(b => b.addEventListener('click', () => { choose(null); const f = hero.querySelector('.pick'); setTimeout(() => f.focus({preventScroll:true}), 500); }));
+
+  // returning visitor: open their way at once
+  const saved = PREVIEW ? null : store.get();
+  if (saved === 'north' || saved === 'south') choose(saved, true);
+ 
+
+  // ---------- preview: lean, pick, hold, go back, pick the other ----------
+  if (PREVIEW && !reduced){
+    const T = [[600, () => lean('north')], [1500, () => choose('north')], [5200, () => choose(null)],
+               [6200, () => lean('south')], [7100, () => choose('south')], [10800, () => choose(null)]];
+    const LOOP = 11800;
+    let t0 = 0, idx = 0, raf = 0;
+    const tick = now => {
+      if (!t0) t0 = now;
+      const el = now - t0;
+      while (idx < T.length && el >= T[idx][0]){ T[idx][1](); idx++; }
+      if (el >= LOOP){ t0 = now; idx = 0; }
+      raf = requestAnimationFrame(tick);
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden){ cancelAnimationFrame(raf); } else { t0 = 0; idx = 0; choose(null); raf = requestAnimationFrame(tick); } });
+    raf = requestAnimationFrame(tick);
+  }
+})();
+</script>
+<style>.no-anim *, .no-anim *::after{transition:none!important}</style>
+</body>
+</html>

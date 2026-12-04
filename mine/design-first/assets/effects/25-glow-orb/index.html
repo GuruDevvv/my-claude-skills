@@ -1,0 +1,312 @@
+<!-- 25 · Glowing orb hero — a soft, glowing liquid sphere drawn by one raw-WebGL fragment shader: a metaball field (one big ball, two small ones that stretch out toward the cursor the closer it gets), domain-warped fbm colour inside, a thin light rim and a wide glow; it breathes slowly and swirls faster while the "assistant" is speaking. No WebGL, ?flat or reduced motion: a still CSS orb / one rendered frame. Use for: AI assistants, voice products, tech and wellness startups, launches. Tunables: PALETTE (vec3 colours), REACH (how far the small balls travel), BREATH (period, depth), SPEAK lines, --or / orb position in CSS. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wren — say it messy, get it clear</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --bg:#09080D; --ink:#F4EFEA; --ink-2:rgba(244,239,234,.78); --ink-3:rgba(244,239,234,.62); --line:rgba(244,239,234,.13);
+  --amber:#FFB54D; --coral:#FF6A5C; --ice:#9AD6FF;
+  --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --pad:clamp(16px,3vw,48px); --ease:cubic-bezier(.22,.61,.36,1);
+  /* orb geometry: the single source of truth for CSS fallback AND the shader */
+  --ox:72%; --oy:47%; --or:min(16.5vw,26svh,300px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:8px}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--pad)}
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+/* still orb: shown without WebGL; always laid out so JS can read the orb's centre and radius from it */
+.still{position:absolute;z-index:-1;left:var(--ox);top:var(--oy);width:calc(var(--or) * 2);height:calc(var(--or) * 2);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.55),transparent 22%),
+    radial-gradient(circle at 70% 70%,rgba(154,214,255,.85),transparent 45%),
+    radial-gradient(circle at 40% 55%,#FFB54D,#FF6A5C 62%,#3A1530 100%);
+  box-shadow:0 0 0 1px rgba(255,235,225,.35),0 0 90px 20px rgba(255,120,90,.28),0 0 240px 80px rgba(255,150,80,.12)}
+.gl-on .still{visibility:hidden}
+
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:80px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px;letter-spacing:-.03em}
+.logo i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE0B0,var(--amber) 45%,var(--coral));box-shadow:0 0 14px rgba(255,140,90,.7)}
+.links{display:flex;gap:4px;font-size:15px;color:var(--ink-2)}
+.links a{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;transition:background .2s,color .2s}
+.links a:hover{background:rgba(244,239,234,.07);color:var(--ink)}
+.nav-r{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:600;font-size:15px;transition:background .2s,transform .2s,border-color .2s}
+.btn.solid{background:var(--ink);color:#0A090E}
+.btn.solid:hover{background:#fff}
+.btn.line{border:1px solid rgba(244,239,234,.3)}
+.btn.line:hover{border-color:var(--ink);background:rgba(244,239,234,.05)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px;border-radius:12px}
+.btn svg{width:16px;height:16px}
+
+.copy{align-self:center;max-width:min(600px,52vw);padding:clamp(20px,4svh,40px) 0}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.kicker b{font-weight:400;color:#0A090E;background:var(--amber);border-radius:6px;padding:2px 7px}
+h1{margin-top:22px;font-weight:300;font-size:clamp(52px,min(6.6vw,11.4svh),112px);line-height:.98;letter-spacing:-.055em}
+h1 span{display:block}
+h1 .b{font-weight:500;background:linear-gradient(92deg,#FFD39A 0%,#FF8F70 55%,#B7E0FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin-top:24px;max-width:440px;font-size:18px;line-height:1.55;color:var(--ink-2)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.small{margin-top:22px;font-family:var(--mono);font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.small svg{width:14px;height:14px}
+
+/* caption under the orb */
+.listen{position:absolute;left:var(--ox);top:calc(var(--oy) + var(--or) + 44px);transform:translateX(-50%);width:min(460px,46vw);text-align:center;pointer-events:none}
+.listen .lab{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);display:inline-flex;align-items:center;gap:8px}
+.listen .lab i{width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 10px var(--coral)}
+.listen p{margin-top:8px;font-size:17px;line-height:1.45;color:var(--ink);min-height:2.9em}
+.listen p .wd{opacity:0;transition:opacity .35s}
+.listen p .wd.in{opacity:1}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.foot b{color:var(--ink-2);font-weight:400}
+
+.below{max-width:1200px;margin:0 auto;padding:96px var(--pad) 110px}
+.below h2{font-weight:300;font-size:clamp(34px,4vw,54px);letter-spacing:-.045em;line-height:1.05;max-width:640px}
+.below ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.below li{border:1px solid var(--line);border-radius:18px;padding:24px}
+.below li b{display:block;font-family:var(--mono);font-size:12px;font-weight:400;color:var(--amber);letter-spacing:.1em}
+.below li span{display:block;margin-top:12px;font-size:20px;letter-spacing:-.02em}
+.below li p{margin-top:8px;color:var(--ink-2)}
+footer{padding:28px var(--pad);border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+
+@media (max-width:1080px){ .links{display:none} }
+@media (max-width:767px){
+  :root{--ox:50%;--oy:calc(60px + min(19svh,33vw) + 14px);--or:min(19svh,33vw)}
+  nav{min-height:60px}
+  .nav-r .line{display:none}
+  .copy{max-width:none;align-self:start;padding:calc(min(19svh,33vw) * 2 + 40px) 0 24px}
+  .listen{display:none}
+  h1{margin-top:12px;font-size:clamp(42px,12vw,52px)}
+  .lede{margin-top:12px;font-size:15px}
+  .ctas{margin-top:18px;gap:8px}
+  .ctas .btn{flex:1 1 100%}
+  .small{margin-top:14px}
+  .foot .r{display:none}
+  .below ol{grid-template-columns:1fr}
+  .below{padding:64px 20px 72px}
+}
+@media (max-height:700px) and (min-width:768px){
+  nav{min-height:64px}
+  .lede{margin-top:14px;font-size:17px}.ctas{margin-top:20px}.small{display:none}
+  .listen{top:calc(var(--oy) + var(--or) + 18px)}
+  .listen p{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){ .listen p .wd{transition:none} }
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="still" id="still" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Wren, home"><i aria-hidden="true"></i>wren</a>
+    <div class="links"><a href="#">Product</a><a href="#">Use cases</a><a href="#">Privacy</a><a href="#">Pricing</a></div>
+    <div class="nav-r"><a class="btn line sm" href="#">Sign in</a><a class="btn solid sm" href="#">Get Wren</a></div>
+  </nav>
+
+  <div class="copy">
+    <p class="kicker"><b>New</b>Voice-first assistant · Mac &amp; iPhone</p>
+    <h1><span>Say it messy.</span><span class="b">Get it clear.</span></h1>
+    <p class="lede">Talk for a minute about whatever is on your mind. Wren hands back the plan, the email draft and the three to-dos you actually meant.</p>
+    <div class="ctas">
+      <a class="btn solid" href="#">Start talking, it's free
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+      <a class="btn line" href="#how">See how it works</a>
+    </div>
+    <p class="small"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6"/></svg>Recordings are processed on your device.</p>
+  </div>
+
+  <div class="listen" aria-hidden="true">
+    <span class="lab"><i></i><span id="lab">Listening</span></span>
+    <p id="line">…so move the launch to Thursday and loop in Mia.</p>
+  </div>
+
+  <div class="foot"><span>Wren 2.4 · <b>works offline</b></span><span class="r">Used daily by 220,000 people who think faster than they type</span></div>
+</header>
+
+<main>
+  <section class="below" id="how">
+    <h2>One rambling minute in. One clear page out.</h2>
+    <ol>
+      <li><b>01 · TALK</b><span>Press and speak</span><p>Walking, cooking, between meetings. Pauses and "umm" are fine.</p></li>
+      <li><b>02 · SORT</b><span>Wren finds the parts</span><p>Decisions, people, dates and loose ends, pulled apart and labelled.</p></li>
+      <li><b>03 · SEND</b><span>Ready to use</span><p>A plan, a draft reply, a to-do list. Edit one word or send it as is.</p></li>
+    </ol>
+  </section>
+</main>
+<footer><span>Wren Labs · Copenhagen</span><span>Your voice never leaves your phone</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  // ---------- tunables ----------
+  var PALETTE = { a: [1.0, .71, .30], b: [1.0, .41, .36], c: [.60, .84, 1.0], deep: [.16, .06, .17] };
+  var REACH = [1.15, .8];           // max travel of the two small balls, in orb radii
+  var BREATH = { period: 3.6, depth: .028 };
+  var SPEAK = ['…so move the launch to Thursday and loop in Mia.', 'Draft a short thank-you to the Lisbon team.', 'Remind me to call the landlord before Friday.'];
+
+  var PREVIEW = new URLSearchParams(location.search).has('preview');
+  var FLAT = new URLSearchParams(location.search).has('flat');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement, hero = document.getElementById('hero'), cv = document.getElementById('gl'), still = document.getElementById('still');
+  var line = document.getElementById('line'), lab = document.getElementById('lab');
+
+  // ---------- caption: words arrive one by one while the orb "speaks" ----------
+  var speak = 0, speakTarget = 0, li = 0, wordTimers = [], inView = true;
+  function say(text){
+    wordTimers.forEach(clearTimeout); wordTimers = [];
+    line.textContent = '';
+    var words = text.split(' ');
+    words.forEach(function(w, i){
+      var s = document.createElement('span'); s.className = 'wd'; s.textContent = w + (i < words.length - 1 ? ' ' : '');
+      line.appendChild(s);
+      if (reduce) s.classList.add('in');
+      else wordTimers.push(setTimeout(function(){ s.classList.add('in'); }, 160 * i));
+    });
+    lab.textContent = 'Hearing you';
+    speakTarget = 1;
+    wordTimers.push(setTimeout(function(){ speakTarget = 0; lab.textContent = 'Listening'; }, 160 * words.length + 500));
+  }
+  if (!reduce) setInterval(function(){ if (!document.hidden && inView){ li = (li + 1) % SPEAK.length; say(SPEAK[li]); } }, 6000);
+
+  // ---------- WebGL ----------
+  var gl = null;
+  if (!FLAT){ try { gl = cv.getContext('webgl', { antialias: false, premultipliedAlpha: false }) || cv.getContext('experimental-webgl'); } catch (e) { gl = null; } }
+  if (!gl){ return; }                // the CSS still orb stays visible
+
+  var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var FS = [
+    'precision highp float;',
+    'uniform vec2 uRes;uniform float uT;uniform vec2 uC;uniform float uR;uniform vec2 uB1;uniform vec2 uB2;uniform float uSpeak;',
+    'uniform vec3 cA;uniform vec3 cB;uniform vec3 cC;uniform vec3 cD;',
+    'float h(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}',   // sin-free hash: stable on mobile/software GPUs
+    'float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}',
+    'float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}',
+    'float ball(vec2 p,vec2 c,float r){vec2 d=p-c;return r*r/max(dot(d,d),1e-3);}',
+    'void main(){',
+    ' vec2 p=gl_FragCoord.xy;',
+    ' float f=ball(p,uC,uR)+ball(p,uB1,uR*.42)+ball(p,uB2,uR*.3);',
+    ' vec2 q=(p-uC)/uR;',
+    ' float t=uT*(.10+.22*uSpeak);',
+    ' vec2 w=vec2(fbm(q*1.3+vec2(t,-t)),fbm(q*1.3+vec2(-t*.8,t*1.1)+5.2));',
+    ' float nn=fbm(q*1.7+w*1.7+t*.6);',
+    ' vec3 col=mix(cB,cA,smoothstep(.32,.72,nn));',
+    ' col=mix(col,cC,smoothstep(.52,.86,w.y)*.85);',
+    ' col+=pow(1.-abs(sin(nn*11.+t*2.)),14.)*vec3(1.,.9,.8)*.14;',          // thin flowing filaments
+    ' float inside=smoothstep(.94,1.06,f);',
+    ' float core=smoothstep(1.,3.2,f);',
+    ' float z=sqrt(max(0.,1.-min(1.,dot(q,q))));',                            // fake sphere normal
+    ' col=mix(cD,col,.30+.70*core)*(.62+.48*z);',
+    ' col+=cC*pow(1.-z,3.)*.42*inside;',                                         // cool fresnel edge
+    ' vec2 hq=q-vec2(-.34,.40);col+=exp(-dot(hq,hq)*9.)*.38;',
+    ' float rim=exp(-abs(f-1.)*9.);',
+    ' vec3 bg=mix(vec3(.030,.027,.045),vec3(.055,.040,.062),gl_FragCoord.y/uRes.y);',
+    ' float g=pow(clamp(f,0.,1.),2.2)*(.42+.3*uSpeak);',
+    ' vec3 outC=bg+mix(cB,cA,.45)*g*.55+cC*pow(clamp(f,0.,1.),5.)*.12;',
+    ' vec3 c=mix(outC,col,inside)+rim*vec3(1.,.93,.88)*.32;',
+    ' c+=(h(p+fract(uT))-.5)*.025;',
+    ' gl_FragColor=vec4(c,1.);',
+    '}'
+  ].join('\n');
+
+  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  var prog;
+  try {
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  } catch (e) { return; }               // shader failed: the CSS still orb stays
+  gl.useProgram(prog);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var U = {}; ['uRes', 'uT', 'uC', 'uR', 'uB1', 'uB2', 'uSpeak', 'cA', 'cB', 'cC', 'cD'].forEach(function(k){ U[k] = gl.getUniformLocation(prog, k); });
+  gl.uniform3fv(U.cA, PALETTE.a); gl.uniform3fv(U.cB, PALETTE.b); gl.uniform3fv(U.cC, PALETTE.c); gl.uniform3fv(U.cD, PALETTE.deep);
+  root.classList.add('gl-on');
+  cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); root.classList.remove('gl-on'); cancelAnimationFrame(raf); raf = 0; dead = true; });
+
+  var dpr = 1, W = 0, H = 0, orb = { x: 0, y: 0, r: 1 }, dead = false;
+  function size(){
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    var r = hero.getBoundingClientRect();
+    W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
+    cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
+    var s = still.getBoundingClientRect();
+    orb.x = (s.left - r.left + s.width / 2) * dpr; orb.y = (s.top - r.top + s.height / 2) * dpr; orb.r = s.width / 2 * dpr;
+    if (!raf) render(performance.now(), 0);
+  }
+
+  // pointer in canvas pixels (y up for GL); null = no pointer
+  var ptr = null, sm = null, lastMove = -1e9;
+  function setPtr(cx, cy){ var r = hero.getBoundingClientRect(); ptr = { x: (cx - r.left) * dpr, y: H - (cy - r.top) * dpr }; lastMove = performance.now(); }
+  if (!PREVIEW){
+    hero.addEventListener('pointermove', function(e){ setPtr(e.clientX, e.clientY); if (reduce) render(performance.now(), 0); }, { passive: true });
+    hero.addEventListener('pointerdown', function(e){
+      setPtr(e.clientX, e.clientY);
+      var dx = ptr.x - orb.x, dy = ptr.y - (H - orb.y);
+      if (Math.hypot(dx, dy) < orb.r * 1.1 && !reduce){ li = (li + 1) % SPEAK.length; say(SPEAK[li]); }
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function(){ ptr = null; });
+  }
+
+  var P0 = performance.now();
+  function previewPtr(now){
+    // a loop: drift far away, sweep in close to the orb, circle it, leave
+    var t = (now - P0) / 1000, cx = orb.x, cy = H - orb.y, R = orb.r;
+    var a = t * .55, rad = R * (2.2 + 1.3 * Math.sin(t * .37));
+    return { x: cx + Math.cos(a) * rad * 1.2, y: cy + Math.sin(a * 1.3) * rad * .75 };
+  }
+
+  var raf = 0, last = 0, b1 = { x: 0, y: 0 }, b2 = { x: 0, y: 0 }, inited = false;
+  function render(now, dt){
+    if (dead) return;
+    if (PREVIEW) ptr = previewPtr(now);
+    var cx = orb.x, cy = H - orb.y, R0 = orb.r;
+    var tt = (now - P0) / 1000;
+    speak += (speakTarget - speak) * (dt ? 1 - Math.exp(-3 * dt) : 1);
+    var R = R0 * (1 + (reduce ? 0 : Math.sin(tt * Math.PI * 2 / BREATH.period) * BREATH.depth + speak * .02));
+    // small balls: rest inside the big one on a slow orbit, stretch toward the pointer when it is near
+    var tx1 = cx + Math.cos(tt * .4) * R * .38, ty1 = cy + Math.sin(tt * .5) * R * .3;
+    var tx2 = cx + Math.cos(tt * .33 + 2.4) * R * .42, ty2 = cy + Math.sin(tt * .45 + 1.1) * R * .34;
+    var px = ptr ? ptr.x : null, py = ptr ? ptr.y : null;
+    if (ptr && (PREVIEW || now - lastMove < 8000)){
+      var dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      var pull = 1 - Math.min(1, Math.max(0, (d - R) / (R * 3.2)));   // 1 at the rim, 0 three radii away
+      pull = pull * pull * (3 - 2 * pull);
+      tx1 = cx + ux * R * (.3 + REACH[0] * pull); ty1 = cy + uy * R * (.3 + REACH[0] * pull);
+      tx2 = cx + (ux * .85 - uy * .35) * R * (.25 + REACH[1] * pull); ty2 = cy + (uy * .85 + ux * .35) * R * (.25 + REACH[1] * pull);
+      cx += ux * R * .06 * pull; cy += uy * R * .06 * pull;
+    }
+    var k = !inited || !dt ? 1 : 1 - Math.exp(-4.5 * dt), k2 = !inited || !dt ? 1 : 1 - Math.exp(-2.6 * dt);
+    b1.x += (tx1 - b1.x) * k; b1.y += (ty1 - b1.y) * k; b2.x += (tx2 - b2.x) * k2; b2.y += (ty2 - b2.y) * k2; inited = true;
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uT, reduce ? 12 : tt); gl.uniform2f(U.uC, cx, cy); gl.uniform1f(U.uR, R);
+    gl.uniform2f(U.uB1, b1.x, b1.y); gl.uniform2f(U.uB2, b2.x, b2.y); gl.uniform1f(U.uSpeak, speak);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function frame(now){
+    raf = 0;
+    var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    render(now, dt);
+    if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function start(){ if (reduce || dead){ return; } if (!raf){ last = 0; raf = requestAnimationFrame(frame); } }
+
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(hero); else addEventListener('resize', size);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ inView = es[0].isIntersecting; if (inView) start(); }, { threshold: .02 }).observe(hero);
+  document.addEventListener('visibilitychange', start);
+  size();
+  if (reduce) render(performance.now(), 0); else { start(); setTimeout(function(){ say(SPEAK[0]); }, 900); }
+})();
+</script>
+</body>
+</html>

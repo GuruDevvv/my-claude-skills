@@ -1,0 +1,257 @@
+<!-- 30 · Hand-drawn annotations — a teacher's green pen marks up the first screen by itself: double underline, a loose oval, a curved arrow to a margin note, a highlighter swipe, ticks by the list, a star by the button and marks on the worksheet. Every mark is an SVG path built from the live position of its word, drawn in sequence with stroke-dashoffset. Use for: education, tutoring, writing and feedback tools, team and notes products, friendly B2B. Tunables: MARKS (order, target, kind), STEP / DUR (ms), PEN colour and width, SEED (hand wobble), --hl. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workings — maths tutoring that marks the method</title>
+<meta name="description" content="Workings is one-to-one maths tutoring for ages 11 to 16. A real teacher marks every line of working, not just the final answer.">
+<link rel="preload" href="../_shared/fonts/InstrumentSerif-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --paper:#F9F8F3; --grid:rgba(40,80,160,.075); --ink:#16213A; --muted:#4B556A; --rule:rgba(22,33,58,.14);
+  --pen:#0A7650; --hl:#FFE65A;
+  --gutter:clamp(16px,3vw,48px);
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+/* a red margin rule, like an exercise book */
+.hero::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--gutter) * .55);width:1.5px;background:rgba(214,74,74,.35)}
+
+.nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px;padding:0 var(--gutter);background:rgba(249,248,243,.86);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:2px;font:400 30px/1 var(--serif);letter-spacing:-.01em}
+.brand i{font-style:normal;color:var(--pen)}
+.links{display:flex;gap:30px;font-size:15px;font-weight:500}
+.links a{padding:12px 0}
+.links a:hover,.links a:focus-visible{color:var(--pen)}
+.nav-r{display:flex;align-items:center;gap:6px}
+.signin{padding:12px 14px;font-size:15px;font-weight:500}
+.trial{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600}
+.trial:hover,.trial:focus-visible{background:var(--pen)}
+
+.main{position:relative;flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,88px);align-items:center;padding:clamp(18px,4vh,48px) var(--gutter) clamp(22px,4vh,44px) calc(var(--gutter) * 1.4)}
+.kick{font:400 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:clamp(12px,2.4vh,22px)}
+h1{font:400 min(7vw,11.6vh,112px)/1 var(--serif);letter-spacing:-.025em}
+h1 .t{display:inline-block}
+.lede{max-width:46ch;margin-top:clamp(14px,2.6vh,26px);font-size:18px;line-height:1.55}
+.lede .t{position:relative;font-weight:600}
+.list{list-style:none;margin-top:clamp(12px,2.2vh,20px);display:grid;gap:6px}
+.list li{position:relative;padding-left:30px;font-size:16px;font-weight:500}
+.list li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border:1.5px solid var(--rule);border-radius:3px}
+.btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:clamp(18px,3vh,30px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 24px;border-radius:12px;font-size:16px;font-weight:600;border:1.5px solid var(--ink);transition:background .2s,color .2s,transform .2s}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover,.btn.primary:focus-visible{background:var(--pen);border-color:var(--pen)}
+.btn.ghost{background:var(--paper)}
+.btn.ghost:hover,.btn.ghost:focus-visible{background:var(--ink);color:var(--paper)}
+.price{font-size:14px;color:var(--muted)}
+
+/* the worksheet */
+.sheet{position:relative;margin:0;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:24px 30px 24px;box-shadow:0 1px 0 var(--rule),0 30px 60px -36px rgba(22,33,58,.45);transform:rotate(1deg)}
+.sheet .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;margin-bottom:6px;border-bottom:1.5px solid rgba(214,74,74,.4)}
+.sheet .hd b{font:400 24px/1.1 var(--serif)}
+.sheet .hd span{font:400 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.q{font-size:15px;font-weight:500;padding:14px 0 4px}
+.q + .work{margin-bottom:4px}
+.q em{font-style:normal;font-family:var(--mono);font-size:15px}
+.work{list-style:none;font:400 italic 23px/1 var(--serif);color:#2B3550}
+.work li{display:flex;align-items:center;height:40px;border-bottom:1px solid rgba(40,80,160,.14);padding-left:14px}
+.work li .t{white-space:nowrap}
+.sheet .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:14px;color:var(--muted)}
+.sheet .foot b{color:var(--ink);font-weight:600}
+
+/* annotation layer */
+#marks{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:5;mix-blend-mode:multiply}
+#marks path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#marks .pen{stroke:var(--pen);stroke-width:3.2}
+#marks .pen.fine{stroke-width:2.4}
+#marks .hl{stroke:var(--hl);stroke-linecap:butt}
+.note{position:absolute;z-index:6;font:400 italic 22px/1.15 var(--serif);color:var(--pen);white-space:nowrap;transform:rotate(var(--r,-4deg));opacity:0;transition:opacity .35s ease;pointer-events:none}
+.note.on{opacity:1}
+html:not(.js) .note{display:none}
+.redo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;cursor:pointer;font:400 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.redo:hover,.redo:focus-visible{color:var(--pen)}
+.redo svg{width:13px;height:13px}
+html:not(.js) .redo{display:none}
+
+@media (max-width:1080px){.links{display:none}}
+@media (max-width:900px){.main{grid-template-columns:1fr;padding-left:var(--gutter)}.hero::before{display:none}}
+@media (max-width:767px){
+  .nav{height:64px}.signin{display:none}.brand{font-size:26px}
+  h1{font-size:min(13.2vw,8.2vh)}
+  .lede{font-size:16px}
+  .list li{font-size:15px}
+  .btns .btn{flex:1 1 0;height:52px;padding:0 12px}
+  .btns .btn.primary{flex-basis:100%}
+  .sheet .hd{flex-direction:column;gap:6px}
+  .price{flex-basis:100%}
+  .sheet{padding:16px 16px 18px}
+  .work{font-size:18px}
+  .note.wide{display:none}
+}
+@media (prefers-reduced-motion:reduce){.note{transition:none}.redo{display:none}}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<div class="hero" id="hero">
+  <header class="nav">
+    <a class="brand" href="#" aria-label="Workings, home">Workings<i>.</i></a>
+    <nav class="links" aria-label="Main"><a href="#how">How it works</a><a href="#tutors">Tutors</a><a href="#parents">For parents</a><a href="#pricing">Pricing</a></nav>
+    <div class="nav-r"><a class="signin" href="#login">Sign in</a><a class="trial" href="#trial">Book a trial</a></div>
+  </header>
+
+  <main class="main">
+    <div class="copy">
+      <p class="kick">Maths tutoring · ages 11–16 · online</p>
+      <h1>Show your <span class="t" id="t-work">working</span>,<br>not just <span class="t" id="t-ans">the answer.</span></h1>
+      <p class="lede">Weekly one-to-one lessons with <span class="t" id="t-teacher">a real maths teacher</span> who marks every line of the method, so the mistake gets fixed where it starts.</p>
+      <ul class="list" id="list">
+        <li>GCSE and IGCSE, Foundation and Higher</li>
+        <li>Homework marked within 24 hours</li>
+        <li>A short note to parents after every lesson</li>
+      </ul>
+      <div class="btns">
+        <a class="btn primary" id="t-btn" href="#trial">Book a free trial lesson</a>
+        <a class="btn ghost" href="#how">See a marked sheet</a>
+        <button class="redo" id="redo" type="button" aria-label="Draw the marks again"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>Mark again</button>
+      </div>
+      <p class="price">£32 a lesson · cancel any week</p>
+    </div>
+
+    <figure class="sheet" id="sheet" aria-label="A student's worksheet marked by a tutor">
+      <div class="hd"><b>Linear equations</b><span>Ellie · Year 10 · week 3</span></div>
+      <p class="q">Q4. Solve <em>3(x − 4) = 2x + 5</em></p>
+      <ol class="work" id="work">
+        <li><span class="t ok">3x − 12 = 2x + 5</span></li>
+        <li><span class="t ok">x − 12 = 5</span></li>
+        <li><span class="t ok">x = 17</span></li>
+      </ol>
+      <p class="q">Q5. Solve <em>5 − 2x = 11</em></p>
+      <ol class="work">
+        <li><span class="t ok">−2x = 6</span></li>
+        <li><span class="t" id="t-final">x = 3</span></li>
+      </ol>
+      <div class="foot"><span>Next lesson: negative numbers, 15 minutes</span><b>4 / 5</b></div>
+    </figure>
+  </main>
+
+  <svg id="marks" aria-hidden="true"></svg>
+  <span class="note wide" id="n-work" style="--r:-5deg">the bit that gets the marks</span>
+  <span class="note" id="n-sheet" style="--r:-3deg">watch the sign: x = −3</span>
+</div>
+
+<script>
+(() => {
+  const STEP = 120, DUR = 520, SEED = 7, LOOP = 8500;
+  const $ = (id) => document.getElementById(id);
+  const hero = $('hero'), svg = $('marks');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preview = new URLSearchParams(location.search).has('preview');
+  const NS = 'http://www.w3.org/2000/svg';
+  let timers = [];
+
+  // seeded wobble: same hand every time, different per mark
+  let s = SEED; const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const j = (a) => (rnd() - .5) * 2 * a;
+
+  const box = (el) => { const r = el.getBoundingClientRect(), h = hero.getBoundingClientRect(); return { l: r.left - h.left, t: r.top - h.top, r: r.right - h.left, b: r.bottom - h.top, w: r.width, h: r.height }; };
+  const f = (n) => n.toFixed(1);
+
+  // ---- shapes (all return path "d") ----
+  const underline = (b, off, inset = 0) => { const y = b.t + b.h * .9 + off; return `M${f(b.l - 4 + inset)} ${f(y + j(2))} Q ${f(b.l + b.w * .5)} ${f(y + 4 + j(3))} ${f(b.r + 6 - inset * 2)} ${f(y - 2 + j(2))}`; };
+  const oval = (b, pad) => {
+    const cx = b.l + b.w / 2 + 3, cy = b.t + b.h / 2 + 2, rx = b.w / 2 + pad * .5, ry = b.h / 2 + pad * .5, a0 = -2.3, turns = 1.12, n = 46;
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + i / n * Math.PI * 2 * turns, k = 1 + Math.sin(i * .7) * .02 + i / n * .04;
+      d += (i ? ' L' : 'M') + f(cx + Math.cos(a) * rx * k) + ' ' + f(cy + Math.sin(a) * ry * k - Math.sin(a) * 3);
+    }
+    return d;
+  };
+  const curve = (x1, y1, x2, y2, bend) => { const mx = (x1 + x2) / 2 + bend * (y2 - y1) * .25, my = (y1 + y2) / 2 - bend * (x2 - x1) * .25; return { d: `M${f(x1)} ${f(y1)} Q ${f(mx)} ${f(my)} ${f(x2)} ${f(y2)}`, mx, my }; };
+  const head = (c, x2, y2, size = 13) => {     // two short strokes along the curve's end tangent
+    const ang = Math.atan2(y2 - c.my, x2 - c.mx), a1 = ang + Math.PI * .82, a2 = ang - Math.PI * .82;
+    return `M${f(x2 + Math.cos(a1) * size)} ${f(y2 + Math.sin(a1) * size)} L${f(x2)} ${f(y2)} L${f(x2 + Math.cos(a2) * size)} ${f(y2 + Math.sin(a2) * size)}`;
+  };
+  const tick = (x, y, sz) => `M${f(x)} ${f(y + sz * .45)} L${f(x + sz * .38)} ${f(y + sz)} L${f(x + sz * 1.05)} ${f(y - sz * .1)}`;
+  const star = (x, y, r) => { let d = ''; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 4 / 5; d += (i ? ' L' : 'M') + f(x + Math.cos(a) * r) + ' ' + f(y + Math.sin(a) * r); } return d + ' Z'; };
+  const swipe = (b) => `M${f(b.l - 6)} ${f(b.t + b.h * .62)} L${f(b.r + 6)} ${f(b.t + b.h * .56)}`;
+
+  // ---- the marks, in drawing order ----
+  function plan() {
+    s = SEED;
+    const phone = innerWidth < 768, M = [];
+    const w = box($('t-work')), a = box($('t-ans')), btn = box($('t-btn')), sh = box($('sheet')), fin = box($('t-final'));
+    M.push({ d: underline(w, 0), c: 'pen' });
+    M.push({ d: underline(w, 8, 10), c: 'pen fine' });
+    M.push({ d: oval(a, phone ? 6 : 9), c: 'pen' });
+    if (!phone) {                                   // arrow from a margin note back to "working"
+      const n = $('n-work'), nx = Math.min(a.r + 26, sh.l - 40), ny = w.t - 30;
+      n.style.left = f(nx) + 'px'; n.style.top = f(ny - 18) + 'px';
+      const c = curve(nx - 6, ny, w.r + 10, w.t + w.h * .4, -.9);
+      M.push({ d: c.d, c: 'pen fine', note: 'n-work' }); M.push({ d: head(c, w.r + 10, w.t + w.h * .4), c: 'pen fine', quick: true });
+    }
+    [...$('t-teacher').getClientRects()].forEach(r => {     // one swipe per wrapped line
+      const h = hero.getBoundingClientRect(), b = { l: r.left - h.left, t: r.top - h.top, r: r.right - h.left, b: r.bottom - h.top, w: r.width, h: r.height };
+      M.push({ d: swipe(b), c: 'hl', width: b.h * .62, quick: true });
+    });
+    [...$('list').children].forEach(li => { const b = box(li); M.push({ d: tick(b.l + 4, b.t + b.h * .5 - 13, 15), c: 'pen fine', quick: true }); });
+    M.push({ d: star(btn.r + (phone ? -18 : 22), btn.t - (phone ? 10 : 2), 11), c: 'pen fine', quick: true });
+    [...$('sheet').querySelectorAll('.t.ok')].forEach(t => { const b = box(t); M.push({ d: tick(b.r + 16, b.t + 6, 16), c: 'pen fine', quick: true }); });
+    M.push({ d: oval(fin, 22), c: 'pen' });
+    { const n = $('n-sheet'), nx = fin.r + (phone ? 70 : 96), ny = fin.t - (phone ? 4 : 2);
+      n.style.left = f(nx) + 'px'; n.style.top = f(ny) + 'px';
+      const c = curve(nx - 6, ny + 14, fin.r + 16, fin.t + fin.h * .5, .6);
+      M.push({ d: c.d, c: 'pen fine', note: 'n-sheet' }); M.push({ d: head(c, fin.r + 16, fin.t + fin.h * .5, 11), c: 'pen fine', quick: true }); }
+    return M;
+  }
+
+  function draw(animate) {
+    timers.forEach(clearTimeout); timers = [];
+    svg.setAttribute('width', hero.clientWidth); svg.setAttribute('height', hero.clientHeight);
+    svg.innerHTML = '';
+    document.querySelectorAll('.note').forEach(n => n.classList.remove('on'));
+    let t = 250;
+    plan().forEach(m => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', m.d); p.setAttribute('class', m.c);
+      if (m.width) p.style.strokeWidth = m.width.toFixed(1);
+      svg.appendChild(p);
+      const len = p.getTotalLength() + 2, dur = m.quick ? DUR * .45 : DUR;
+      if (!animate) { if (m.note) $(m.note).classList.add('on'); return; }
+      p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+      timers.push(setTimeout(() => {
+        p.style.transition = `stroke-dashoffset ${dur}ms cubic-bezier(.45,.05,.3,1)`;
+        p.style.strokeDashoffset = 0;
+        if (m.note) timers.push(setTimeout(() => $(m.note).classList.add('on'), dur * .7));
+      }, t));
+      t += m.quick ? STEP * .55 : STEP + dur * .22;
+    });
+  }
+
+  // measure only when every face is in (the lede font moves the highlight otherwise)
+  let busyUntil = 0;
+  const run = (animate) => { draw(animate); busyUntil = animate ? performance.now() + 3600 : 0; };
+  const fontsIn = document.fonts && document.fonts.ready
+    ? Promise.race([Promise.all([document.fonts.load('400 100px "Instrument Serif"'), document.fonts.load('italic 400 20px "Instrument Serif"'), document.fonts.load('500 16px Inter')]).then(() => document.fonts.ready), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  fontsIn.catch(() => {}).then(() => run(!reduced));
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (performance.now() > busyUntil) run(false); });
+
+  let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => run(false)); });
+  $('redo').addEventListener('click', () => run(!reduced));
+  if (preview && !reduced) setInterval(() => { if (!document.hidden) run(true); }, LOOP);
+})();
+</script>
+</body>
+</html>

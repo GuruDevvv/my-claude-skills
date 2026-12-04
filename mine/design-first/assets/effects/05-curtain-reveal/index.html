@@ -1,0 +1,312 @@
+<!-- 05 · Curtain reveal intro — on load the screen is closed by two velvet drapes and a valance with the logo and a 0→100 counter; when the photo is ready the drapes part and gather to the sides, the valance lifts, the photo settles from 1.14 to 1 and the headline and booking bar rise. Use for: supper clubs, theatres, hotels, restaurants, cabaret, premium evening brands. Tunables: COUNT_MIN_MS, OPEN_MS, EASE_OPEN, GATHER (how far the folds squeeze), PHOTO_SCALE, ONCE_PER_SESSION, REPLAY_MS for ?preview, drape colours in --velvet-*. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Lantern Room — supper club &amp; dance hall, Leith</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --ink:#F7EEDD; --ink-2:rgba(247,238,221,.84); --ink-3:rgba(247,238,221,.66);
+  --gold:#E2B866; --gold-2:#F4D894; --wine:#2A0A10; --wine-2:#3B0F17;
+  --velvet-1:#3A0910; --velvet-2:#6E1420; --velvet-3:#9B2232; --velvet-4:#5A0F19;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+  --pad:clamp(18px,3vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--wine)}
+body{background:var(--wine);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:6px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background:var(--wine)}
+.photo{position:absolute;inset:0;z-index:-3;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block;transform-origin:50% 45%}
+.veil{position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(20,4,8,.72) 0%,rgba(20,4,8,.18) 20%,rgba(20,4,8,0) 34%),
+    linear-gradient(0deg,rgba(24,5,9,.96) 0%,rgba(24,5,9,.80) 26%,rgba(24,5,9,.35) 52%,rgba(24,5,9,0) 70%),
+    linear-gradient(90deg,rgba(24,5,9,.55) 0%,rgba(24,5,9,0) 55%)}
+.stage{position:relative;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:var(--pad)}
+
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:48px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-style:italic;font-weight:500;font-size:24px;letter-spacing:-.01em}
+.logo svg{width:26px;height:30px;flex:none;color:var(--gold)}
+.links{display:flex;gap:4px;font-size:15px;color:var(--ink-2)}
+.links a{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;transition:background .2s,color .2s}
+.links a:hover{background:rgba(247,238,221,.08);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid transparent;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.btn.gold{background:var(--gold);color:#2A0A10}
+.btn.gold:hover{background:var(--gold-2)}
+.btn.line{border-color:rgba(247,238,221,.42);color:var(--ink);background:rgba(42,10,16,.35)}
+.btn.line:hover{border-color:var(--ink)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+.menu{display:none}
+
+.copy{align-self:end;max-width:760px;padding-bottom:clamp(18px,3.2vh,36px)}
+.kicker{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-2);margin-bottom:clamp(12px,2vh,20px)}
+.kicker::before{content:"";width:28px;height:1px;background:var(--gold)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,min(7.2vw,11svh),124px);line-height:.98;letter-spacing:-.025em;font-variation-settings:"SOFT" 50}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em}
+h1 .ln>span{display:inline-block}
+h1 em{font-style:italic;color:var(--gold-2)}
+.lede{margin-top:clamp(12px,2.2vh,22px);max-width:500px;font-size:17px;line-height:1.55;color:var(--ink-2)}
+
+/* booking bar */
+.book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:stretch;gap:0;max-width:880px;
+  border:1px solid rgba(226,184,102,.38);border-radius:18px;background:rgba(30,6,11,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:6px}
+.field{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 18px;min-height:56px;border-right:1px solid rgba(247,238,221,.14)}
+.field label{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.field select{appearance:none;-webkit-appearance:none;background:transparent;border:0;font-size:16px;font-weight:500;color:var(--ink);padding:2px 0;cursor:pointer;min-height:28px}
+.field select option{color:#2A0A10}
+.book .btn{margin-left:6px;border-radius:13px;min-height:56px;padding:0 26px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px;font-size:13px;color:var(--ink-3)}
+.foot b{color:var(--ink-2);font-weight:500}
+.replay{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(247,238,221,.25);background:rgba(42,10,16,.4);font-size:13px;color:var(--ink-2);cursor:pointer;display:none}
+.js .replay{display:inline-flex;align-items:center;gap:8px}
+.replay:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---------- the curtain (exists only with JS) ---------- */
+.curtain{display:none;position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.js .curtain{display:block}
+/* failsafe: if the script dies before the curtain goes live, it disappears after 3.4 s */
+.js .curtain:not(.live){animation:cfs 0s 3.4s forwards}@keyframes cfs{to{visibility:hidden}}
+.curtain.gone{visibility:hidden}
+.drape{position:absolute;top:0;bottom:0;width:50.5%;will-change:transform;
+  background:
+    linear-gradient(180deg,rgba(10,0,2,.65) 0%,rgba(10,0,2,0) 22%,rgba(10,0,2,0) 72%,rgba(10,0,2,.7) 100%),
+    repeating-linear-gradient(90deg,var(--velvet-1) 0,var(--velvet-2) 22px,var(--velvet-3) 38px,var(--velvet-2) 52px,var(--velvet-4) 64px,var(--velvet-1) 78px)}
+.drape::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;
+  background:repeating-linear-gradient(90deg,#c99a45 0 2px,transparent 2px 5px),linear-gradient(180deg,#f1d08a 0 3px,transparent 3px)}
+.drape.l{left:0;transform-origin:0 50%;box-shadow:inset -18px 0 24px -8px rgba(10,0,2,.75)}
+.drape.r{right:0;transform-origin:100% 50%;box-shadow:inset 18px 0 24px -8px rgba(10,0,2,.75)}
+.valance{position:absolute;left:0;right:0;top:0;height:clamp(64px,11vh,110px);will-change:transform;
+  background:repeating-linear-gradient(90deg,#4d0c16 0,#7b1726 30px,#4d0c16 60px);
+  -webkit-mask:radial-gradient(42px 26px at 50% 100%,transparent 98%,#000) 0 0/84px 100% repeat-x;
+          mask:radial-gradient(42px 26px at 50% 100%,transparent 98%,#000) 0 0/84px 100% repeat-x;
+  box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.valance::after{content:"";position:absolute;left:0;right:0;bottom:24px;height:3px;background:linear-gradient(90deg,#8a6526,#f1d08a,#8a6526)}
+.marquee{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;color:var(--ink);
+  padding:30px 44px 26px;border-radius:999px 999px 22px 22px;background:radial-gradient(120% 90% at 50% 30%,#3b0c15,#1f050a);border:1px solid rgba(226,184,102,.55);box-shadow:0 0 0 6px rgba(31,5,10,.6),0 0 0 7px rgba(226,184,102,.3),0 30px 60px rgba(0,0,0,.5)}
+.marquee .mk-logo{font-family:var(--serif);font-style:italic;white-space:nowrap;font-size:clamp(26px,4vw,48px);line-height:1;letter-spacing:-.02em}
+.marquee .mk-sub{font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-2)}
+.marquee .pct{font-family:var(--serif);font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.12em;color:var(--ink-2)}
+.marquee .track{width:180px;height:1px;background:rgba(247,238,221,.22);position:relative;overflow:hidden}
+.marquee .track i{position:absolute;inset:0;background:var(--gold);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+
+/* entrance states (JS only) */
+.js .hero.pre h1 .ln>span{transform:translateY(108%)}
+.js .hero.pre .fade{opacity:0;transform:translateY(16px)}
+.hero.go h1 .ln>span{transform:none;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.hero.go h1 .ln:nth-child(2)>span{transition-delay:.09s}
+.hero.go .fade{opacity:1;transform:none;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.hero.go .fade.d1{transition-delay:.25s}.hero.go .fade.d2{transition-delay:.42s}.hero.go .fade.d3{transition-delay:.55s}
+/* copy failsafe */
+.js .hero.pre:not(.live) .fade,.js .hero.pre:not(.live) h1 .ln>span{animation:fsafe 0s 3.4s forwards}@keyframes fsafe{to{opacity:1;transform:none}}
+
+/* ---------- below ---------- */
+.week{max-width:1200px;margin:0 auto;padding:96px var(--pad) 110px}
+.week h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4vw,54px);letter-spacing:-.02em;line-height:1.05}
+.week .sub{margin-top:12px;color:var(--ink-2);max-width:520px}
+.nights{list-style:none;margin-top:44px;border-top:1px solid rgba(247,238,221,.16)}
+.nights li{display:grid;grid-template-columns:120px 1.4fr 1fr auto;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid rgba(247,238,221,.16)}
+.nights .d{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2)}
+.nights .t{font-family:var(--serif);font-style:italic;font-size:28px;line-height:1.1}
+.nights .m{color:var(--ink-2);font-size:15px}
+footer{border-top:1px solid rgba(247,238,221,.14);padding:26px var(--pad);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink-3)}
+
+@media (max-width:1080px){ .links{display:none} .menu{display:inline-flex} }
+@media (max-width:767px){
+  .stage{padding:14px 18px 16px}
+  .logo{font-size:21px}
+  .nav-cta{display:none}
+  .veil{background:
+    linear-gradient(180deg,rgba(20,4,8,.75) 0%,rgba(20,4,8,.2) 18%,rgba(20,4,8,0) 30%),
+    linear-gradient(0deg,rgba(24,5,9,.97) 0%,rgba(24,5,9,.9) 40%,rgba(24,5,9,.45) 62%,rgba(24,5,9,0) 78%)}
+  .photo img{object-position:58% 40%}
+  h1{font-size:clamp(40px,12.2vw,56px)}
+  .lede{font-size:15px}
+  .book{grid-template-columns:1fr 1fr;padding:4px;border-radius:16px}
+  .field{min-height:52px;padding:6px 14px}
+  .field:nth-child(2){border-right:0}
+  .field:nth-child(3){grid-column:1/-1;border-right:0;border-top:1px solid rgba(247,238,221,.14)}
+  .field:nth-child(1),.field:nth-child(2){border-bottom:0}
+  .book .btn{grid-column:1/-1;margin:4px 0 0;min-height:50px}
+  .foot .hours{display:none}
+  .foot{margin-top:10px}
+  .nights li{grid-template-columns:1fr;gap:6px}
+  .nights .btn{justify-self:start;margin-top:6px}
+  .week{padding:64px 18px 80px}
+  .drape{background:
+    linear-gradient(180deg,rgba(10,0,2,.65) 0%,rgba(10,0,2,0) 22%,rgba(10,0,2,0) 72%,rgba(10,0,2,.7) 100%),
+    repeating-linear-gradient(90deg,var(--velvet-1) 0,var(--velvet-2) 11px,var(--velvet-3) 19px,var(--velvet-2) 26px,var(--velvet-4) 32px,var(--velvet-1) 39px)}
+  .marquee{padding:24px 28px 22px}
+  .valance{-webkit-mask-size:56px 100%;mask-size:56px 100%;-webkit-mask-image:radial-gradient(28px 18px at 50% 100%,transparent 98%,#000);mask-image:radial-gradient(28px 18px at 50% 100%,transparent 98%,#000)}
+  .valance::after{bottom:16px}
+}
+@media (max-height:700px) and (min-width:768px){
+  .lede{display:none}
+  .foot{margin-top:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .curtain{display:none}
+  .js .hero.pre h1 .ln>span,.js .hero.pre .fade{transform:none;opacity:1}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+
+<header class="hero pre" id="hero">
+  <div class="photo"><img id="photo" src="../_shared/img/film-5.webp" alt="Couples dancing on a terrace under strings of warm bulbs at night" width="1536" height="1024" fetchpriority="high"></div>
+  <div class="veil"></div>
+
+  <div class="stage">
+    <nav aria-label="Main">
+      <a class="logo" href="#" aria-label="The Lantern Room, home">
+        <svg viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 3h8M13 1v2M7 7h12l-1.5 3h-9zM8.5 10c-1 4-1 10 0 14h9c1-4 1-10 0-14"/><path d="M7 24h12v3H7z"/><path d="M13 14c1.6 1.6 1.6 4.4 0 6-1.6-1.6-1.6-4.4 0-6z" fill="currentColor"/></svg>
+        The Lantern Room
+      </a>
+      <div class="links"><a href="#week">On stage</a><a href="#">The menu</a><a href="#">Private dining</a><a href="#">Gift evenings</a></div>
+      <a class="btn line sm nav-cta" href="#week">Book a table</a>
+      <a class="btn line sm menu" href="#week">Menu</a>
+    </nav>
+
+    <div></div>
+
+    <div class="copy">
+      <p class="kicker fade d1">Supper club &amp; dance hall · Leith</p>
+      <h1><span class="ln"><span>Dinner at eight.</span></span><span class="ln"><span><em>Dancing</em> till late.</span></span></h1>
+      <p class="lede fade d2">Four courses from a wood-fired kitchen, a twelve-piece band from half past nine, and a floor that stays open until the last song. Thursdays to Sundays.</p>
+    </div>
+
+    <div class="fade d3">
+      <form class="book" action="#week" onsubmit="return true">
+        <div class="field"><label for="f-date">Evening</label>
+          <select id="f-date"><option>Fri 12 December</option><option>Sat 13 December</option><option>Thu 18 December</option><option>Fri 19 December</option></select></div>
+        <div class="field"><label for="f-guests">Guests</label>
+          <select id="f-guests"><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>6 guests</option><option>8 guests</option></select></div>
+        <div class="field"><label for="f-seat">Seating</label>
+          <select id="f-seat"><option>8:00 pm · dinner &amp; band</option><option>6:30 pm · early supper</option><option>9:30 pm · dancing only</option></select></div>
+        <button class="btn gold" type="submit">Find a table</button>
+      </form>
+      <div class="foot"><span class="hours">Tonight: <b>The Harbour Lights Orchestra</b> · doors 7:15 pm</span><button class="replay" id="replay" type="button" aria-label="Replay the curtain intro"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.5h2.5"/></svg>Replay curtain</button></div>
+    </div>
+  </div>
+
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="drape l" id="dl"></div>
+    <div class="drape r" id="dr"></div>
+    <div class="valance" id="val"></div>
+    <div class="marquee" id="mq">
+      <span class="mk-sub">Tonight at</span>
+      <span class="mk-logo">The Lantern Room</span>
+      <span class="track"><i id="bar"></i></span>
+      <span class="pct"><span id="pct">000</span>%</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="week" id="week">
+    <h2>This week on stage</h2>
+    <p class="sub">The band plays three sets; dinner is served before the first. Tables near the floor go first, so book those early.</p>
+    <ol class="nights">
+      <li><span class="d">Thu 11 Dec</span><span class="t">Swing night with the Lark Quartet</span><span class="m">from £58 · dinner &amp; band</span><a class="btn line sm" href="#">Book</a></li>
+      <li><span class="d">Fri 12 Dec</span><span class="t">The Harbour Lights Orchestra</span><span class="m">from £72 · 12 tables left</span><a class="btn line sm" href="#">Book</a></li>
+      <li><span class="d">Sat 13 Dec</span><span class="t">Latin floor, live till 1 am</span><span class="m">from £72 · 5 tables left</span><a class="btn line sm" href="#">Book</a></li>
+    </ol>
+  </section>
+</main>
+<footer><span>The Lantern Room · 14 Commercial Quay, Leith</span><span>Kitchen Thu–Sun from 6 pm</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  var COUNT_MIN_MS = 1100;          // the counter never runs faster than this, even from cache
+  var LOAD_CAP_MS  = 2600;          // never wait longer than this for the photo
+  var OPEN_MS      = 900;           // drapes part
+  var EASE_OPEN    = 'cubic-bezier(.77,0,.175,1)';   // ≈ power4.inOut
+  var GATHER       = 0.38;          // drape width when gathered (scaleX)
+  var PHOTO_SCALE  = 1.14;
+  var ONCE_PER_SESSION = false;     // real site: true → the intro plays once per tab session
+  var REPLAY_MS    = 7500;
+
+  var root = document.documentElement;
+  var hero = document.getElementById('hero'), cur = document.getElementById('curtain');
+  var dl = document.getElementById('dl'), dr = document.getElementById('dr'), val = document.getElementById('val');
+  var mq = document.getElementById('mq'), bar = document.getElementById('bar'), pct = document.getElementById('pct');
+  var img = document.getElementById('photo'), replayBtn = document.getElementById('replay');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var preview = new URLSearchParams(location.search).has('preview');
+  var anims = [], raf = 0, timer = 0, run = 0;
+
+  function finish(){ hero.classList.remove('pre'); hero.classList.add('go'); cur.classList.add('gone'); }
+  if (reduced || !cur.animate){ hero.classList.add('live'); cur.classList.add('live'); finish(); replayBtn.style.display = 'none'; return; }
+  var seen = false; try { seen = ONCE_PER_SESSION && sessionStorage.getItem('lantern-intro') === '1'; } catch(e){}
+  hero.classList.add('live'); cur.classList.add('live');
+  if (seen && !preview){ finish(); return; }
+
+  var ready = new Promise(function(res){
+    if (img.complete && img.naturalWidth) return res();
+    img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true });
+    setTimeout(res, LOAD_CAP_MS);
+  }).then(function(){ return img.decode ? img.decode().catch(function(){}) : null; });
+
+  function reset(){
+    anims.forEach(function(a){ a.cancel(); }); anims = [];
+    cancelAnimationFrame(raf);
+    hero.classList.remove('go'); hero.classList.add('pre');
+    cur.classList.remove('gone');
+    mq.style.opacity = 1; bar.style.setProperty('--p', 0); pct.textContent = '000';
+  }
+
+  function play(){
+    var id = ++run;
+    reset();
+    var t0 = performance.now(), loaded = false;
+    ready.then(function(){ loaded = true; });
+    // counter: eases toward 92 % while waiting, then runs to 100 once the photo is decoded
+    (function tick(now){
+      if (id !== run) return;
+      var k = Math.min(1, (now - t0) / COUNT_MIN_MS);
+      var p = loaded ? k : Math.min(k, .92);
+      var shown = Math.round((1 - Math.pow(1 - p, 2)) * 100);
+      pct.textContent = ('00' + shown).slice(-3); bar.style.setProperty('--p', shown / 100);
+      if (shown >= 100) return open(id);
+      raf = requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function open(id){
+    if (id !== run) return;
+    try { if (ONCE_PER_SESSION) sessionStorage.setItem('lantern-intro', '1'); } catch(e){}
+    var o = { duration: OPEN_MS, easing: EASE_OPEN, fill: 'forwards' };
+    anims.push(mq.animate([{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 0, transform: 'translate(-50%,-56%)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }));
+    // drapes: slide out and squeeze toward their outer edge so the folds bunch up like real fabric
+    o.delay = 180;
+    anims.push(dl.animate([{ transform: 'translateX(0) scaleX(1)' }, { transform: 'translateX(-' + (GATHER * 100 + 4) + '%) scaleX(' + GATHER + ')' }], o));
+    anims.push(dr.animate([{ transform: 'translateX(0) scaleX(1)' }, { transform: 'translateX(' + (GATHER * 100 + 4) + '%) scaleX(' + GATHER + ')' }], o));
+    anims.push(val.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-115%)' }], { duration: 700, delay: 320, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }));
+    anims.push(img.animate([{ transform: 'scale(' + PHOTO_SCALE + ')' }, { transform: 'scale(1)' }], { duration: 1900, delay: 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    setTimeout(function(){ if (id === run){ hero.classList.remove('pre'); hero.classList.add('go'); } }, 180 + OPEN_MS * .45);
+    setTimeout(function(){ if (id === run) cur.classList.add('gone'); }, 180 + OPEN_MS + 380);
+  }
+
+  replayBtn.addEventListener('click', play);
+
+  // pause the preview loop when hidden or scrolled away
+  var visible = true;
+  function schedule(){ clearTimeout(timer); if (preview && visible && !document.hidden) timer = setTimeout(function(){ play(); schedule(); }, REPLAY_MS); }
+  if (preview){
+    document.addEventListener('visibilitychange', schedule);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; schedule(); }).observe(hero);
+  }
+  play(); schedule();
+})();
+</script>
+</body>
+</html>

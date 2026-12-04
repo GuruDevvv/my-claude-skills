@@ -1,0 +1,268 @@
+<!-- 24 · Live data hero — the first screen shows numbers changing in front of the visitor: a big odometer counter whose digits roll (6 updates a second, carries roll the higher digits), a LIVE badge with a ticking clock, a 60-second chart that slides left as new points arrive, and a slowly scrolling list of live readings. Use for: fintech, energy and utilities, logistics, marketplaces, any product whose proof is a number that moves. Tunables: RATE (units per second), TICK (ms between updates), CHART (points, seconds), DISTRICTS (ticker rows), --accent / --live. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leat — leak detection for city water networks</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --bg:#ECEFEC; --ink:#0E2230; --ink-2:#3E5260; --ink-3:#5A6C78; --line:#CDD5D3; --panel:#F8F9F6;
+  --navy:#0E2230; --navy-2:#173444; --on-navy:#E7F0F1; --on-navy-2:#A9BEC4;
+  --aqua:#0B7480; --aqua-hi:#55D6C9; --live:#D2352A;
+  --sans:'Inter',system-ui,sans-serif; --display:'Anton',Impact,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:3px;border-radius:6px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.page{max-width:1560px;margin:0 auto;padding:0 clamp(18px,3vw,48px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:26px;letter-spacing:.06em;text-transform:uppercase}
+.logo svg{width:26px;height:26px}
+.links{display:flex;gap:4px;font-size:15px;color:var(--ink-2)}
+.links a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:6px}
+.links a:hover{color:var(--ink);background:rgba(14,34,48,.06)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:6px;font-weight:600;font-size:15px;white-space:nowrap;transition:background .2s,border-color .2s}
+.btn.pri{background:var(--ink);color:#F2F5F3}
+.btn.pri:hover{background:#06131C}
+.btn.sec{border:1px solid #9FB0B4;color:var(--ink)}
+.btn.sec:hover{border-color:var(--ink)}
+.btn.sm{min-height:44px;padding:0 16px;font-size:14px}
+.btn svg{width:16px;height:16px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(100svh - 72px);padding:clamp(18px,3.4svh,40px) 0}
+.live-row{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+.live{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 9px;border-radius:4px;background:var(--live);color:#fff;font-weight:600;letter-spacing:.08em;font-size:12px}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blip 1.2s steps(1) infinite}
+@keyframes blip{50%{opacity:.25}}
+h1{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:min(6.4vw,10svh,112px);line-height:.94;letter-spacing:.005em;margin-top:clamp(12px,2.4svh,24px)}
+h1 span{color:var(--aqua);display:block}
+
+.counter{margin-top:clamp(16px,3svh,34px);padding-top:clamp(12px,2svh,20px);border-top:2px solid var(--ink)}
+.counter small{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.odo{display:flex;align-items:flex-start;font-family:var(--mono);font-weight:600;font-size:min(5.4vw,8.6svh,92px);line-height:1;letter-spacing:-.04em;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.odo .unit{font-family:var(--sans);font-weight:500;font-size:.32em;letter-spacing:0;margin-left:.35em;color:var(--ink-3);align-self:flex-end;line-height:1.6}
+/* rolling digits: each column clips a strip 0–9 0–9 and moves it by translateY */
+.col{display:inline-block;height:1em;overflow:hidden;width:.6em;text-align:center;position:relative}
+.col .strip{display:block;transition:transform .12s cubic-bezier(.3,.7,.4,1);will-change:transform}
+.col .strip span{display:block;height:1em;line-height:1em}
+.sep{display:inline-block;width:.32em;text-align:center;height:1em;line-height:1em}
+.lede{font-size:min(18px,2.4svh + 2px);color:var(--ink-2);max-width:33em;margin-top:clamp(14px,2.6svh,24px)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:clamp(16px,3svh,30px)}
+
+/* right column */
+.side{display:grid;gap:14px;align-content:center}
+.chart{background:var(--navy);color:var(--on-navy);border-radius:14px;padding:18px 20px 14px;position:relative;overflow:hidden;
+  box-shadow:0 30px 60px -30px rgba(14,34,48,.6)}
+.ch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ch-head b{display:block;font-size:15px;font-weight:600}
+.ch-head small{display:block;font-size:13px;color:var(--on-navy-2)}
+.ch-head .now{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.03em;text-align:right;line-height:1.1}
+.ch-head .now em{font-style:normal;font-size:13px;color:var(--on-navy-2);margin-left:4px;font-weight:400}
+.plot{position:relative;height:min(200px,22svh);margin:14px -20px 0;overflow:hidden}
+.plot svg{position:absolute;left:0;top:0;bottom:0;right:26px;width:calc(100% - 26px);height:100%;display:block}
+.plot .grid line{stroke:rgba(231,240,241,.09);stroke-width:1;vector-effect:non-scaling-stroke}
+.plot .area{fill:url(#ag)}
+.plot .ln{fill:none;stroke:var(--aqua-hi);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.slide{transform:translateX(0)}
+.slide.go{transition:transform 1s linear}
+.mark{position:absolute;right:26px;top:50%;width:11px;height:11px;margin:-5.5px -5.5px 0 0;border-radius:50%;background:var(--aqua-hi);
+  box-shadow:0 0 0 4px rgba(85,214,201,.22),0 0 18px 4px rgba(85,214,201,.45);transition:top 1s linear}
+.mark span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:12px;white-space:nowrap;background:var(--on-navy);color:var(--navy);padding:2px 7px;border-radius:4px;font-weight:600}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--on-navy-2);margin-top:8px}
+
+.cards{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card small{display:block;font-size:13px;color:var(--ink-3);line-height:1.3}
+.card b{display:block;font-family:var(--mono);font-size:min(28px,3.8svh);font-weight:600;letter-spacing:-.03em;margin-top:6px;line-height:1.1}
+.card em{display:block;font-style:normal;font-size:12px;color:var(--aqua);font-weight:600;margin-top:4px}
+.tick{padding:12px 0 0;display:flex;flex-direction:column}
+.tick small{padding:0 16px}
+.reel{position:relative;height:min(96px,11svh);overflow:hidden;margin-top:6px;-webkit-mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.reel ul{list-style:none;animation:reel 24s linear infinite}
+.reel li{display:flex;justify-content:space-between;gap:10px;padding:4px 16px;font-size:13px;height:26px;align-items:center}
+.reel li span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+@keyframes reel{to{transform:translateY(-50%)}}
+.paused .reel ul,.paused .live i{animation-play-state:paused}
+
+@media (max-height:720px) and (min-width:768px){ .lede{max-width:40em} }
+@media (max-width:1100px) and (min-width:768px){ .links{display:none} .hero{grid-template-columns:1fr 1fr} .cards{grid-template-columns:1fr 1fr} .tick{grid-column:1/-1} }
+@media (max-width:767px){
+  nav{height:64px}
+  .links{display:none}
+  .hero{grid-template-columns:1fr;min-height:0;gap:28px;padding:22px 0 32px}
+  h1{font-size:min(14vw,8.6svh,58px)}
+  .odo{font-size:min(9.6vw,7svh,44px)}
+  .odo .unit{font-size:13px}
+  .lede{font-size:16px}
+  .cta .btn{flex:1 1 100%}
+  .plot{height:150px}
+  .cards{grid-template-columns:1fr 1fr}
+  .tick{grid-column:1/-1}
+  .card b{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){ .live i,.reel ul{animation:none} .col .strip,.mark{transition:none} }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Leat home">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2C9 8 6 11.5 6 16a7 7 0 0 0 14 0c0-4.5-3-8-7-14z" fill="#0E2230"/><path d="M9.5 16.5c.4 2 1.8 3.3 3.8 3.5" fill="none" stroke="#55D6C9" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Leat
+    </a>
+    <div class="links"><a href="#">Platform</a><a href="#">For utilities</a><a href="#">Case studies</a><a href="#">Live map</a></div>
+    <a class="btn sm sec" href="#">Talk to an engineer</a>
+  </nav>
+
+  <main class="hero">
+    <div class="copy">
+      <div class="live-row"><span class="live"><i></i>LIVE</span><span>Harrowgate network · <span class="num" id="clock">14:02:37</span></span></div>
+      <h1>Every litre, <span>accounted for.</span></h1>
+      <div class="counter" aria-label="Water kept in the pipes today">
+        <small><span>Kept in the pipes today</span><span id="rate">≈ 38 L every second</span></small>
+        <p class="odo" id="odo"><span class="txt">48,213,906.4</span><span class="unit">litres</span></p>
+      </div>
+      <p class="lede">Leat listens to 9,000 km of pipe and flags a burst before the street floods. This is what it is saving across one city, right now.</p>
+      <div class="cta">
+        <a class="btn pri" href="#">Book a network audit <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn sec" href="#">See the live map</a>
+      </div>
+    </div>
+
+    <div class="side">
+      <section class="chart" aria-label="Network flow over the last 60 seconds">
+        <div class="ch-head">
+          <div><b>Network flow</b><small>last 60 seconds</small></div>
+          <div class="now"><span id="now">1,204</span><em>L/s</em></div>
+        </div>
+        <div class="plot" id="plot" aria-hidden="true">
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none">
+            <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55D6C9" stop-opacity=".32"/><stop offset="1" stop-color="#55D6C9" stop-opacity="0"/></linearGradient></defs>
+            <g class="grid"><line x1="0" y1="25" x2="600" y2="25"/><line x1="0" y1="50" x2="600" y2="50"/><line x1="0" y1="75" x2="600" y2="75"/></g>
+            <g class="slide" id="slide">
+              <path class="area" id="area" d="M0 58 L50 52 L100 60 L150 48 L200 55 L250 42 L300 50 L350 38 L400 46 L450 35 L500 44 L550 33 L600 40 L600 100 L0 100Z"/>
+              <path class="ln" id="ln" d="M0 58 L50 52 L100 60 L150 48 L200 55 L250 42 L300 50 L350 38 L400 46 L450 35 L500 44 L550 33 L600 40"/>
+            </g>
+          </svg>
+          <span class="mark" id="mark" style="top:40%"><span id="markV">1,204</span></span>
+        </div>
+        <div class="axis" aria-hidden="true"><span>−60 s</span><span>−30 s</span><span>now</span></div>
+      </section>
+      <div class="cards">
+        <div class="card"><small>Bursts caught this week</small><b id="bursts">14</b><em>avg. 11 min to alert</em></div>
+        <div class="card"><small>Homes on the network</small><b>412,800</b><em>no supply cuts today</em></div>
+        <div class="card tick">
+          <small>Flow by district, L/s</small>
+          <div class="reel" aria-hidden="true"><ul id="reel">
+            <li><span>Northgate</span><span>214.6</span></li><li><span>Old Quay</span><span>96.2</span></li><li><span>Fenwick Hill</span><span>131.8</span></li><li><span>St. Brendan's</span><span>78.4</span></li><li><span>Millrace</span><span>152.0</span></li><li><span>Castlefield</span><span>188.9</span></li><li><span>Low Moor</span><span>64.3</span></li><li><span>Greyfriars</span><span>119.5</span></li>
+          </ul></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById(id);
+  const page = $('page'), clock = $('clock');
+  const pad = (n) => String(n).padStart(2, '0');
+  const setClock = () => { const d = new Date(); clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+  if (reduced) { setClock(); return; } // static numbers from the HTML, with the real time once
+
+  // duplicate the ticker rows so the CSS loop (translateY −50%) is seamless
+  const reel = $('reel'); reel.innerHTML += reel.innerHTML;
+  const reelVals = [...reel.querySelectorAll('li span:last-child')];
+
+  // ---------- odometer ----------
+  const RATE = 38.2, TICK = 1000 / 6;           // litres per second, ms between updates (6 per second)
+  let value = 48213906.4;                       // starts from the number written in the HTML
+  const odo = $('odo'), txt = odo.querySelector('.txt');
+  const fmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const cols = [];  // { strip, pos } per digit, left to right
+  function build(str){
+    txt.remove();
+    const frag = document.createDocumentFragment();
+    const label = document.createElement('span'); label.className = 'sr'; label.id = 'odoLabel'; label.textContent = str + ' litres';
+    frag.appendChild(label);
+    for (const ch of str) {
+      if (/\d/.test(ch)) {
+        const col = document.createElement('span'); col.className = 'col'; col.setAttribute('aria-hidden', 'true');
+        const strip = document.createElement('span'); strip.className = 'strip';
+        strip.innerHTML = '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>'.repeat(2);
+        col.appendChild(strip); frag.appendChild(col);
+        const d = +ch; strip.style.transform = `translateY(${-d}em)`; cols.push({ strip, pos: d });
+      } else { const s = document.createElement('span'); s.className = 'sep'; s.setAttribute('aria-hidden', 'true'); s.textContent = ch; frag.appendChild(s); }
+    }
+    odo.insertBefore(frag, odo.querySelector('.unit'));
+  }
+  build(fmt(value));
+  const label = $('odoLabel');
+  // roll each column forward only: 7→2 goes 7,8,9,0,1,2 (via the second half of the strip), then snaps back silently
+  function show(v){
+    const digits = fmt(v).replace(/\D/g, '');
+    if (digits.length !== cols.length) return;           // a new digit position would need a rebuild; not reached in a demo day
+    [...digits].forEach((ch, i) => {
+      const c = cols[i], d = +ch; if (d === c.pos % 10) return;
+      const target = d > c.pos % 10 ? d : d + 10;
+      c.strip.style.transform = `translateY(${-target}em)`; c.pos = target;
+      if (target >= 10) setTimeout(() => { c.strip.style.transition = 'none'; c.strip.style.transform = `translateY(${-d}em)`; c.pos = d; c.strip.offsetHeight; c.strip.style.transition = ''; }, 140);
+    });
+    label.textContent = fmt(v) + ' litres';
+  }
+
+  // ---------- 60-second chart ----------
+  const N = 61, DX = 600 / (N - 1), MIN = 1100, MAX = 1320;
+  const slide = $('slide'), ln = $('ln'), area = $('area'), mark = $('mark'), markV = $('markV'), now = $('now');
+  let flow = 1204;
+  const series = Array.from({ length: N }, (_, i) => 1180 + 30 * Math.sin(i / 6) + Math.random() * 24);
+  const y = (v) => 100 - (v - MIN) / (MAX - MIN) * 100;
+  function nextFlow(){ flow += (Math.random() - .5) * 26 + (1210 - flow) * .08; return Math.max(MIN + 10, Math.min(MAX - 10, flow)); }
+  function drawChart(){
+    // points sit one step to the right; the group then slides one step left over a second
+    const pts = series.map((v, i) => `${((i + 1) * DX).toFixed(1)} ${y(v).toFixed(1)}`);
+    const d = 'M' + pts.join(' L');
+    ln.setAttribute('d', d); area.setAttribute('d', d + ` L${(N * DX).toFixed(1)} 100 L${DX.toFixed(1)} 100Z`);
+    slide.classList.remove('go'); slide.style.transform = 'translateX(0)'; slide.getBoundingClientRect();
+    slide.classList.add('go'); slide.style.transform = `translateX(${-DX}px)`;   // px on an SVG group = viewBox units
+    const last = series[N - 1];
+    mark.style.top = y(last) + '%';
+    const s = Math.round(last).toLocaleString('en-US'); markV.textContent = s; now.textContent = s;
+  }
+
+  // ---------- the clock that drives it all (pauses when hidden) ----------
+  let running = true, onScreen = true, lastTick = performance.now(), lastSec = 0, lastReel = 0, timer = 0;
+  function step(){
+    const t = performance.now();
+    value += RATE * (t - lastTick) / 1000 * (0.85 + Math.random() * .3); lastTick = t;
+    show(value);
+    if (t - lastSec >= 1000) {
+      lastSec = t; setClock();
+      series.shift(); series.push(nextFlow()); drawChart();
+      if (Math.random() < .03) { const b = $('bursts'); b.textContent = String(+b.textContent + 1); }
+    }
+    if (t - lastReel >= 2000) { lastReel = t; reelVals.forEach((el) => { const v = +el.textContent; el.textContent = Math.max(20, v + (Math.random() - .5) * 3).toFixed(1); }); }
+  }
+  function sync(){
+    const r = !document.hidden && onScreen;
+    page.classList.toggle('paused', !r);
+    if (r && !running) { running = true; lastTick = performance.now(); timer = setInterval(step, TICK); }
+    if (!r && running) { running = false; clearInterval(timer); }
+  }
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; sync(); }).observe($('odo'));
+  setClock(); drawChart(); lastSec = performance.now();
+  timer = setInterval(step, TICK);
+})();
+</script>
+</body>
+</html>

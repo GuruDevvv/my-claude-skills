@@ -1,0 +1,270 @@
+<!-- 31 · Expanding video on scroll — a small rounded window in the middle of the first screen plays a quiet film (here a slow push-in tour made from three stills); as you scroll through the pinned hero it grows to the full screen, its corners square off, the film inside pulls back from 1.25 to 1, the words on either side slide apart and fade, and once it fills the screen a tag, a headline and a player bar rise from the bottom. Use for: real estate and architecture, hotels, film and product launches with footage. Tunables: --ww/--wh (start window, CSS), RADIUS, .js .pin height (260svh = scroll length), EXPAND_END, OVERLAY_FROM, INNER_FROM (film scale at start), SMOOTH, PREVIEW_MS, LOOP_MS + the 12 s shot keyframes. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fernhill — nine houses in the pines</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<style>
+:root{
+  --moss:#DCE0D3; --moss-2:#CDD3C2; --ink:#16201A; --ink-2:#3B4A40; --ink-3:#56655A; --rust:#93391A; --bone:#F4F2EA;
+  --serif:'Fraunces',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif;
+  --ww:360px; --wh:232px; --pad:clamp(18px,3vw,44px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--moss)}
+body{background:var(--moss);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px;border-radius:4px}
+
+.pin{position:relative;height:100vh;height:100svh}
+.js .pin{height:260vh;height:260svh}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:540px;overflow:hidden}
+
+nav{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:var(--pad);padding-bottom:0;transition:color .4s}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.01em}
+.logo svg{width:22px;height:26px;color:var(--rust)}
+.links{display:flex;gap:2px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.links a{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;color:var(--ink-2)}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;transition:background .25s,color .25s,border-color .25s}
+.btn.ink{background:var(--ink);color:var(--bone)}
+.btn.ink:hover{background:var(--rust)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+.btn.line{border:1px solid rgba(22,32,26,.35)}
+.btn.line:hover{border-color:var(--ink)}
+.btn.bone{background:var(--bone);color:var(--ink)}
+.btn.bone:hover{background:#fff}
+.dark nav{color:var(--bone)}
+.dark .links a{color:rgba(244,242,234,.86)}
+.dark nav .btn.line{border-color:rgba(244,242,234,.5);color:var(--bone)}
+
+/* the window: a full-screen layer clipped down to a small rounded rect */
+.frame{position:absolute;inset:0;z-index:2;background:#24302A;
+  clip-path:inset(calc(50% - var(--wh) / 2) calc(50% - var(--ww) / 2) round 18px);will-change:clip-path}
+.film{position:absolute;inset:0;overflow:hidden}
+.film .zoom{position:absolute;inset:0;transform:scale(1.25);transform-origin:50% 50%}
+.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.shot.s0{opacity:1}
+/* the film loop (12 s): each still fades in, pushes in slowly, fades out */
+.run .shot{animation:shot 12s linear infinite}
+.run .shot.s1{animation-delay:4s}.run .shot.s2{animation-delay:8s}
+.run .shot.s0{animation-delay:0s}
+@keyframes shot{0%{opacity:0;transform:scale(1)}6%{opacity:1}33%{opacity:1}39%{opacity:0;transform:scale(1.1)}100%{opacity:0;transform:scale(1.1)}}
+.run .shot.s0{animation-name:shot0}
+@keyframes shot0{0%{opacity:1;transform:scale(1)}33%{opacity:1}39%{opacity:0;transform:scale(1.1)}94%{opacity:0;transform:scale(1)}100%{opacity:1;transform:scale(1)}}
+.paused .shot{animation-play-state:paused}
+.light{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,236,200,.75) 48%,transparent 60%)}
+.run .light{animation:light 12s ease-in-out infinite}
+@keyframes light{0%{transform:translateX(-40%)}50%{transform:translateX(30%)}100%{transform:translateX(-40%)}}
+.filmshade{position:absolute;inset:0;pointer-events:none;opacity:0;background:
+  linear-gradient(0deg,rgba(10,16,12,.85) 0%,rgba(10,16,12,.5) 26%,rgba(10,16,12,0) 50%),
+  linear-gradient(180deg,rgba(10,16,12,.55) 0%,rgba(10,16,12,0) 20%)}
+
+/* words and captions around the window */
+.kicker{position:absolute;left:0;right:0;top:calc(50% - var(--wh) / 2 - 56px);z-index:3;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2)}
+.kicker b{color:var(--rust);font-weight:600}
+h1{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;display:flex;justify-content:center;align-items:center;gap:calc(var(--ww) + 56px);
+  font-family:var(--serif);font-weight:300;font-size:clamp(56px,min(7vw,15svh),150px);line-height:1;letter-spacing:-.035em;pointer-events:none}
+h1 .w{display:block;white-space:nowrap}
+h1 .a{flex:1;text-align:right}
+h1 .b{flex:1;text-align:left;font-style:italic}
+.under{position:absolute;left:0;right:0;top:calc(50% + var(--wh) / 2 + 26px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.under p{font-size:15px;color:var(--ink-2)}
+.under p span{white-space:nowrap}
+.under .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* the end state, over the full-screen film */
+.end{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:var(--pad);color:var(--bone);display:grid;grid-template-columns:1fr auto;align-items:end;gap:28px;opacity:0;visibility:hidden;transform:translateY(24px);pointer-events:none;
+  background:linear-gradient(0deg,rgba(10,16,12,.6) 0%,rgba(10,16,12,.25) 60%,rgba(10,16,12,0) 100%);
+  transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1),visibility 0s .45s}
+.end.on{pointer-events:auto;opacity:1;visibility:visible;transform:none;transition:opacity .5s ease,transform .7s cubic-bezier(.16,1,.3,1),visibility 0s}
+.end .tag{display:inline-flex;align-items:center;gap:10px;min-height:32px;padding:0 14px;border-radius:999px;background:rgba(244,242,234,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.end .tag i{width:7px;height:7px;border-radius:50%;background:#7DDB8C}
+.end h2{margin-top:16px;font-family:var(--serif);font-weight:300;font-size:clamp(40px,min(5vw,9svh),84px);line-height:1;letter-spacing:-.03em;max-width:12em;text-wrap:balance}
+.player{width:min(420px,40vw);display:grid;gap:12px;padding:16px 18px;border-radius:16px;background:rgba(14,20,16,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.player .top{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,242,234,.86)}
+.player .bar{height:2px;background:rgba(244,242,234,.25);position:relative}
+.player .bar i{position:absolute;inset:0;background:var(--bone);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.player .ticks{display:grid;grid-template-columns:repeat(3,1fr);font-family:var(--mono);font-size:12px;color:rgba(244,242,234,.7)}
+.player .ticks span[aria-current=true]{color:var(--bone)}
+
+.after{max-width:1200px;margin:0 auto;padding:96px var(--pad) 110px}
+.after h2{font-family:var(--serif);font-weight:300;font-size:clamp(36px,4.4vw,60px);line-height:1.02;letter-spacing:-.03em}
+.after p{margin-top:14px;max-width:540px;color:var(--ink-2)}
+.homes{list-style:none;margin-top:44px;border-top:1px solid rgba(22,32,26,.2)}
+.homes li{display:grid;grid-template-columns:80px 1fr 1fr auto;gap:20px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(22,32,26,.2)}
+.homes .n{font-family:var(--mono);font-size:13px;color:var(--rust)}
+.homes .t{font-family:var(--serif);font-size:26px}
+.homes .m{color:var(--ink-2);font-size:15px}
+footer{border-top:1px solid rgba(22,32,26,.16);padding:24px var(--pad);font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:1100px){ .links{display:none} :root{--ww:300px;--wh:196px} }
+@media (max-width:767px){
+  :root{--ww:250px;--wh:164px}
+  nav{padding:14px 18px 0}
+  .logo{font-size:21px}
+  h1{flex-direction:column;gap:calc(var(--wh) + 36px);font-size:clamp(46px,13.6vw,60px)}
+  h1 .a,h1 .b{flex:none;text-align:center}
+  .kicker{top:calc(50% - var(--wh) / 2 - 18px - 62px - 30px);font-size:12px;letter-spacing:.14em;padding:0 18px}
+  .under{top:calc(50% + var(--wh) / 2 + 18px + 60px);padding:0 18px;gap:12px}
+  .under p{font-size:14px}
+  .kicker .wide{display:none}
+  .under .btn.line{display:none}
+  .end{grid-template-columns:1fr;padding:18px;gap:16px}
+  .end h2{font-size:clamp(34px,10vw,44px)}
+  .player{width:auto}
+  .homes li{grid-template-columns:1fr;gap:6px}
+  .homes .btn{justify-self:start}
+  .after{padding:64px 18px 80px}
+}
+@media (max-width:767px) and (max-height:700px){ :root{--wh:136px;--ww:210px} .under p{display:none} }
+@media (max-height:700px) and (min-width:768px){ :root{--wh:190px;--ww:300px} .kicker{top:calc(50% - var(--wh) / 2 - 44px)} }
+@media (prefers-reduced-motion:reduce){
+  .js .pin{height:100vh;height:100svh}
+  .run .shot,.run .light{animation:none}
+}
+</style>
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+
+<section class="pin" id="pin">
+  <div class="sticky" id="sticky">
+    <nav aria-label="Main">
+      <a class="logo" href="#" aria-label="Fernhill, home"><svg viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 1 3 12h4l-5 7h18l-5-7h4z"/><path d="M11 19v6"/></svg>Fernhill</a>
+      <div class="links"><a href="#after">The houses</a><a href="#after">Site plan</a><a href="#">Architects</a><a href="#">Journal</a></div>
+      <a class="btn line sm" href="#after">Book a viewing</a>
+    </nav>
+
+    <div class="frame" id="frame">
+      <div class="film" id="film" role="img" aria-label="Site film: the concrete house among pines, the stair hall in morning sun, the lake pavilion in fog">
+        <div class="zoom" id="zoom">
+          <img class="shot s0" src="../_shared/img/arch-1.webp" alt="" width="1536" height="1024" fetchpriority="high">
+          <img class="shot s1" src="../_shared/img/arch-2.webp" alt="" width="1536" height="1024">
+          <img class="shot s2" src="../_shared/img/arch-3.webp" alt="" width="1536" height="1024">
+          <div class="light"></div>
+        </div>
+      </div>
+      <div class="filmshade" id="fshade"></div>
+    </div>
+
+    <p class="kicker" id="kicker">Nine houses in the pines<span class="wide"> · <b>Vestfold, Norway</b></span></p>
+    <h1 id="h1"><span class="w a" id="wa">Room</span> <span class="w b" id="wb">to breathe</span></h1>
+    <div class="under" id="under">
+      <p><span>Concrete, glass and oak</span> · <span>from €690,000</span> · <span>keys spring 2028</span></p>
+      <div class="row"><a class="btn ink" href="#after">See the houses</a><a class="btn line" href="#">Download the brochure</a></div>
+    </div>
+
+    <div class="end" id="end" aria-hidden="true">
+      <div>
+        <span class="tag"><i></i>House 04 · now available</span>
+        <h2>A house that lets the forest in.</h2>
+      </div>
+      <div class="player">
+        <div class="top"><span id="chap">Exterior</span><span id="ptime">00:00 / 00:12</span></div>
+        <div class="bar"><i id="pbar"></i></div>
+        <div class="ticks"><span data-i="0" aria-current="true">01 Pines</span><span data-i="1">02 Stair hall</span><span data-i="2">03 Lake</span></div>
+        <a class="btn bone" href="#after" tabindex="-1">Book a viewing of House 04</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="after" id="after">
+    <h2>Four of nine still free</h2>
+    <p>Each house sits on its own 2,000 m² plot, keeps every tree it can and faces the lake. Viewings on site every Saturday.</p>
+    <ol class="homes">
+      <li><span class="n">House 02</span><span class="t">The long house</span><span class="m">164 m² · 3 bedrooms · €740,000</span><a class="btn line sm" href="#">Details</a></li>
+      <li><span class="n">House 04</span><span class="t">The stair house</span><span class="m">188 m² · 4 bedrooms · €815,000</span><a class="btn line sm" href="#">Details</a></li>
+      <li><span class="n">House 07</span><span class="t">The lake pavilion</span><span class="m">121 m² · 2 bedrooms · €690,000</span><a class="btn line sm" href="#">Details</a></li>
+    </ol>
+  </section>
+</main>
+<footer><span>Fernhill Bolig AS · Tønsberg</span><span>Architecture: Studio Lind &amp; Moe</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  var EXPAND_END = 0.72;      // progress at which the window fills the screen
+  var OVERLAY_FROM = 0.8;     // past this progress the end state rises in (CSS transition)
+  var INNER_FROM = 1.25;      // film scale inside the small window
+  var RADIUS = 18;
+  var SMOOTH = 0.14;          // lerp per frame (scrub feel)
+  var PREVIEW_MS = 8000;      // ?preview: expand, hold, shrink
+  var LOOP_MS = 12000, CHAPTERS = ['Exterior', 'Stair hall', 'Lake pavilion'];
+
+  var pin = document.getElementById('pin'), sticky = document.getElementById('sticky');
+  var frame = document.getElementById('frame'), zoom = document.getElementById('zoom'), film = document.getElementById('film'), fshade = document.getElementById('fshade');
+  var wa = document.getElementById('wa'), wb = document.getElementById('wb'), kicker = document.getElementById('kicker'), under = document.getElementById('under');
+  var end = document.getElementById('end'), pbar = document.getElementById('pbar'), ptime = document.getElementById('ptime'), chap = document.getElementById('chap');
+  var ticks = [].slice.call(document.querySelectorAll('.ticks span'));
+  var endBtn = end.querySelector('a');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var preview = new URLSearchParams(location.search).has('preview');
+  var cur = 0, target = 0, raf = 0, visible = true, t0 = performance.now();
+
+  function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function easeInOut(x){ return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function cssNum(name){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0; }
+
+  var dims = {};
+  function measure(){ dims = { W: sticky.clientWidth, H: sticky.clientHeight, ww: cssNum('--ww'), wh: cssNum('--wh') }; }
+  measure();
+  function apply(p){
+    var W = dims.W, H = dims.H, ww = dims.ww, wh = dims.wh;
+    var e = easeInOut(clamp(p / EXPAND_END));
+    var ix = (W - ww) / 2 * (1 - e), iy = (H - wh) / 2 * (1 - e), r = RADIUS * (1 - e);
+    frame.style.clipPath = 'inset(' + iy.toFixed(1) + 'px ' + ix.toFixed(1) + 'px round ' + r.toFixed(1) + 'px)';
+    zoom.style.transform = 'scale(' + (INNER_FROM - (INNER_FROM - 1) * e).toFixed(4) + ')';
+    var phone = W < 768;
+    var spread = phone ? H * .45 * e : W * .32 * e, fade = clamp(1 - e * 1.7);
+    wa.style.transform = phone ? 'translateY(' + (-spread) + 'px)' : 'translateX(' + (-spread) + 'px)';
+    wb.style.transform = phone ? 'translateY(' + spread + 'px)' : 'translateX(' + spread + 'px)';
+    wa.style.opacity = wb.style.opacity = fade.toFixed(3);
+    var f2 = clamp(1 - e * 3);
+    kicker.style.opacity = under.style.opacity = f2.toFixed(3);
+    under.style.visibility = f2 < .02 ? 'hidden' : '';
+    sticky.classList.toggle('dark', e > .55);
+    fshade.style.opacity = clamp(e * 1.2 - .2).toFixed(3);
+    var on = p > OVERLAY_FROM; end.classList.toggle('on', on); end.setAttribute('aria-hidden', on ? 'false' : 'true'); endBtn.tabIndex = on ? 0 : -1;
+  }
+  function progress(){
+    var r = pin.getBoundingClientRect(), span = pin.offsetHeight - innerHeight;
+    return span > 0 ? clamp(-r.top / span) : 0;
+  }
+  function clock(now){
+    var t = ((now - t0) % LOOP_MS), i = Math.min(2, Math.floor(t / (LOOP_MS / 3)));
+    pbar.style.setProperty('--p', (t / LOOP_MS).toFixed(4));
+    ptime.textContent = '00:' + ('0' + Math.floor(t / 1000)).slice(-2) + ' / 00:12';
+    if (chap.textContent !== CHAPTERS[i]){ chap.textContent = CHAPTERS[i]; ticks.forEach(function(s, k){ s.setAttribute('aria-current', k === i ? 'true' : 'false'); }); }
+  }
+  function frameLoop(now){
+    raf = 0;
+    if (preview){
+      var t = ((now - t0) % PREVIEW_MS) / PREVIEW_MS;     // 0–.4 grow, .4–.65 hold, .65–.9 shrink, .9–1 rest
+      target = t < .4 ? t / .4 : t < .65 ? 1 : t < .9 ? 1 - (t - .65) / .25 : 0;
+      cur = target;
+    } else cur += (target - cur) * SMOOTH;
+    apply(cur);
+    clock(now);
+    if (visible && !document.hidden) raf = requestAnimationFrame(frameLoop);
+  }
+  function kick(){ if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frameLoop); }
+  function runFilm(on){ film.classList.toggle('run', on); film.classList.toggle('paused', !on); }
+
+  if (reduced){ apply(0); return; }       // static start state: small window, still photo, no pin
+  runFilm(true);
+  cur = target = preview ? 0 : progress(); apply(cur);
+  addEventListener('scroll', function(){ if (!preview){ target = progress(); kick(); } }, { passive: true });
+  addEventListener('resize', function(){ measure(); target = preview ? target : progress(); apply(cur); });
+  document.addEventListener('visibilitychange', function(){ runFilm(!document.hidden && visible); kick(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; runFilm(visible); kick(); }).observe(sticky);
+  kick();
+})();
+</script>
+</body>
+</html>

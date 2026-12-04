@@ -1,0 +1,379 @@
+<!-- 16 · Cursor-following character — a hand-drawn SVG mascot tracks the cursor with its pupils, face and body (three layers, three strengths), blinks on its own, gets excited when the cursor nears the main button, squashes and giggles when clicked, and goes back to reading its book when the cursor leaves. Use for: kids' apps, pet brands, games, friendly consumer tools, onboarding pages. Tunables: REACH (pupil / face / body max offsets), EASE (follow speed), BLINK (min/max gap), MOODS (bubble lines), CTA_RADIUS, the --body / --belly / --ear colours. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nibble — a reading buddy for early readers</title>
+<link rel="stylesheet" href="../_shared/fonts/fonts.css">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --paper:#FFF3DC; --paper-2:#FFE6B8; --sun:#FFD36B;
+  --ink:#24224C; --ink-2:#4A4870; --ink-3:#6A6890;
+  --tomato:#D0391D; --tomato-2:#FF6B4E;
+  --body:#3FB59A; --belly:#A9E8D3; --ear:#2E9A82; --cheek:#FF9B8C;
+  --display:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+  --pad:clamp(16px,3vw,48px); --ease:cubic-bezier(.22,.61,.36,1); --spring:cubic-bezier(.3,1.6,.5,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:3px;border-radius:10px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto 1fr;padding:0 var(--pad)}
+/* big sun disc + dotted floor behind the character */
+.hero::before{content:"";position:absolute;z-index:-1;right:-6vw;top:50%;width:min(64vw,104svh);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,var(--sun) 0 54%,rgba(255,211,107,.42) 54.2% 66%,rgba(255,211,107,.18) 66.2% 78%,transparent 78.2%);transform:translateY(-46%)}
+.hero::after{content:"";position:absolute;z-index:-1;inset:auto 0 0 0;height:22svh;
+  background:radial-gradient(circle,rgba(36,34,76,.16) 1.4px,transparent 1.8px) 0 0/22px 22px;
+  -webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
+
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.02em}
+.logo svg{width:34px;height:34px;flex:none}
+.links{display:flex;gap:4px;font-size:15px;font-weight:500;color:var(--ink-2)}
+.links a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;transition:background .2s,color .2s}
+.links a:hover{background:rgba(36,34,76,.07);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;font-weight:700;font-size:16px;letter-spacing:-.01em;transition:transform .35s var(--spring),box-shadow .3s,background .2s}
+.btn svg{width:18px;height:18px}
+.btn.main{background:var(--tomato);color:#fff;box-shadow:0 4px 0 #B8301A,0 14px 30px -12px rgba(232,71,43,.6)}
+.btn.main:hover{transform:translateY(-2px);background:#DA4024}
+.btn.main:active{transform:translateY(2px);box-shadow:0 1px 0 #B8301A}
+.btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.ghost:hover{background:rgba(36,34,76,.06)}
+.btn.sm{min-height:44px;padding:0 20px;font-size:15px}
+.btn.sm.main{box-shadow:0 3px 0 #B8301A}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,56px);padding-bottom:clamp(24px,5svh,64px)}
+.copy{max-width:600px}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;background:#fff;box-shadow:0 1px 0 rgba(36,34,76,.08);font-size:14px;font-weight:600;color:var(--ink-2)}
+.kicker i{width:22px;height:22px;border-radius:50%;background:var(--body);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+h1{margin-top:22px;font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;
+  font-size:clamp(46px,min(6.1vw,10.4svh),96px);line-height:.98;letter-spacing:-.035em;text-wrap:balance}
+h1 em{font-style:italic;font-weight:700;color:var(--tomato)}
+.lede{margin-top:22px;max-width:470px;font-size:18px;line-height:1.55;color:var(--ink-2)}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.proof{display:flex;align-items:center;gap:12px;margin-top:28px;font-size:14px;color:var(--ink-3)}
+.proof b{color:var(--ink);font-weight:700}
+.faces{display:flex}
+.faces span{width:30px;height:30px;border-radius:50%;border:2px solid var(--paper);margin-left:-8px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.faces span:first-child{margin-left:0}
+
+/* ---------- character stage ---------- */
+.stage{position:relative;justify-self:center;width:min(100%,46vw,calc((100svh - 150px) * .92),640px);aspect-ratio:420/470}
+.nib{position:absolute;inset:0;width:100%;height:100%;overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nib .rig{transform-box:view-box;transform-origin:210px 440px}
+.nib .squash{transform-box:view-box;transform-origin:210px 440px}
+.nib .squash.boing{animation:boing .62s var(--ease)}
+@keyframes boing{0%{transform:scale(1,1)}18%{transform:scale(1.1,.86)}40%{transform:scale(.94,1.08)}62%{transform:scale(1.03,.97)}100%{transform:scale(1,1)}}
+.nib .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+.nib .mouth-o,.nib .brow-up{opacity:0}
+.nib.excited .mouth-o,.nib.excited .brow-up{opacity:1}
+.nib.excited .mouth-smile,.nib.excited .brow{opacity:0}
+.nib .sprout{transform-box:view-box;transform-origin:212px 124px;animation:sway 3.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.nib .page{transform-box:view-box;transform-origin:210px 404px}
+
+.bubble{position:absolute;left:2%;top:6%;max-width:62%;padding:12px 18px;border-radius:22px 22px 22px 6px;background:#fff;color:var(--ink);
+  font-family:var(--display);font-weight:700;font-size:clamp(16px,1.5vw,21px);line-height:1.2;letter-spacing:-.01em;
+  box-shadow:0 2px 0 rgba(36,34,76,.1),0 18px 34px -18px rgba(36,34,76,.45);transform-origin:0 100%;transition:transform .45s var(--spring),opacity .25s}
+.bubble.swap{transform:scale(.82);opacity:0}
+.tag{position:absolute;right:-3%;top:9%;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:16px;background:var(--ink);color:#fff;font-size:13px;line-height:1.3;box-shadow:0 16px 30px -16px rgba(36,34,76,.6)}
+.tag b{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tag small{font-size:12px;color:rgba(255,255,255,.75)}
+
+/* preview cursor */
+.fake{position:fixed;left:0;top:0;z-index:20;width:26px;height:26px;pointer-events:none;opacity:0;transition:opacity .3s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.preview .fake{opacity:1}
+
+/* ---------- below the fold ---------- */
+.how{padding:96px var(--pad) 110px;max-width:1360px;margin:0 auto}
+.how h2{font-family:var(--display);font-weight:800;font-size:clamp(34px,4vw,54px);letter-spacing:-.03em;line-height:1.02;max-width:640px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;list-style:none}
+.cards li{background:#fff;border-radius:28px;padding:28px 28px 32px;box-shadow:0 1px 0 rgba(36,34,76,.08)}
+.cards .n{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--paper-2);font-family:var(--display);font-weight:800}
+.cards h3{margin-top:18px;font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.cards p{margin-top:8px;color:var(--ink-2)}
+footer{padding:28px var(--pad);border-top:2px dashed rgba(36,34,76,.15);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--ink-3)}
+
+/* ---------- tablet / phone ---------- */
+@media (max-width:1080px){ .links{display:none} }
+@media (max-width:767px){
+  nav{min-height:64px}
+  .logo{font-size:22px}.logo svg{width:30px;height:30px}
+  .hero::before{width:120vw;right:-40vw;top:150px;transform:none}
+  .grid{grid-template-columns:1fr;align-items:start;gap:0;padding-bottom:28px}
+  .stage{order:-1;width:min(54vw,29svh);margin:0 0 4px;justify-self:end}
+  .bubble{left:auto;right:94%;top:14%;width:max-content;max-width:min(160px,calc(46vw - 24px));font-size:15px;padding:9px 13px;border-radius:18px 18px 6px 18px;transform-origin:100% 100%}
+  .tag{display:none}
+  .kicker{font-size:13px;padding:6px 12px 6px 8px}
+  h1{margin-top:14px;font-size:clamp(38px,10.6vw,46px)}
+  .lede{margin-top:12px;font-size:15px}
+  .ctas{margin-top:18px;gap:10px}
+  .ctas .btn{flex:1 1 100%;min-height:52px}
+  .proof{margin-top:18px;font-size:13px}
+  .cards{grid-template-columns:1fr}
+  .how{padding:64px 20px 72px}
+}
+@media (max-height:700px) and (min-width:768px){
+  nav{min-height:68px}
+  .lede{margin-top:14px;font-size:17px}.ctas{margin-top:20px}.proof{margin-top:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nib .sprout,.nib .squash.boing{animation:none}
+  .bubble,.btn{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <nav aria-label="Main">
+    <a class="logo" href="#" aria-label="Nibble, home">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="19" r="14" fill="#3FB59A"/><circle cx="12.5" cy="17" r="3.4" fill="#fff"/><circle cx="21.5" cy="17" r="3.4" fill="#fff"/><circle cx="13.2" cy="17.4" r="1.7" fill="#24224C"/><circle cx="22.2" cy="17.4" r="1.7" fill="#24224C"/><path d="M14 23q3 2.4 6 0" stroke="#24224C" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M17 5q-1 -3 2 -4" stroke="#2E9A82" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      nibble
+    </a>
+    <div class="links"><a href="#how">How it works</a><a href="#">For parents</a><a href="#">The library</a><a href="#">Pricing</a></div>
+    <a class="btn sm main" href="#how">Try it free</a>
+  </nav>
+
+  <div class="grid">
+    <div class="copy">
+      <p class="kicker"><i aria-hidden="true">★</i>For early readers, ages 4–7</p>
+      <h1>Reading is better with a <em>buddy.</em></h1>
+      <p class="lede">Nib listens while your child reads out loud, helps with the tricky words and cheers every finished page. No ads, no streaks, no screen left glowing at bedtime.</p>
+      <div class="ctas">
+        <a class="btn main" id="cta" href="#how">Start a free week
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11M10 5l4 4-4 4"/></svg></a>
+        <a class="btn ghost" href="#">Hear Nib read</a>
+      </div>
+      <p class="proof"><span class="faces" aria-hidden="true"><span style="background:#E8472B">A</span><span style="background:#3FB59A">J</span><span style="background:#6C63C9">M</span><span style="background:#F2A33A">R</span></span>
+        <span><b>41,000 families</b> read with Nib every night</span></p>
+    </div>
+
+    <div class="stage" id="stage">
+      <svg class="nib" id="nib" viewBox="0 0 420 470" role="img" aria-label="Nib, a round green reading buddy holding an open book, looking toward your cursor">
+        <defs>
+          <clipPath id="eyeL"><ellipse cx="160" cy="238" rx="34" ry="39"/></clipPath>
+          <clipPath id="eyeR"><ellipse cx="260" cy="238" rx="34" ry="39"/></clipPath>
+        </defs>
+        <ellipse cx="210" cy="452" rx="150" ry="14" fill="rgba(36,34,76,.16)"/>
+        <g class="squash" id="squash">
+        <g class="rig" id="rig">
+          <g id="ears">
+            <path id="earL" d="M132 150 C 72 134 34 226 54 302 C 64 336 102 330 110 296 C 118 254 132 206 150 172 Z" fill="var(--ear)"/>
+            <path id="earR" d="M288 150 C 348 134 386 226 366 302 C 356 336 318 330 310 296 C 302 254 288 206 270 172 Z" fill="var(--ear)"/>
+          </g>
+          <g class="sprout">
+            <path d="M211 126 C 207 104 216 92 212 70" stroke="#2E9A82" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M212 84 C 232 62 262 66 270 76 C 254 94 228 96 212 84 Z" fill="#5DCB6E"/>
+            <path d="M211 96 C 194 80 170 84 164 94 C 178 108 200 108 211 96 Z" fill="#4DB85E"/>
+          </g>
+          <ellipse cx="210" cy="285" rx="152" ry="160" fill="var(--body)"/>
+          <ellipse cx="210" cy="342" rx="104" ry="92" fill="var(--belly)"/>
+          <path d="M96 214 C 104 168 140 136 182 128" stroke="rgba(255,255,255,.35)" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <g id="face">
+            <g clip-path="url(#eyeL)">
+              <ellipse cx="160" cy="238" rx="34" ry="39" fill="#fff"/>
+              <g class="pupil"><circle cx="160" cy="240" r="18" fill="var(--ink)"/><circle cx="153" cy="232" r="6.5" fill="#fff"/><circle cx="166" cy="247" r="2.8" fill="#fff"/></g>
+              <rect class="lid" x="124" y="197" width="72" height="84" fill="var(--body)"/>
+            </g>
+            <g clip-path="url(#eyeR)">
+              <ellipse cx="260" cy="238" rx="34" ry="39" fill="#fff"/>
+              <g class="pupil"><circle cx="260" cy="240" r="18" fill="var(--ink)"/><circle cx="253" cy="232" r="6.5" fill="#fff"/><circle cx="266" cy="247" r="2.8" fill="#fff"/></g>
+              <rect class="lid" x="224" y="197" width="72" height="84" fill="var(--body)"/>
+            </g>
+            <g stroke="var(--ink)" stroke-width="6" stroke-linecap="round" fill="none">
+              <path class="brow" d="M140 186 Q160 178 178 186"/><path class="brow" d="M242 186 Q260 178 280 186"/>
+              <path class="brow-up" d="M138 176 Q160 162 180 174"/><path class="brow-up" d="M240 174 Q260 162 282 176"/>
+            </g>
+            <ellipse cx="124" cy="292" rx="21" ry="12" fill="var(--cheek)" opacity=".8"/>
+            <ellipse cx="296" cy="292" rx="21" ry="12" fill="var(--cheek)" opacity=".8"/>
+            <path class="mouth-smile" d="M186 296 Q210 322 234 296" stroke="var(--ink)" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+            <g class="mouth-o"><path d="M190 294 Q210 342 230 294 Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><path d="M198 318 Q210 310 222 318 Q216 330 210 330 Q204 330 198 318 Z" fill="#FF7E6B"/></g>
+          </g>
+          <!-- arms reach down to the book -->
+          <path d="M88 330 C 70 356 80 386 112 392" stroke="var(--body)" stroke-width="30" fill="none" stroke-linecap="round"/>
+          <path d="M332 330 C 350 356 340 386 308 392" stroke="var(--body)" stroke-width="30" fill="none" stroke-linecap="round"/>
+        </g>
+        </g>
+        <!-- open book in front -->
+        <g id="book">
+          <path d="M70 396 Q140 378 210 404 Q280 378 350 396 L352 452 Q280 436 210 460 Q140 436 68 452 Z" fill="var(--tomato)"/>
+          <path d="M80 388 Q146 370 208 396 L208 450 Q146 428 80 444 Z" fill="#FFFDF7"/>
+          <path class="page" id="page" d="M340 388 Q274 370 212 396 L212 450 Q274 428 340 444 Z" fill="#FFF7E6"/>
+          <g stroke="#D9CDB6" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M100 400 Q146 388 190 404"/><path d="M100 414 Q146 402 190 418"/><path d="M100 428 Q140 418 170 428"/>
+            <path d="M232 404 Q276 388 320 400"/><path d="M232 418 Q276 402 320 414"/>
+          </g>
+          <circle cx="292" cy="426" r="9" fill="#FFD36B"/>
+          <ellipse cx="112" cy="392" rx="20" ry="15" fill="var(--body)"/><ellipse cx="308" cy="392" rx="20" ry="15" fill="var(--body)"/>
+        </g>
+      </svg>
+      <p class="bubble" id="bubble" aria-live="polite">Hi! I'm Nib.</p>
+      <p class="tag" aria-hidden="true"><small>Tonight's book</small><b>The Moon Moth</b><small>12 pages · read 8</small></p>
+    </div>
+  </div>
+  <svg class="fake" id="fake" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 2l16 9-7 2.4L9.6 21z" fill="#fff" stroke="#24224C" stroke-width="2" stroke-linejoin="round"/></svg>
+</header>
+
+<main>
+  <section class="how" id="how">
+    <h2>Ten minutes a night, and Nib does the patient part.</h2>
+    <ol class="cards">
+      <li><span class="n">1</span><h3>Your child reads aloud</h3><p>Nib follows along word by word and only steps in when a word gets stuck.</p></li>
+      <li><span class="n">2</span><h3>Tricky words, gently</h3><p>Sounds them out in syllables, then lets your child have another go.</p></li>
+      <li><span class="n">3</span><h3>You get the good bits</h3><p>A short note each morning: new words, the funniest page, minutes read.</p></li>
+    </ol>
+  </section>
+</main>
+<footer><span>Nibble Learning Ltd · Dublin</span><span>Built with reading teachers. No ads, ever.</span></footer>
+
+<script>
+(function(){
+  'use strict';
+  // max travel, in SVG units (viewBox 420×470): pupils inside the eye, face on the body, body tilt in degrees
+  var REACH = { pupil: 13, face: 12, tilt: 6, ears: 5 };
+  var EASE = 9;                       // follow speed; k = 1 - exp(-EASE·dt)
+  var BLINK = [2600, 5200];           // ms between blinks
+  var CTA_RADIUS = 170;               // px from the button where Nib gets excited
+  var MOODS = {
+    hello:  ['Hi! I\'m Nib.', 'Psst, over here!', 'Go on, poke me.'],
+    cta:    ['Ooh, that one!', 'Yes! Let\'s read!'],
+    poke:   ['Hee hee!', 'That tickles!', 'Boop!'],
+    read:   ['M… oo… n. Moon!', 'Page nine…', 'The moth flew up…']
+  };
+
+  var PREVIEW = new URLSearchParams(location.search).has('preview');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (PREVIEW) document.documentElement.classList.add('preview');
+
+  var nib = document.getElementById('nib'), rig = document.getElementById('rig'), face = document.getElementById('face');
+  var squash = document.getElementById('squash'), earL = document.getElementById('earL'), earR = document.getElementById('earR');
+  var pupils = [].slice.call(nib.querySelectorAll('.pupil')), lids = [].slice.call(nib.querySelectorAll('.lid'));
+  var page = document.getElementById('page'), bubble = document.getElementById('bubble');
+  var cta = document.getElementById('cta'), hero = document.getElementById('hero'), fake = document.getElementById('fake');
+
+  var target = null;                  // pointer in client px, or null = not looking at anything
+  var cur = { px: 0, py: 0, fx: 0, fy: 0, tilt: 0 };
+  var lastMove = -1e9, mood = '', moodAt = 0, inView = true, raf = 0, last = 0;
+  var blinkAt = 0, blinkT = -1, excited = false;
+
+  function say(kind, force){
+    if (kind === mood && !force) return;
+    mood = kind; moodAt = performance.now();
+    var list = MOODS[kind], line = list[Math.floor(Math.random() * list.length)];
+    if (reduce){ bubble.textContent = line; return; }
+    bubble.classList.add('swap');
+    setTimeout(function(){ bubble.textContent = line; bubble.classList.remove('swap'); }, 180);
+  }
+
+  function headCenter(){
+    var r = nib.getBoundingClientRect();
+    return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5, s: r.width / 420 };
+  }
+
+  function step(dt, now){
+    var h = headCenter(), want = { px: 0, py: 0, fx: 0, fy: 0, tilt: 0 };
+    var idle = !target && lastMove < 0;                       // never had a pointer (phone, first second): look around
+    var reading = !idle && (!target || now - lastMove > 6000);
+    if (idle){
+      var w = now / 1000;
+      want.px = Math.sin(w * 0.7) * REACH.pupil * 0.6; want.py = Math.sin(w * 0.43) * REACH.pupil * 0.35;
+      want.fx = want.px * 0.5; want.tilt = Math.sin(w * 0.7) * REACH.tilt * 0.3; excited = false;
+    } else if (!reading){
+      var dx = target.x - h.x, dy = target.y - h.y, d = Math.hypot(dx, dy) || 1;
+      var ux = dx / d, uy = dy / d;
+      var near = Math.min(1, d / (180 * h.s + 60));            // strength grows with distance, full past ~180 SVG units
+      want.px = ux * REACH.pupil * near; want.py = uy * REACH.pupil * near;
+      want.fx = ux * REACH.face * Math.min(1, d / 500); want.fy = uy * REACH.face * 0.7 * Math.min(1, d / 500);
+      want.tilt = Math.max(-1, Math.min(1, dx / (innerWidth * 0.5))) * REACH.tilt;
+      var c = cta.getBoundingClientRect();
+      var cd = Math.hypot(target.x - (c.left + c.width / 2), target.y - (c.top + c.height / 2));
+      excited = cd < CTA_RADIUS;
+    } else {
+      // nothing to look at: eyes drop to the book
+      want.px = 0; want.py = REACH.pupil * 0.85; want.fy = REACH.face * 0.5; excited = false;
+    }
+    nib.classList.toggle('excited', excited);
+    var poked = mood === 'poke' && now - moodAt < 1600;
+    say(poked ? 'poke' : excited ? 'cta' : reading ? 'read' : 'hello');
+
+    var k = dt ? 1 - Math.exp(-EASE * dt) : 1;
+    for (var key in want) cur[key] += (want[key] - cur[key]) * k;
+
+    pupils.forEach(function(p){ p.setAttribute('transform', 'translate(' + cur.px.toFixed(2) + ' ' + cur.py.toFixed(2) + ')'); });
+    face.setAttribute('transform', 'translate(' + cur.fx.toFixed(2) + ' ' + cur.fy.toFixed(2) + ')');
+    rig.style.transform = 'rotate(' + cur.tilt.toFixed(2) + 'deg)';
+    earL.setAttribute('transform', 'rotate(' + (-cur.tilt * 0.9 + (excited ? -REACH.ears : 0)).toFixed(2) + ' 140 160)');
+    earR.setAttribute('transform', 'rotate(' + (-cur.tilt * 0.9 + (excited ? REACH.ears : 0)).toFixed(2) + ' 280 160)');
+
+    // blink: lids drop and lift in 150 ms; excited = double blink
+    if (!blinkAt) blinkAt = now + BLINK[0];
+    if (now > blinkAt && blinkT < 0){ blinkT = now; }
+    if (blinkT >= 0){
+      var t = (now - blinkT) / 150, s = t < 0.5 ? t * 2 : t < 1 ? 2 - t * 2 : 0;
+      lids.forEach(function(l){ l.style.transform = 'scaleY(' + s.toFixed(3) + ')'; });
+      if (t >= 1){ blinkT = -1; blinkAt = now + BLINK[0] + Math.random() * (BLINK[1] - BLINK[0]); }
+    }
+    // reading: the right page lifts a little now and then
+    page.style.transform = reading ? 'skewY(' + (Math.max(0, Math.sin(now / 900)) * -3).toFixed(2) + 'deg)' : '';
+  }
+
+  // ---------- preview: a fake cursor wanders, visits the button, then leaves so Nib reads ----------
+  var P0 = 0;
+  function previewTarget(now){
+    var t = ((now - P0) / 1000) % 12, W = innerWidth, H = innerHeight, c = cta.getBoundingClientRect(), x, y;
+    var cx = c.left + c.width * 0.6, cy = c.top + c.height * 0.5;
+    if (t < 4.5){ var s = t / 4.5 * Math.PI * 2; x = W * (0.55 + 0.33 * Math.sin(s)); y = H * (0.42 + 0.3 * Math.sin(s * 2)); }
+    else if (t < 6){ var u = (t - 4.5) / 1.5; u = u * u * (3 - 2 * u); x = W * 0.55 + (cx - W * 0.55) * u; y = H * 0.42 + (cy - H * 0.42) * u; }
+    else if (t < 8){ x = cx + Math.sin(t * 3) * 10; y = cy; }
+    else if (t < 9.5){ var v = (t - 8) / 1.5; x = cx + (W * 0.9 - cx) * v; y = cy + (H * 0.15 - cy) * v; }
+    else { return null; }                               // cursor gone: Nib goes back to the book
+    return { x: x, y: y };
+  }
+
+  function frame(now){
+    raf = 0;
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (PREVIEW){
+      var p = previewTarget(now);
+      target = p; if (p){ lastMove = now; fake.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; fake.style.opacity = 1; } else fake.style.opacity = 0;
+    }
+    step(dt, now);
+    if (inView && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function start(){ if (!raf && !reduce){ last = 0; raf = requestAnimationFrame(frame); } }
+
+  // ---------- real input ----------
+  function onMove(e){ target = { x: e.clientX, y: e.clientY }; lastMove = performance.now(); if (reduce) step(0, lastMove); }
+  if (!PREVIEW){
+    addEventListener('pointermove', onMove, { passive: true });
+    addEventListener('pointerdown', onMove, { passive: true });
+    document.addEventListener('mouseleave', function(){ target = null; });
+    cta.addEventListener('focus', function(){ var c = cta.getBoundingClientRect(); target = { x: c.left + c.width / 2, y: c.top + c.height / 2 }; lastMove = performance.now(); });
+  }
+  function poke(){
+    if (!reduce){ squash.classList.remove('boing'); void squash.getBoundingClientRect(); squash.classList.add('boing'); }
+    say('poke', true); blinkT = performance.now();
+  }
+  nib.addEventListener('click', poke);
+  nib.setAttribute('tabindex', '0');
+  nib.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); poke(); } });
+  if (PREVIEW) setInterval(function(){ if (!reduce) poke(); }, 12000);
+
+  document.addEventListener('visibilitychange', start);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ inView = es[0].isIntersecting; if (inView) start(); }, { threshold: 0.02 }).observe(hero);
+
+  // touch screens without a pointer yet: a slow look-around so Nib is alive
+  P0 = performance.now();
+  if (reduce){ target = null; step(0, performance.now()); bubble.textContent = MOODS.hello[0]; }
+  else { say('hello'); start(); }
+})();
+</script>
+</body>
+</html>
