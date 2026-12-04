@@ -116,7 +116,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .fr.sel .tl{left:-8px;top:-8px}.fr.sel .tr{right:-8px;top:-8px}.fr.sel .bl{left:-8px;bottom:-8px}.fr.sel .br{right:-8px;bottom:-8px}
 
 /* все сразу */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 30px;max-width:1500px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 30px;max-width:1500px;align-items:start}
 .tile{display:block;text-align:left;width:100%}
 .tile .fr .im{transition:transform .2s,box-shadow .2s}
 .tile:hover .fr:not(.sel){outline:1.5px solid var(--sel);outline-offset:3px}
@@ -222,6 +222,25 @@ footer p+p{margin-top:8px}
 .fpall:hover{box-shadow:0 0 0 2px var(--glow1) inset}
 
 /* большая картинка */
+/* подходящие эффекты под вариантом: открываются поверх галереи на весь экран */
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+.rec .rl{font-size:12px;color:var(--tx3);margin-right:2px}
+.rc{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border-radius:999px;background:var(--pn);color:var(--tx);
+  font-size:12.5px;font-weight:600;box-shadow:0 0 0 1px var(--ln2);cursor:pointer;white-space:nowrap;transition:box-shadow .15s,background .15s}
+.rc:hover,.rc:focus-visible{box-shadow:0 0 0 1.5px var(--sel);outline:none}
+.rc .i{width:12px;height:12px;color:var(--sel)}
+.rec.big{margin:18px 0 4px;gap:8px}.rec.big .rl{font-size:14px;color:var(--tx2);width:100%;margin-bottom:2px}
+.rec.big .rc{min-height:40px;padding:0 16px 0 12px;font-size:14px}.rec.big .rc .i{width:14px;height:14px}
+.fxo{position:fixed;inset:0;z-index:110;background:#0B0B0D;display:none;flex-direction:column}
+.fxo.on{display:flex}
+.fxo .ft{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 8px 4px 18px;color:#E4E4E7;font-size:14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.fxo .ft b{font-weight:650;color:#fff}.fxo .ft .m{color:#A1A1AA;font-family:ui-monospace,monospace;font-size:13px}
+.fxo .ft .sp{flex:1}
+.fxo .ft a,.fxo .ft button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:8px;color:#E4E4E7;font-size:14px}
+.fxo .ft a:hover,.fxo .ft button:hover{background:rgba(255,255,255,.08)}
+.fxo .ft .x{min-width:44px;padding:0;font-size:26px}
+.fxo iframe,.fxo video,.fxo img{flex:1;width:100%;min-height:0;border:0;background:#fff;object-fit:contain}
+@media (max-width:600px){.fxo .ft .nt{display:none}}
 .lb{position:fixed;inset:0;z-index:100;background:rgba(20,20,24,.94);display:none;place-items:center;padding:56px 76px}
 .lb.on{display:grid}
 .lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:8px;box-shadow:0 30px 90px rgba(0,0,0,.6);cursor:zoom-out}
@@ -325,6 +344,13 @@ footer p+p{margin-top:8px}
   <div class="cap" id="lbCap"></div>
 </div>
 
+<div class="fxo" id="fxo" role="dialog" aria-modal="true" aria-labelledby="fxoT">
+  <div class="ft"><span class="m" id="fxoM"></span><b id="fxoT"></b><span class="sp"></span>
+    <a class="nt" id="fxoN" href="#" target="_blank" rel="noopener"></a>
+    <button class="x" id="fxoX" type="button" aria-label="×">×</button></div>
+  <div id="fxoW" style="flex:1;display:flex;min-height:0"></div>
+</div>
+
 <script>
 /* ====== ДАННЫЕ: меняется только этот блок ====== */
 var PAGE={
@@ -339,7 +365,7 @@ var PAGE={
    Один экран — переключателя экранов нет, «Все сразу» показывает шесть первых экранов одной сеткой. */
 var SCREENS=[{n:1,t:"<первый экран>"},{n:2,t:"<экран со списком>"},{n:3,t:"<экран действия>"}];
 /* shots идут в том же порядке, что SCREENS. Необязательные поля: pal, swatches (["#F1E6D6","#B5532A"] — кружки цвета),
-   font, move, feel, note, live, round ("old" — прошлый заход: показан ниже и в «Все на одном экране», не затемняется), labels.
+   font, move, feel, note, live, fx (["06","10","12"] — до 4 номеров эффектов из EFFECTS, что подойдут варианту: кликабельный список под картинкой), round ("old" — прошлый заход: показан ниже и в «Все на одном экране», не затемняется), labels.
    Режим «один экран»: после выбора допишите выбранному варианту в shots экраны 2 и 3, а в labels — их названия
    (["Первый экран","Список","Действие"]); у него в режиме «По одному» появятся свои три экрана. */
 var VARIANTS=[
@@ -357,14 +383,14 @@ var VARIANTS=[
    {mark:"17",name:"Глобус",where:"платежи, логистика, глобальные сервисы",demo:"effects/17-globe/?preview",pick:true} */
 var EFFECTS=[];
 /* Подписи интерфейса — на языке того, кто будет смотреть.
-   English: {overview:"All at once",one:"One by one",screens:"Screens",variants:"Directions",oldBtn:"Earlier round",oldWhy:"Rejected",every:"All on one screen",everyShort:"All",
+   English: {overview:"All at once",one:"One by one",screens:"Screens",variants:"Directions",oldBtn:"Earlier round",oldWhy:"Rejected",every:"All on one screen",everyShort:"All",fxRec:"Effects that fit:",fxNewTab:"New tab ↗",
    pal:"Colour",font:"Fonts",move:"Motion",feel:"Feel",live:"Open live",effects:"Hero effects",fxShort:"Effects",
    fxLead:"Live examples of how the first screen of the chosen direction could move.",open:"Open",prev:"Previous",next:"Next",
    screen:"Screen",of:"directions",fxPick:"Fit your style",fxAll:"All",fxAllSub:"the whole library",fxCollapse:"Collapse",
    fxOf:"of",fxTag:"fits your style",crumb:"design-first",themeDark:"Dark theme",themeLight:"Light theme",
    hint:"<kbd>←</kbd> <kbd>→</kbd> directions<br><kbd>↑</kbd> <kbd>↓</kbd> screens · <kbd>Esc</kbd> back"} */
 var T={overview:"Все сразу",one:"По одному",screens:"Экраны",variants:"Направления",
-  oldBtn:"Прошлый заход",oldWhy:"Отклонён",every:"Все на одном экране",everyShort:"Все",pal:"Цвет",font:"Шрифты",move:"Движение",feel:"Ощущение",live:"Открыть живьём",
+  oldBtn:"Прошлый заход",oldWhy:"Отклонён",every:"Все на одном экране",everyShort:"Все",fxRec:"Подойдут эффекты:",fxNewTab:"В новой вкладке ↗",pal:"Цвет",font:"Шрифты",move:"Движение",feel:"Ощущение",live:"Открыть живьём",
   effects:"Эффекты первого экрана",fxShort:"Эффекты",fxLead:"Живые примеры того, как может двигаться первый экран выбранного направления.",
   open:"Открыть",prev:"Предыдущее",next:"Следующее",screen:"Экран",of:"направлений",
   fxPick:"Подходят к стилю",fxAll:"Все",fxAllSub:"вся библиотека",fxCollapse:"Свернуть",fxOf:"из",fxTag:"подходит к стилю",crumb:"design-first",themeDark:"Тёмная тема",themeLight:"Светлая тема",
@@ -379,7 +405,7 @@ document.addEventListener("click",function(e){if(!e.target.closest||!e.target.cl
   var d=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=d;try{localStorage.setItem("df-theme",d)}catch(x){}thmLabel()});
 setTimeout(thmLabel,0);
 function ic(d,c){return '<svg class="i'+(c?" "+c:"")+'" viewBox="0 0 24 24">'+d+'</svg>'}
-var I={pal:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',font:'<path d="M4 19 9.5 5h1L16 19M6.3 14h7.4M17 19v-6.5a2.5 2.5 0 0 1 5 0V19"/>',
+var I={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',pal:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',font:'<path d="M4 19 9.5 5h1L16 19M6.3 14h7.4M17 19v-6.5a2.5 2.5 0 0 1 5 0V19"/>',
   feel:'<path d="M3 13c3-5 6 3 9-1s6-4 9 1"/>',move:'<path d="M4 12h12M12 7l5 5-5 5M20 5v14"/>',
   grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   one:'<rect x="3" y="5" width="18" height="14" rx="2"/>',L:'<path d="M15 5l-7 7 7 7"/>',R:'<path d="M9 5l7 7-7 7"/>',chev:'<path d="M9 6l6 6-6 6"/>',
@@ -413,11 +439,14 @@ function mk(m){m=String(m);return /^\d$/.test(m)?"0"+m:m}
 function plain(u){return String(u||"").replace(/[?&]preview\b/,"")}
 
 /* состояние в адресе: после обновления страница остаётся на том же месте */
-function save(){try{history.replaceState(null,"",location.pathname+location.search+"#"+[S.mode,S.v+1,S.s+1].join("/"))}catch(e){}}
-function load(){var p=location.hash.slice(1).split("/");if(p.length<3)return;
+/* история браузера: смена режима, варианта и открытые поверх окна (картинка, эффект) — отдельные шаги, «Назад» возвращает на предыдущий */
+var FXO=null;
+function save(push){var x=FXO?"/fx-"+FXO:LB?"/zoom":"";
+  try{history[push?"pushState":"replaceState"](null,"",location.pathname+location.search+"#"+[S.mode,S.v+1,S.s+1].join("/")+x)}catch(e){}}
+function load(){var p=location.hash.slice(1).split("/");if(p.length<3){S.mode="all";S.v=0;S.s=0;return ""}
   if(/^(all|one|fx|every)$/.test(p[0]))S.mode=p[0];if(S.mode==="fx"&&!EFFECTS.length||S.mode==="every"&&!OLD.length)S.mode="all";
-  S.v=Math.max(0,Math.min(ALL.length-1,(+p[1]||1)-1));S.s=Math.max(0,(+p[2]||1)-1);if(isOld(cur()))S.oldOpen=true}
-function go(o){for(var k in o)S[k]=o[k];if(S.v>=ALL.length)S.v=0;if(S.s>=Math.max(1,nScreens()))S.s=0;if(isOld(cur())&&S.mode==="one")S.oldOpen=true;save();render()}
+  S.v=Math.max(0,Math.min(ALL.length-1,(+p[1]||1)-1));S.s=Math.max(0,(+p[2]||1)-1);if(isOld(cur()))S.oldOpen=true;return p[3]||""}
+function go(o,push){for(var k in o)S[k]=o[k];if(S.v>=ALL.length)S.v=0;if(S.s>=Math.max(1,nScreens()))S.s=0;if(isOld(cur())&&S.mode==="one")S.oldOpen=true;save(push);render()}
 
 function modesSeg(){return '<div class="seg">'+
   '<button type="button" data-mode="all" class="'+(S.mode==="all"?"on":"")+'">'+ic(I.grid)+esc(T.overview)+'</button>'+
@@ -444,11 +473,15 @@ function passport(v){var m=[["pal",v.pal],["font",v.font],["move",v.move],["feel
   return '<div class="pass">'+m.map(function(x){return '<div>'+ic(I[x[0]])+'<div><b>'+esc(T[x[0]])+'</b><span>'+esc(x[1])+'</span>'+
     (x[0]==="pal"&&v.swatches?'<div class="sw">'+v.swatches.map(function(c){return '<i style="background:'+esc(c)+'"></i>'}).join("")+'</div>':"")+'</div></div>'}).join("")+'</div>'}
 
+function fxList(v){var o=[];[].concat(v.fx||[]).slice(0,4).forEach(function(m){for(var k=0;k<EFFECTS.length;k++)if(String(EFFECTS[k].mark)===String(m)){o.push(EFFECTS[k]);break}});return o}
+function recRow(v,big){var l=fxList(v);if(!l.length)return "";
+  return '<div class="rec'+(big?" big":"")+'"><span class="rl">'+esc(T.fxRec)+'</span>'+l.map(function(e){
+    return '<span class="rc" role="button" tabindex="0" data-fxo="'+esc(e.mark)+'">'+ic(I.play)+esc(e.name)+'</span>'}).join("")+'</div>'}
 function frame(src,alt,sel,lazy){return '<div class="fr'+(sel?" sel":"")+'"><div class="im"><img'+(lazy?' loading="lazy"':"")+' src="'+esc(src)+'" alt="'+esc(alt)+'"></div>'+
   '<i class="hd tl"></i><i class="hd tr"></i><i class="hd bl"></i><i class="hd br"></i></div>'}
 function flabel(m,t,f){return '<div class="fl"><span class="m">'+esc(mk(m))+'</span><span class="t">'+esc(t)+'</span>'+(f?'<span class="f">'+esc(f)+'</span>':"")+'</div>'}
 function tile(v){var i=ALL.indexOf(v),src=shotsOf(v)[S.s]||shotsOf(v)[0];
-  return '<button type="button" class="tile'+(isOld(v)?" old":"")+'" data-pick="'+i+'">'+flabel(v.mark,v.name,S.mode==="every"&&isOld(v)?(PAGE.oldTitle||T.oldBtn):v.feel)+frame(src,mk(v.mark)+" · "+v.name,i===S.v,true)+'</button>'}
+  return '<button type="button" class="tile'+(isOld(v)?" old":"")+'" data-pick="'+i+'">'+flabel(v.mark,v.name,S.mode==="every"&&isOld(v)?(PAGE.oldTitle||T.oldBtn):v.feel)+frame(src,mk(v.mark)+" · "+v.name,i===S.v,true)+(S.mode==="every"?"":recRow(v))+'</button>'}
 function viewAll(){
   var h='<div class="head"><h2><span>'+esc(SCREENS[S.s]?SCREENS[S.s].t:T.overview)+'</span></h2></div>';
   h+='<div class="grid">'+NOW.map(tile).join("")+'</div>';
@@ -470,7 +503,7 @@ function viewOne(){var v=cur(),sh=shotsOf(v),i=Math.min(S.s,sh.length-1),src=sh[
     '<div class="push">'+(v.live?'<a class="btn" href="'+esc(v.live)+'" target="_blank" rel="noopener">'+esc(T.live)+' →</a>':"")+'</div></div>';
   h+='<div class="one"><a class="stage" href="'+esc(src)+'" data-zoom="1">'+frame(src,mk(v.mark)+" · "+v.name,true,false)+'</a>';
   if(many)h+='<div class="thumbs">'+sh.map(function(s,k){return '<button type="button" data-s="'+k+'" class="'+(k===i?"on":"")+'">'+frame(s,"",k===i,true)+flabel(k+1,labelOf(v,k))+'</button>'}).join("")+'</div>';
-  return h+'</div>'+(v.idea?'<p class="idea">'+esc(v.idea)+'</p>':"")+(v.note?'<span class="note">'+esc(v.note)+'</span>':"")+passport(v)}
+  return h+'</div>'+recRow(v,true)+(v.idea?'<p class="idea">'+esc(v.idea)+'</p>':"")+(v.note?'<span class="note">'+esc(v.note)+'</span>':"")+passport(v)}
 function win(e){return e.demo?'<iframe data-src="'+esc(e.demo)+'" title="'+esc(e.name)+'" tabindex="-1" loading="lazy"></iframe>':
   e.video?'<video data-src="'+esc(e.video)+'"'+(e.poster?' poster="'+esc(e.poster)+'"':"")+' muted loop playsinline preload="none"></video>':
   e.poster?'<img loading="lazy" src="'+esc(e.poster)+'" alt="">':""}
@@ -478,7 +511,7 @@ function viewFx(){
   return '<div class="head"><h2><span>'+esc(T.effects)+'</span></h2><span class="sub">'+EFFECTS.length+'</span></div><p class="lead">'+esc(T.fxLead)+'</p><div class="fx">'+LIB.map(function(e){
     var pk=PICK.indexOf(e)>=0;
     return '<article class="fxc'+(pk?" pk":"")+'"><div class="win">'+win(e)+'</div><div class="b"><h3><span class="m">'+esc(e.mark)+'</span>'+esc(e.name)+(pk?'<span class="tag">'+esc(T.fxTag)+'</span>':"")+'</h3>'+
-      (e.where?'<p>'+esc(e.where)+'</p>':"")+(e.demo?'<div class="links"><a class="btn ghost" href="'+esc(plain(e.demo))+'" target="_blank" rel="noopener">'+esc(T.open)+' →</a></div>':"")+'</div></article>'}).join("")+'</div>'}
+      (e.where?'<p>'+esc(e.where)+'</p>':"")+(e.demo?'<div class="links"><a class="btn ghost" data-fxo="'+esc(e.mark)+'" href="'+esc(plain(e.demo))+'" target="_blank" rel="noopener">'+esc(T.open)+' →</a></div>':"")+'</div></article>'}).join("")+'</div>'}
 
 /* выдвижная полоса: подборка под стиль + вход во всю библиотеку */
 function strip(){if(!EFFECTS.length)return "";
@@ -486,7 +519,7 @@ function strip(){if(!EFFECTS.length)return "";
     '<span class="pk">'+ic(I.spk)+esc(T.fxPick)+'</span>'+
     '<button type="button" class="fpclose" data-strip="0">'+esc(T.fxCollapse)+ic(I.down)+'</button></div>'+
     '<div class="fprow" style="--n:'+PICK.length+'">'+PICK.map(function(e){
-      return '<a class="fpc" href="'+esc(plain(e.demo||e.video||e.poster))+'" target="_blank" rel="noopener"><div class="win">'+win(e)+'</div><span><b>'+esc(e.mark)+'</b>'+esc(e.name)+'</span></a>'}).join("")+
+      return '<a class="fpc" data-fxo="'+esc(e.mark)+'" href="'+esc(plain(e.demo||e.video||e.poster))+'" target="_blank" rel="noopener"><div class="win">'+win(e)+'</div><span><b>'+esc(e.mark)+'</b>'+esc(e.name)+'</span></a>'}).join("")+
     '<button type="button" class="fpall" data-allfx="1"><b>'+esc(T.fxAll)+' '+EFFECTS.length+ic(I.arr)+'</b><small>'+esc(T.fxAllSub)+'</small></button></div>'}
 
 function render(){
@@ -511,9 +544,9 @@ function bar(){var b=[["mode",S.mode==="one"?T.overview:T.one,"",false]];
   $("bar").innerHTML=b.map(function(x){return '<button type="button" data-bar="'+x[0]+'" class="'+(x[3]?"on":"")+'">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':"")+'</button>'}).join("")+
     (EFFECTS.length?fxBtn().replace('<span class="tx">'+esc(T.effects)+' · </span>','<span class="tx">'+esc(T.fxShort)+' · </span>'):"")}
 function onBar(k){
-  if(k==="mode"){go({mode:S.mode==="one"?"all":"one"});window.scrollTo(0,0);return}
-  if(k==="back"){go({mode:"all"});window.scrollTo(0,0);return}
-  if(k==="every"){go({mode:S.mode==="every"?"all":"every"});window.scrollTo(0,0);return}
+  if(k==="mode"){go({mode:S.mode==="one"?"all":"one"},true);window.scrollTo(0,0);return}
+  if(k==="back"){go({mode:"all"},true);window.scrollTo(0,0);return}
+  if(k==="every"){go({mode:S.mode==="every"?"all":"every"},true);window.scrollTo(0,0);return}
   $("sheet").innerHTML=screensList();$("sheet").classList.add("on");$("shade").classList.add("on")}
 function closeSheet(){$("sheet").classList.remove("on");$("shade").classList.remove("on");if(S.strip&&innerWidth<=900)setStrip(false)}
 
@@ -539,33 +572,48 @@ var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es
 function lazyFx(){[].forEach.call(document.querySelectorAll("[data-src]"),function(el){if(el._seen)return;el._seen=1;if(io)io.observe(el);else el.src=el.dataset.src})}
 
 var LB=false;
+function fxoShow(mark){var e=null;for(var k=0;k<EFFECTS.length;k++)if(String(EFFECTS[k].mark)===String(mark))e=EFFECTS[k];if(!e)return false;
+  FXO=String(e.mark);var u=plain(e.demo||e.video||e.poster);
+  $("fxoM").textContent=e.mark;$("fxoT").textContent=e.name;$("fxoN").href=u;$("fxoN").textContent=T.fxNewTab;
+  $("fxoW").innerHTML=e.demo?'<iframe src="'+esc(u)+'" title="'+esc(e.name)+'" allow="autoplay"></iframe>':
+    e.video?'<video src="'+esc(u)+'" autoplay muted loop playsinline controls></video>':'<img src="'+esc(u)+'" alt="">';
+  $("fxo").classList.add("on");document.documentElement.style.overflow="hidden";$("fxoX").focus();return true}
+function fxoHide(){FXO=null;$("fxoW").innerHTML="";$("fxo").classList.remove("on");document.documentElement.style.overflow=""}
+function fxoOpen(mark){if(S.strip&&phone())setStrip(false);if(fxoShow(mark))save(true)}
+function fxoClose(){if(/\/fx-[^/]*$/.test(location.hash))history.back();else fxoHide()}
+$("fxoX").onclick=fxoClose;
+function lbOpen(){lbShow();save(true)}
+function lbClose(){if(/\/zoom$/.test(location.hash))history.back();else lbHide()}
 function lbShow(){var v=cur(),sh=shotsOf(v),k=Math.min(S.s,sh.length-1);
   $("lbImg").src=sh[k];$("lbCap").textContent=mk(v.mark)+" · "+v.name+(sh.length>1?" — "+labelOf(v,k):"");$("lb").classList.add("on");LB=true}
 function lbHide(){$("lb").classList.remove("on");$("lbImg").removeAttribute("src");LB=false}
-$("lbX").onclick=lbHide;$("lbImg").onclick=lbHide;
-$("lb").onclick=function(e){if(e.target===this)lbHide()};
+$("lbX").onclick=lbClose;$("lbImg").onclick=lbClose;
+$("lb").onclick=function(e){if(e.target===this)lbClose()};
 $("lbP").onclick=function(e){e.stopPropagation();step(-1);lbShow()};
 $("lbN").onclick=function(e){e.stopPropagation();step(1);lbShow()};
 
 function step(d){var n=ALL.length;S.v=(S.v+d+n)%n;S.mode="one";if(S.s>=shotsOf(cur()).length)S.s=0;if(isOld(cur()))S.oldOpen=true;save();render()}
 function stepS(d){var n=nScreens();if(n<2)return;S.s=(S.s+d+n)%n;save();render()}
 
-document.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;
+document.addEventListener("click",function(e){var fo=e.target.closest("[data-fxo]");if(fo){e.preventDefault();e.stopPropagation();fxoOpen(fo.dataset.fxo);return}
+  var t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.strip){setStrip(t.dataset.strip==="t"?!S.strip:false);return}
-  if(t.dataset.allfx){setStrip(false);go({mode:"fx"});window.scrollTo(0,0);return}
-  if(t.dataset.mode){go({mode:t.dataset.mode,s:t.dataset.mode==="one"?0:S.s});return}
+  if(t.dataset.allfx){setStrip(false);go({mode:"fx"},true);window.scrollTo(0,0);return}
+  if(t.dataset.mode){if(t.dataset.mode!==S.mode)go({mode:t.dataset.mode,s:t.dataset.mode==="one"?0:S.s},true);return}
   if(t.dataset.fold){S.oldOpen=!S.oldOpen;render();return}
   if(t.dataset.s!=null){closeSheet();go({s:+t.dataset.s});return}
-  if(t.dataset.v!=null){go({v:+t.dataset.v,mode:"one",s:0});return}
-  if(t.dataset.pick!=null){go({v:+t.dataset.pick,mode:"one",s:0});window.scrollTo(0,0);return}
+  if(t.dataset.v!=null){go({v:+t.dataset.v,mode:"one",s:0},S.mode!=="one");return}
+  if(t.dataset.pick!=null){go({v:+t.dataset.pick,mode:"one",s:0},true);window.scrollTo(0,0);return}
   if(t.dataset.step){step(+t.dataset.step);return}
-  if(t.dataset.zoom){e.preventDefault();lbShow();return}
+  if(t.dataset.zoom){e.preventDefault();lbOpen();return}
   if(t.dataset.bar){onBar(t.dataset.bar);return}
 });
 $("shade").onclick=closeSheet;
 document.addEventListener("keydown",function(e){
   if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  if(e.key==="Escape"){if(LB)lbHide();else if($("sheet").classList.contains("on"))closeSheet();else if(S.strip)setStrip(false);else if(S.mode!=="all")go({mode:"all"});return}
+  if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.fxo){e.preventDefault();fxoOpen(e.target.dataset.fxo);return}
+  if(FXO){if(e.key==="Escape")fxoClose();return}
+  if(e.key==="Escape"){if(LB)lbClose();else if($("sheet").classList.contains("on"))closeSheet();else if(S.strip)setStrip(false);else if(S.mode!=="all")go({mode:"all"},true);return}
   if(e.key==="ArrowRight"){e.preventDefault();step(1);if(LB)lbShow()}
   else if(e.key==="ArrowLeft"){e.preventDefault();step(-1);if(LB)lbShow()}
   else if(e.key==="ArrowDown"&&nScreens()>1){e.preventDefault();stepS(1);if(LB)lbShow()}
@@ -577,9 +625,14 @@ document.addEventListener("touchstart",function(e){if(e.target.closest(".stage,#
 document.addEventListener("touchend",function(e){if(tx==null)return;var d=e.changedTouches[0].clientX-tx;tx=null;
   if(Math.abs(d)>50){step(d<0?1:-1);if(LB)lbShow()}},{passive:true});
 
-load();
+var X0=load();
+addEventListener("popstate",function(){var x=load();
+  if(x==="zoom"){if(!LB)lbShow()}else if(LB)lbHide();
+  var m=/^fx-(.+)$/.exec(x);if(m){if(FXO!==m[1])fxoShow(m[1])}else if(FXO)fxoHide();
+  render()});
 if(phone())S.strip=S.strip&&/[?&]strip=open/.test(location.search); // на телефоне полоса — шторка: сама не открывается
 render();
+if(X0==="zoom")lbShow();else if(/^fx-/.test(X0))fxoShow(X0.slice(3));
 })();
 </script>
 </body>

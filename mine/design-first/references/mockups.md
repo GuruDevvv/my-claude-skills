@@ -150,7 +150,12 @@ in a dark panel in the header. What it carries and why:
   the canvas down instead of covering it, «Свернуть» closes it, the choice is remembered. On a phone it
   is a bottom sheet. Leave `EFFECTS` empty until there are demos; the button then does not appear.
   Copy the demos from `<skill-dir>/assets/effects/` next to the gallery (`prototypes/mockups/effects/`)
-  and point `demo` there; which ones to pick: `hero-effects.md` §2.
+  and point `demo` there; which ones to pick: `hero-effects.md` §2. Each variant's `fx` (up to 4 effect
+  numbers) shows as «Подойдут эффекты: …» under its picture (owner, 04.12.2026); every effect chip, strip
+  card and library «Открыть» opens the demo full screen over the gallery, not in a new tab.
+- **Back works as a step back.** Switching mode, opening a variant, the large picture and an open
+  effect are browser history entries: Back closes the effect or picture first, then returns to the
+  previous view. Arrows between variants and screens replace the entry instead of piling them up.
 - **Earlier rounds** (`round:"old"`, `PAGE.oldTitle`): a new six is added next to the first, not instead
   of it. Earlier rounds are never dimmed (owner, 04.12.2026: he goes back to them), sit below the current
   one in «Все сразу», and a «Все на одном экране · N» button lays every variant of every round out in one

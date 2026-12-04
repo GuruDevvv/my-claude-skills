@@ -6,15 +6,17 @@ of truth for choosing; each RECIPE holds the technique.
 
 ## 1. Where it appears
 
-The mockups stay static. The gallery header carries a glowing «Эффекты первого экрана · N» button that
+The mockups stay static. Under each variant the gallery lists up to 4 effects that fit it (`fx` on the
+variant), each opening full screen. The header carries a glowing «Эффекты первого экрана · N» button that
 slides down a strip of 3–4 effects picked for this project (`pick:true` in `EFFECTS`) and a tile to the
 whole library (mockups.md §2). The user looks at the demos when they like; an effect is built only when
 they ask for one (§3).
 
-## 2. Picking 3–4 for the gallery strip
+## 2. Picking effects: up to 4 per variant, 3–4 for the strip
 
-Read the index row of each candidate; pick the ones that fit the six directions best (or the chosen one,
-if the gallery is refreshed after the pick).
+For each variant run the steps below over the index and keep up to 4 that pass, best first, as its `fx`
+(fewer is fine; none is fine). For the strip take the 3–4 that fit the six directions best (or the chosen
+one, if the gallery is refreshed after the pick).
 1. **Filter.** Drop it when the direction's composition has no carrier for it (`needs`), when its
    `avoid` matches the topic or audience, when the audience is phone-first on weak devices and it is
    heavy, when the copy is Cyrillic and the effect depends on a display font without Cyrillic (use a

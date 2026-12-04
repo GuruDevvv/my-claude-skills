@@ -154,8 +154,10 @@ in one line with the link. They are part of the chosen direction, not a new vote
 is redrawn once.
 
 **Effects in the gallery:** fill `EFFECTS` from the effects index (demos copied next to the gallery,
-`assets/effects/` → `prototypes/mockups/effects/`) and mark 3–4 that fit the six directions `pick:true`
-(`hero-effects.md` §2). The header button opens them; the mockups stay static.
+`assets/effects/` → `prototypes/mockups/effects/`), give every variant `fx` — up to 4 effects that fit it
+(`hero-effects.md` §2) — and mark the 3–4 that fit the six best `pick:true`. Under each picture the
+gallery lists its effects; a click opens the effect full screen, the browser's Back closes it. The
+mockups stay static.
 
 ## Step 6 — Phone mockup and plates → `references/mockups.md`
 
