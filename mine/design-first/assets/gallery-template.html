@@ -240,7 +240,15 @@ footer p+p{margin-top:8px}
 .fxo .ft a:hover,.fxo .ft button:hover{background:rgba(255,255,255,.08)}
 .fxo .ft .x{min-width:44px;padding:0;font-size:26px}
 .fxo iframe,.fxo video,.fxo img{flex:1;width:100%;min-height:0;border:0;background:#fff;object-fit:contain}
-@media (max-width:600px){.fxo .ft .nt{display:none}}
+.fxo .ft{position:relative}
+/* заметная кнопка возврата в центре полосы: светлая, с мягкой пульсирующей обводкой */
+.fxo .ft .bk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:8px;min-height:40px;padding:0 20px 0 14px;border-radius:999px;
+  background:#fff;color:#18181B;font-weight:650;font-size:14px;white-space:nowrap;animation:bkp 2.2s ease-out infinite}
+.fxo .ft .bk:hover{background:#F4F4F5}
+.fxo .ft .bk .i{width:16px;height:16px}
+@keyframes bkp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}70%{box-shadow:0 0 0 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.fxo .ft .bk{animation:none}}
+@media (max-width:600px){.fxo .ft .nt{display:none}.fxo .ft #fxoT{display:none}}
 .lb{position:fixed;inset:0;z-index:100;background:rgba(20,20,24,.94);display:none;place-items:center;padding:56px 76px}
 .lb.on{display:grid}
 .lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:8px;box-shadow:0 30px 90px rgba(0,0,0,.6);cursor:zoom-out}
@@ -346,6 +354,7 @@ footer p+p{margin-top:8px}
 
 <div class="fxo" id="fxo" role="dialog" aria-modal="true" aria-labelledby="fxoT">
   <div class="ft"><span class="m" id="fxoM"></span><b id="fxoT"></b><span class="sp"></span>
+    <button class="bk" id="fxoB" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="fxoBt"></span></button>
     <a class="nt" id="fxoN" href="#" target="_blank" rel="noopener"></a>
     <button class="x" id="fxoX" type="button" aria-label="×">×</button></div>
   <div id="fxoW" style="flex:1;display:flex;min-height:0"></div>
@@ -383,14 +392,14 @@ var VARIANTS=[
    {mark:"17",name:"Глобус",where:"платежи, логистика, глобальные сервисы",demo:"effects/17-globe/?preview",pick:true} */
 var EFFECTS=[];
 /* Подписи интерфейса — на языке того, кто будет смотреть.
-   English: {overview:"All at once",one:"One by one",screens:"Screens",variants:"Directions",oldBtn:"Earlier round",oldWhy:"Rejected",every:"All on one screen",everyShort:"All",fxRec:"Effects that fit:",fxNewTab:"New tab ↗",
+   English: {overview:"All at once",one:"One by one",screens:"Screens",variants:"Directions",oldBtn:"Earlier round",oldWhy:"Rejected",every:"All on one screen",everyShort:"All",fxRec:"Effects that fit:",fxBack:"Back to the directions",fxNewTab:"New tab ↗",
    pal:"Colour",font:"Fonts",move:"Motion",feel:"Feel",live:"Open live",effects:"Hero effects",fxShort:"Effects",
    fxLead:"Live examples of how the first screen of the chosen direction could move.",open:"Open",prev:"Previous",next:"Next",
    screen:"Screen",of:"directions",fxPick:"Fit your style",fxAll:"All",fxAllSub:"the whole library",fxCollapse:"Collapse",
    fxOf:"of",fxTag:"fits your style",crumb:"design-first",themeDark:"Dark theme",themeLight:"Light theme",
    hint:"<kbd>←</kbd> <kbd>→</kbd> directions<br><kbd>↑</kbd> <kbd>↓</kbd> screens · <kbd>Esc</kbd> back"} */
 var T={overview:"Все сразу",one:"По одному",screens:"Экраны",variants:"Направления",
-  oldBtn:"Прошлый заход",oldWhy:"Отклонён",every:"Все на одном экране",everyShort:"Все",fxRec:"Подойдут эффекты:",fxNewTab:"В новой вкладке ↗",pal:"Цвет",font:"Шрифты",move:"Движение",feel:"Ощущение",live:"Открыть живьём",
+  oldBtn:"Прошлый заход",oldWhy:"Отклонён",every:"Все на одном экране",everyShort:"Все",fxRec:"Подойдут эффекты:",fxBack:"Вернуться к вариантам",fxNewTab:"В новой вкладке ↗",pal:"Цвет",font:"Шрифты",move:"Движение",feel:"Ощущение",live:"Открыть живьём",
   effects:"Эффекты первого экрана",fxShort:"Эффекты",fxLead:"Живые примеры того, как может двигаться первый экран выбранного направления.",
   open:"Открыть",prev:"Предыдущее",next:"Следующее",screen:"Экран",of:"направлений",
   fxPick:"Подходят к стилю",fxAll:"Все",fxAllSub:"вся библиотека",fxCollapse:"Свернуть",fxOf:"из",fxTag:"подходит к стилю",crumb:"design-first",themeDark:"Тёмная тема",themeLight:"Светлая тема",
@@ -574,16 +583,18 @@ function lazyFx(){[].forEach.call(document.querySelectorAll("[data-src]"),functi
 var LB=false;
 function fxoShow(mark){var e=null;for(var k=0;k<EFFECTS.length;k++)if(String(EFFECTS[k].mark)===String(mark))e=EFFECTS[k];if(!e)return false;
   FXO=String(e.mark);var u=plain(e.demo||e.video||e.poster);
-  $("fxoM").textContent=e.mark;$("fxoT").textContent=e.name;$("fxoN").href=u;$("fxoN").textContent=T.fxNewTab;
+  $("fxoM").textContent=e.mark;$("fxoT").textContent=e.name;$("fxoN").href=u;$("fxoN").textContent=T.fxNewTab;$("fxoBt").textContent=T.fxBack;
   $("fxoW").innerHTML=e.demo?'<iframe src="'+esc(u)+'" title="'+esc(e.name)+'" allow="autoplay"></iframe>':
     e.video?'<video src="'+esc(u)+'" autoplay muted loop playsinline controls></video>':'<img src="'+esc(u)+'" alt="">';
   $("fxo").classList.add("on");document.documentElement.style.overflow="hidden";$("fxoX").focus();return true}
 function fxoHide(){FXO=null;$("fxoW").innerHTML="";$("fxo").classList.remove("on");document.documentElement.style.overflow=""}
-function fxoOpen(mark){if(S.strip&&phone())setStrip(false);if(fxoShow(mark))save(true)}
-function fxoClose(){if(/\/fx-[^/]*$/.test(location.hash))history.back();else fxoHide()}
-$("fxoX").onclick=fxoClose;
-function lbOpen(){lbShow();save(true)}
-function lbClose(){if(/\/zoom$/.test(location.hash))history.back();else lbHide()}
+/* OWN — окно открыто нашим шагом истории: закрываем через «Назад»; открыто по ссылке с адресом — просто закрываем */
+var OWN={fx:false,lb:false};
+function fxoOpen(mark){if(S.strip&&phone())setStrip(false);if(fxoShow(mark)){save(true);OWN.fx=true}}
+function fxoClose(){if(OWN.fx){OWN.fx=false;history.back()}else{fxoHide();save()}}
+$("fxoX").onclick=fxoClose;$("fxoB").onclick=fxoClose;
+function lbOpen(){lbShow();save(true);OWN.lb=true}
+function lbClose(){if(OWN.lb){OWN.lb=false;history.back()}else{lbHide();save()}}
 function lbShow(){var v=cur(),sh=shotsOf(v),k=Math.min(S.s,sh.length-1);
   $("lbImg").src=sh[k];$("lbCap").textContent=mk(v.mark)+" · "+v.name+(sh.length>1?" — "+labelOf(v,k):"");$("lb").classList.add("on");LB=true}
 function lbHide(){$("lb").classList.remove("on");$("lbImg").removeAttribute("src");LB=false}
@@ -627,8 +638,8 @@ document.addEventListener("touchend",function(e){if(tx==null)return;var d=e.chan
 
 var X0=load();
 addEventListener("popstate",function(){var x=load();
-  if(x==="zoom"){if(!LB)lbShow()}else if(LB)lbHide();
-  var m=/^fx-(.+)$/.exec(x);if(m){if(FXO!==m[1])fxoShow(m[1])}else if(FXO)fxoHide();
+  if(x==="zoom"){if(!LB)lbShow();OWN.lb=true}else{if(LB)lbHide();OWN.lb=false}
+  var m=/^fx-(.+)$/.exec(x);if(m){if(FXO!==m[1])fxoShow(m[1]);OWN.fx=true}else{if(FXO)fxoHide();OWN.fx=false}
   render()});
 if(phone())S.strip=S.strip&&/[?&]strip=open/.test(location.search); // на телефоне полоса — шторка: сама не открывается
 render();
