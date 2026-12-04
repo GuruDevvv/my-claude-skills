@@ -109,12 +109,6 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .fl .t{color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .fl .f{margin-left:auto;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 100 auto;max-width:55%}
 .fr{position:relative;border-radius:6px}
-.fw{position:relative}
-/* метка движения варианта: открывает пример эффекта */
-.mv{position:relative;margin-top:10px;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px 0 9px;border-radius:999px;
-  background:rgba(20,20,23,.86);color:#fff;font-size:13px;font-weight:600;backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(255,181,71,.45),0 6px 18px -6px rgba(0,0,0,.6);cursor:pointer}
-.mv:hover{background:#000}.mv .i{width:14px;height:14px;color:var(--glow1)}
-.mvb .i{width:16px;height:16px}
 .fr .im{border-radius:6px;overflow:hidden;box-shadow:var(--sh);background:var(--pn)}
 .fr img{display:block;width:100%;aspect-ratio:var(--ratio,3/2);object-fit:cover;object-position:top;background:var(--pn2)}
 .fr .hd{display:none;position:absolute;width:9px;height:9px;background:#fff;border:1.5px solid var(--sel);border-radius:1px;z-index:2}
@@ -124,7 +118,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .fr.sel .tl{left:-8px;top:-8px}.fr.sel .tr{right:-8px;top:-8px}.fr.sel .bl{left:-8px;bottom:-8px}.fr.sel .br{right:-8px;bottom:-8px}
 
 /* все сразу */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 30px;max-width:1500px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 30px;max-width:1500px}
 .tile{display:block;text-align:left;width:100%}
 .tile .fr .im{transition:transform .2s,box-shadow .2s}
 .tile:hover .fr:not(.sel){outline:1.5px solid var(--sel);outline-offset:3px}
@@ -346,8 +340,7 @@ var PAGE={
    Один экран — переключателя экранов нет, «Все сразу» показывает шесть первых экранов одной сеткой. */
 var SCREENS=[{n:1,t:"<первый экран>"},{n:2,t:"<экран со списком>"},{n:3,t:"<экран действия>"}];
 /* shots идут в том же порядке, что SCREENS. Необязательные поля: pal, swatches (["#F1E6D6","#B5532A"] — кружки цвета),
-   font, move, feel, note, live, round ("old" — прошлый заход), labels,
-   fx ("02" — номер эффекта из EFFECTS: метка «▶ эффект» под картинкой и кнопка «Пример движения»; references/hero-effects.md).
+   font, move, feel, note, live, round ("old" — прошлый заход), labels.
    Режим «один экран»: после выбора допишите выбранному варианту в shots экраны 2 и 3, а в labels — их названия
    (["Первый экран","Список","Действие"]); у него в режиме «По одному» появятся свои три экрана. */
 var VARIANTS=[
@@ -369,13 +362,13 @@ var EFFECTS=[];
    pal:"Colour",font:"Fonts",move:"Motion",feel:"Feel",live:"Open live",effects:"Hero effects",fxShort:"Effects",
    fxLead:"Live examples of how the first screen of the chosen direction could move.",open:"Open",prev:"Previous",next:"Next",
    screen:"Screen",of:"directions",fxPick:"Fit your style",fxAll:"All",fxAllSub:"the whole library",fxCollapse:"Collapse",
-   fxOf:"of",fxTag:"fits your style",fxExample:"Motion example",crumb:"design-first",themeDark:"Dark theme",themeLight:"Light theme",
+   fxOf:"of",fxTag:"fits your style",crumb:"design-first",themeDark:"Dark theme",themeLight:"Light theme",
    hint:"<kbd>←</kbd> <kbd>→</kbd> directions<br><kbd>↑</kbd> <kbd>↓</kbd> screens · <kbd>Esc</kbd> back"} */
 var T={overview:"Все сразу",one:"По одному",screens:"Экраны",variants:"Направления",
   oldBtn:"Прошлый заход",oldWhy:"Отклонён",pal:"Цвет",font:"Шрифты",move:"Движение",feel:"Ощущение",live:"Открыть живьём",
   effects:"Эффекты первого экрана",fxShort:"Эффекты",fxLead:"Живые примеры того, как может двигаться первый экран выбранного направления.",
   open:"Открыть",prev:"Предыдущее",next:"Следующее",screen:"Экран",of:"направлений",
-  fxPick:"Подходят к стилю",fxAll:"Все",fxAllSub:"вся библиотека",fxCollapse:"Свернуть",fxOf:"из",fxTag:"подходит к стилю",fxExample:"Пример движения",crumb:"design-first",themeDark:"Тёмная тема",themeLight:"Светлая тема",
+  fxPick:"Подходят к стилю",fxAll:"Все",fxAllSub:"вся библиотека",fxCollapse:"Свернуть",fxOf:"из",fxTag:"подходит к стилю",crumb:"design-first",themeDark:"Тёмная тема",themeLight:"Светлая тема",
   hint:"<kbd>←</kbd> <kbd>→</kbd> направления<br><kbd>↑</kbd> <kbd>↓</kbd> экраны · <kbd>Esc</kbd> назад"};
 /* ====== дальше не трогать ====== */
 
@@ -387,7 +380,7 @@ document.addEventListener("click",function(e){if(!e.target.closest||!e.target.cl
   var d=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=d;try{localStorage.setItem("df-theme",d)}catch(x){}thmLabel()});
 setTimeout(thmLabel,0);
 function ic(d,c){return '<svg class="i'+(c?" "+c:"")+'" viewBox="0 0 24 24">'+d+'</svg>'}
-var I={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',pal:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',font:'<path d="M4 19 9.5 5h1L16 19M6.3 14h7.4M17 19v-6.5a2.5 2.5 0 0 1 5 0V19"/>',
+var I={pal:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',font:'<path d="M4 19 9.5 5h1L16 19M6.3 14h7.4M17 19v-6.5a2.5 2.5 0 0 1 5 0V19"/>',
   feel:'<path d="M3 13c3-5 6 3 9-1s6-4 9 1"/>',move:'<path d="M4 12h12M12 7l5 5-5 5M20 5v14"/>',
   grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   one:'<rect x="3" y="5" width="18" height="14" rx="2"/>',L:'<path d="M15 5l-7 7 7 7"/>',R:'<path d="M9 5l7 7-7 7"/>',chev:'<path d="M9 6l6 6-6 6"/>',
@@ -451,14 +444,11 @@ function passport(v){var m=[["pal",v.pal],["font",v.font],["move",v.move],["feel
   return '<div class="pass">'+m.map(function(x){return '<div>'+ic(I[x[0]])+'<div><b>'+esc(T[x[0]])+'</b><span>'+esc(x[1])+'</span>'+
     (x[0]==="pal"&&v.swatches?'<div class="sw">'+v.swatches.map(function(c){return '<i style="background:'+esc(c)+'"></i>'}).join("")+'</div>':"")+'</div></div>'}).join("")+'</div>'}
 
-function fxOf(v){if(!v.fx)return null;for(var k=0;k<EFFECTS.length;k++)if(String(EFFECTS[k].mark)===String(v.fx))return EFFECTS[k];return null}
-function fxUrl(e){return String(e.demo||e.video||e.poster||"").replace(/[?&]preview/,"")}
-function fxChip(v){var e=fxOf(v);if(!e)return "";return '<span class="mv" role="link" tabindex="0" data-fxurl="'+esc(fxUrl(e))+'" title="'+esc(T.fxExample)+'">'+ic(I.play)+'<span>'+esc(e.name)+'</span></span>'}
 function frame(src,alt,sel,lazy){return '<div class="fr'+(sel?" sel":"")+'"><div class="im"><img'+(lazy?' loading="lazy"':"")+' src="'+esc(src)+'" alt="'+esc(alt)+'"></div>'+
   '<i class="hd tl"></i><i class="hd tr"></i><i class="hd bl"></i><i class="hd br"></i></div>'}
 function flabel(m,t,f){return '<div class="fl"><span class="m">'+esc(mk(m))+'</span><span class="t">'+esc(t)+'</span>'+(f?'<span class="f">'+esc(f)+'</span>':"")+'</div>'}
 function tile(v){var i=ALL.indexOf(v),src=shotsOf(v)[S.s]||shotsOf(v)[0];
-  return '<button type="button" class="tile'+(isOld(v)?" old":"")+'" data-pick="'+i+'">'+flabel(v.mark,v.name,v.feel)+'<div class="fw">'+frame(src,mk(v.mark)+" · "+v.name,i===S.v,true)+fxChip(v)+'</div></button>'}
+  return '<button type="button" class="tile'+(isOld(v)?" old":"")+'" data-pick="'+i+'">'+flabel(v.mark,v.name,v.feel)+frame(src,mk(v.mark)+" · "+v.name,i===S.v,true)+'</button>'}
 function viewAll(){
   var h='<div class="head"><h2><span>'+esc(SCREENS[S.s]?SCREENS[S.s].t:T.overview)+'</span></h2></div>';
   h+='<div class="grid">'+NOW.map(tile).join("")+'</div>';
@@ -467,7 +457,7 @@ function viewAll(){
 function viewOne(){var v=cur(),sh=shotsOf(v),i=Math.min(S.s,sh.length-1),src=sh[i],many=sh.length>1;
   var h='<div class="head"><h2><span class="m">'+esc(mk(v.mark))+'</span><span>'+esc(v.name)+'</span></h2>'+
     (isOld(v)?'<span class="sub">'+esc(PAGE.oldTitle||T.oldBtn)+'</span>':many?'<span class="sub">'+esc(labelOf(v,i))+'</span>':"")+
-    '<div class="push">'+(fxOf(v)?'<a class="btn ghost mvb" href="'+esc(fxUrl(fxOf(v)))+'" target="_blank" rel="noopener">'+ic(I.play)+esc(T.fxExample)+': '+esc(fxOf(v).name)+'</a>':"")+(v.live?'<a class="btn" href="'+esc(v.live)+'" target="_blank" rel="noopener">'+esc(T.live)+' →</a>':"")+'</div></div>';
+    '<div class="push">'+(v.live?'<a class="btn" href="'+esc(v.live)+'" target="_blank" rel="noopener">'+esc(T.live)+' →</a>':"")+'</div></div>';
   h+='<div class="one"><a class="stage" href="'+esc(src)+'" data-zoom="1">'+frame(src,mk(v.mark)+" · "+v.name,true,false)+'</a>';
   if(many)h+='<div class="thumbs">'+sh.map(function(s,k){return '<button type="button" data-s="'+k+'" class="'+(k===i?"on":"")+'">'+frame(s,"",k===i,true)+flabel(k+1,labelOf(v,k))+'</button>'}).join("")+'</div>';
   return h+'</div>'+(v.idea?'<p class="idea">'+esc(v.idea)+'</p>':"")+(v.note?'<span class="note">'+esc(v.note)+'</span>':"")+passport(v)}
@@ -548,8 +538,7 @@ $("lbN").onclick=function(e){e.stopPropagation();step(1);lbShow()};
 function step(d){var n=ALL.length;S.v=(S.v+d+n)%n;S.mode="one";if(S.s>=shotsOf(cur()).length)S.s=0;if(isOld(cur()))S.oldOpen=true;save();render()}
 function stepS(d){var n=nScreens();if(n<2)return;S.s=(S.s+d+n)%n;save();render()}
 
-document.addEventListener("click",function(e){var mv=e.target.closest(".mv");if(mv){e.preventDefault();e.stopPropagation();window.open(mv.dataset.fxurl,"_blank","noopener");return}
-  var t=e.target.closest("button,a");if(!t)return;
+document.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.strip){setStrip(t.dataset.strip==="t"?!S.strip:false);return}
   if(t.dataset.allfx){setStrip(false);go({mode:"fx"});window.scrollTo(0,0);return}
   if(t.dataset.mode){go({mode:t.dataset.mode,s:t.dataset.mode==="one"?0:S.s});return}
