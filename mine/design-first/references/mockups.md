@@ -151,6 +151,10 @@ in a dark panel in the header. What it carries and why:
   is a bottom sheet. Leave `EFFECTS` empty until there are demos; the button then does not appear.
   Copy the demos from `<skill-dir>/assets/effects/` next to the gallery (`prototypes/mockups/effects/`)
   and point `demo` there; which ones to pick: `hero-effects.md` §2.
+- **Earlier rounds** (`round:"old"`, `PAGE.oldTitle`): a new six is added next to the first, not instead
+  of it. Earlier rounds are never dimmed (owner, 04.12.2026: he goes back to them), sit below the current
+  one in «Все сразу», and a «Все на одном экране · N» button lays every variant of every round out in one
+  grid sized to fit the screen without scrolling.
 - **Labels** (`T`) in the viewer's language; an English set sits in a comment next to it.
 
 `PAGE.ratio`: `3/2` for drawn mockups, `16/10` for 1440×900 screenshots, `16/9` for slides. The
