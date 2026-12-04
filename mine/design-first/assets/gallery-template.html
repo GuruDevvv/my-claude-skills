@@ -409,13 +409,13 @@ var EFFECTS=[];
    English: {overview:"All at once",one:"One by one",screens:"Screens",variants:"Directions",oldBtn:"Earlier round",oldWhy:"Rejected",every:"All on one screen",everyShort:"All",fxRec:"Effects that fit:",sideClose:"Collapse the panel",sideOpen:"Expand the panel",fxBack:"Back to the directions",fxNewTab:"New tab ↗",
    pal:"Colour",font:"Fonts",move:"Motion",feel:"Feel",live:"Open live",effects:"Hero effects",fxShort:"Effects",
    fxLead:"Live examples of how the first screen of the chosen direction could move.",open:"Open",prev:"Previous",next:"Next",
-   screen:"Screen",of:"directions",fxPick:"Fit your style",fxAll:"All",fxAllSub:"the whole library",fxCollapse:"Collapse",
+   screen:"Screen",of:"directions",ofForms:["direction","directions","directions"],fxPick:"Fit your style",fxAll:"All",fxAllSub:"the whole library",fxCollapse:"Collapse",
    fxOf:"of",fxTag:"fits your style",crumb:"design-first",themeDark:"Dark theme",themeLight:"Light theme",
    hint:"<kbd>←</kbd> <kbd>→</kbd> directions<br><kbd>↑</kbd> <kbd>↓</kbd> screens · <kbd>Esc</kbd> back"} */
 var T={overview:"Все сразу",one:"По одному",screens:"Экраны",variants:"Направления",
   oldBtn:"Прошлый заход",oldWhy:"Отклонён",every:"Все на одном экране",everyShort:"Все",fxRec:"Подойдут эффекты:",sideClose:"Свернуть панель",sideOpen:"Развернуть панель",fxBack:"Вернуться к вариантам",fxNewTab:"В новой вкладке ↗",pal:"Цвет",font:"Шрифты",move:"Движение",feel:"Ощущение",live:"Открыть живьём",
   effects:"Эффекты первого экрана",fxShort:"Эффекты",fxLead:"Живые примеры того, как может двигаться первый экран выбранного направления.",
-  open:"Открыть",prev:"Предыдущее",next:"Следующее",screen:"Экран",of:"направлений",
+  open:"Открыть",prev:"Предыдущее",next:"Следующее",screen:"Экран",of:"направлений",ofForms:["направление","направления","направлений"],
   fxPick:"Подходят к стилю",fxAll:"Все",fxAllSub:"вся библиотека",fxCollapse:"Свернуть",fxOf:"из",fxTag:"подходит к стилю",crumb:"design-first",themeDark:"Тёмная тема",themeLight:"Светлая тема",
   hint:"<kbd>←</kbd> <kbd>→</kbd> направления<br><kbd>↑</kbd> <kbd>↓</kbd> экраны · <kbd>Esc</kbd> назад"};
 /* ====== дальше не трогать ====== */
@@ -454,7 +454,9 @@ var root=document.documentElement;
 root.style.setProperty("--ratio",PAGE.ratio||"3/2");
 (function(){var r=String(PAGE.ratio||"3/2").split("/");root.style.setProperty("--rn",(+r[0]/(+r[1]||1))||1.5)})();
 document.title=PAGE.title; $("ttl").textContent=PAGE.title;
-$("cnt").textContent=NOW.length+" "+T.of;
+/* «3 направления», «5 направлений»: формы слова в T.ofForms (одна, две-четыре, пять и больше) */
+function plur(n,f){if(!f)return T.of;var a=n%10,b=n%100;return f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2]}
+$("cnt").textContent=NOW.length+" "+plur(NOW.length,T.ofForms);
 document.querySelector(".crumb .up").textContent=T.crumb;
 
 function cur(){return ALL[S.v]||ALL[0]}
