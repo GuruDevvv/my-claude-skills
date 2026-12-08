@@ -24,6 +24,8 @@ All recipes are standalone: inline CSS + tiny inline JS, **no CDN libraries** (G
 /* hidden only when JS runs (html.js), so no-JS / failed-JS shows everything */
 .js .reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s ease}
 .js .reveal.visible{opacity:1;transform:none}
+/* reduced motion: nothing is hidden and nothing slides — the global block below only stops animations, not transitions */
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
 ```
 ```html
 <!-- in <head>: --> <script>document.documentElement.classList.add('js')</script>
@@ -136,9 +138,10 @@ A sideways-scrolling sequence of full panels (`scroll-snap-type:x mandatory`) �
 ## Performance & accessibility (always)
 ```css
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 ```
+Any element hidden until a script or a scroll reveals it must be visible from the start under reduced motion (see the reveal recipe): short transitions alone still leave a moving page.
 - Canvas particles: ≤60 mobile, ≤120 desktop (`innerWidth<768` check).
 - CSS animations: only `transform`/`opacity` (GPU-composited) — never animate `width/height/top/left`.
 - Always `requestAnimationFrame`, never `setInterval`.

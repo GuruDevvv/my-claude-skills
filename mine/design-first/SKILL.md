@@ -111,6 +111,11 @@ statuses, counts). Write the exact words of all three screens; they are identica
 directions, so the user compares design, not copy. Short — long copy garbles in generated images.
 Real content, never lorem ipsum.
 
+**The facts are the user's.** Prices, numbers, dates, names, addresses, reviews, client logos and
+results come only from the user or the project files. Where a screen needs one that nobody gave,
+write a plausible stand-in and list it in BRIEF.md under `Выдумано, заменить:`; the built page keeps
+that list, and Step 9 names it to the user. Never present an invented review or figure as real.
+
 ## Step 4 — Six directions, three screens each → `references/mockups.md`
 
 **Gate:** BRIEF.md has `Экранов на направление` from the user's answer (Step 1). Missing → ask the
@@ -179,7 +184,9 @@ Faithfulness first, own ideas never.
   the crop matches the mockup at 1440 (mockup 3:2, screen 16:10 — trim top/bottom sensibly). Small
   decorations the plate lost — inline SVG/CSS. An interface is built entirely in HTML/CSS.
 - **Before writing CSS, open the mockup and write down** positions (in %), sizes, colours (hex), type
-  (serif/grotesk, weight). Fonts: the nearest Google Fonts with Cyrillic (`typography.md`, the gate is
+  (serif/grotesk, weight), and for every text size its letter-spacing and line-height as the mockup
+  shows them. Take spacing from the picture, never from a default: a headline drawn wide-tracked
+  or with letters crowding each other stays that way — don't "fix" it toward the usual. Fonts: the nearest Google Fonts with Cyrillic (`typography.md`, the gate is
   mandatory for Russian).
 - **Phone:** below 768px the layout follows the phone mockup and its plate. **Readability floor:** body
   text ≥14px, labels ≥11px, buttons ≥44px tall — if the mockup is smaller, scale up and keep the
@@ -216,7 +223,8 @@ shot is unchanged: `python -c "from PIL import Image, ImageChops as C; print(C.d
 
 ## Step 9 — Show
 
-Serve the page, give the link, and say in one line what the check found. Offer a side-by-side
+Serve the page, give the link, and say in one line what the check found. If BRIEF.md has
+`Выдумано, заменить:`, name those stand-ins in the same message so no invented fact ships unnoticed. Offer a side-by-side
 "mockup | page" view if the user wants to judge the transfer. Complaints on the built page:
 - **About one element** («кнопка теряется», «слева пусто») → 2–3 variants of that element over the built
   page, not a new round.
